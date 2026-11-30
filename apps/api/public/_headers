@@ -1,0 +1,18 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# The shell must always revalidate: it carries the content-hashed asset links.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+
+# Assets are content-hashed (?v=), so a stale copy can never outlive a deploy.
+/app.js
+  Cache-Control: public, max-age=31536000
+/style.css
+  Cache-Control: public, max-age=31536000

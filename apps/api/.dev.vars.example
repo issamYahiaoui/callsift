@@ -1,0 +1,6 @@
+# Copy to apps/api/.dev.vars (gitignored) for `npm run dev:api`.
+# In production set these with `npx wrangler secret put <NAME>`.
+GEMINI_API_KEY=
+AUTH_USERNAME=
+AUTH_PASSWORD=
+SESSION_SECRET=

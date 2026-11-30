@@ -1,0 +1,92 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "callsift",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../web/out",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "callsift-db",
+      // Create your own with `npx wrangler d1 create callsift-db` and paste the id it prints.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "AUDIO",
+      "bucket_name": "callsift-audio"
+    }
+  ],
+  "ai": { "binding": "AI" },
+  "workflows": [
+    {
+      "name": "callsift-batch",
+      "binding": "BATCH_WF",
+      "class_name": "BatchWorkflow"
+    }
+  ],
+  // Acoustic sidecar (DNSMOS / YAMNet / overlapped speech). The image is built
+  // from apps/api/sidecar/Dockerfile at deploy time and runs INSIDE this
+  // Cloudflare account, so call audio never reaches a third party.
+  //
+  // instance_type "basic" (1/4 vCPU, 1 GiB, 4 GB disk) is chosen on measurement,
+  // not by default: peak RSS across every fixture is 329 MB, so the 4 GiB of
+  // standard-1 would quadruple the memory line of the bill for nothing. Memory
+  // and disk are billed on PROVISIONED size for every second the instance is
+  // awake; only CPU is billed on actual use.
+  //
+  // max_instances matches the Workflow's chunk concurrency (LIMITS.workflowChunk):
+  // the container analyses one clip at a time, so a smaller pool serialises a
+  // batch and a larger one only adds idle instance-seconds.
+  // ---- Acoustic sidecar (Cloudflare Containers) ----------------------------------
+  // The container app, its Durable Object binding and the DO migration. Requires
+  // Workers Paid. Deploying these blocks builds and pushes the
+  // image but does NOT turn the sidecar on: ACOUSTIC_SIDECAR stays "false" below,
+  // so the adapter is never constructed and no clip is ever sent to the container.
+  // Enable it only on the batch path, after calibrating the `sidecar` thresholds on
+  // the probe set — on the interactive path its memory billing breaches the ceiling
+  // for short clips (docs/design.md).
+  "containers": [
+    {
+      "class_name": "AcousticSidecar",
+      "image": "./sidecar/Dockerfile",
+      "instance_type": "basic",
+      "max_instances": 3
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "SIDECAR", "class_name": "AcousticSidecar" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AcousticSidecar"] }
+  ],
+  "ratelimits": [
+    { "name": "LOGIN_RL", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "API_RL", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } },
+    { "name": "ANALYZE_RL", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "vars": {
+    "PROCESSING_ENABLED": "true",
+    "BATCH_ENGINE": "false",
+    // OFF until the sidecar's provisional thresholds are calibrated on the probe
+    // set (packages/core/src/calibration.json -> sidecar). With it off the
+    // container is never started and every output is byte-identical to the
+    // shipped two-engine system.
+    "ACOUSTIC_SIDECAR": "false",
+    // Stage 2 (arousal/valence). Needs an image built with --build-arg WITH_SER=1;
+    // report-only, no fusion rule consumes it.
+    "SIDECAR_SER": "false",
+    "DAILY_BUDGET_MIN": "500",
+    "TOTAL_BUDGET_MIN": "2000"
+  },
+  "observability": { "enabled": true }
+}

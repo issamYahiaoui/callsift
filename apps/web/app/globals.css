@@ -1,0 +1,253 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/dm-sans";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================================
+   "INK & WASH" (v2) — monochrome ink-on-white chrome; colour arrives ONLY
+   through the four wash gradients and gradient-clipped accent text.
+   Token values are lifted from the design system's reference implementation
+   (qalyb apps/app globals.css); the structure is mapped onto this repo's
+   shadcn token set so components keep their existing APIs.
+
+   The one rule: the chrome is never tinted. Every button fill, border, ring
+   and icon tile is ink #181E25. Semantic colour is admitted only where it
+   carries meaning (status / tone), and the word always accompanies it.
+   ============================================================================ */
+
+:root {
+  --radius: 0.75rem;              /* 12px — inputs and inner cards */
+
+  /* Ink on white */
+  --background: #ffffff;
+  --foreground: #181e25;
+  --card: #ffffff;
+  --card-foreground: #181e25;
+  --popover: #ffffff;
+  --popover-foreground: #181e25;
+
+  /* Primary fill IS ink; it carries white text. */
+  --primary: #181e25;
+  --primary-foreground: #ffffff;
+  --primary-hover: #000000;       /* ink → pure black on hover */
+  --secondary: #f2f3f5;
+  --secondary-foreground: #181e25;
+
+  /* #F7F8FA is the universal card/hover fill; #F2F3F5 the hairline fill. */
+  --muted: #f7f8fa;
+  --muted-foreground: #45515e;    /* secondary copy (the meta rung is --ink-meta) */
+  --accent: #f7f8fa;              /* the hover fill — never a tint */
+  --accent-foreground: #181e25;
+
+  --border: #e5e6eb;
+  --input: #e5e6eb;
+  --ring: #181e25;                /* focus is ink, never coloured */
+
+  /* Text ramp */
+  --ink: #181e25;
+  --ink-secondary: #45515e;
+  --ink-meta: #86909c;
+  --ink-faint: #c9cdd4;
+
+  /* Fills + lines */
+  --fill: #f7f8fa;
+  --fill-2: #f2f3f5;
+  --line: #e5e6eb;
+  --line-subtle: #f2f3f5;
+  --line-strong: #c9cdd4;
+
+  /* Semantic — success / warning / error are the system's three. The `serious`
+     rung (between warning and error) takes #FF5C47, the shared stop of the red
+     and orange washes, so the escalation ramp stays inside the palette.
+     The `-foreground` variants are the same hues darkened to clear 4.5:1 on
+     white; the vivid value stays on dots and fills where size carries it. */
+  --good: #00b42a;
+  --good-foreground: #007a26;
+  --warn: #ff7d00;
+  --warn-foreground: #a35000;
+  --serious: #ff5c47;
+  --serious-foreground: #c93a1e;
+  --crit: #f53f3f;
+  --crit-foreground: #cb272d;
+  --destructive: #f53f3f;
+
+  /* The four washes — 135°, three stops. The only colour surfaces there are. */
+  --wash-blue: linear-gradient(135deg, #1e9bff 0%, #2fb9ff 55%, #57d2ff 100%);
+  --wash-purple: linear-gradient(135deg, #7a27ff 0%, #8f4bff 55%, #a36aff 100%);
+  --wash-red: linear-gradient(135deg, #ff2f5e 0%, #ff5c47 55%, #ff7d38 100%);
+  --wash-orange: linear-gradient(135deg, #ff5c47 0%, #ff8c42 60%, #ffab52 100%);
+
+  /* Gradient-clipped text — one accent phrase per headline, nothing more. */
+  --grad-red: linear-gradient(to right, #ff276f, #ff7038);
+  --grad-purple: linear-gradient(to right, #7a27ff, #a36aff);
+  --grad-blue: linear-gradient(to right, #1ba4ff, #38cdff);
+
+  /* Shadows are rare and always ink-tinted. Cards have none at rest. */
+  --shadow-float: 0 8px 24px rgba(24, 30, 37, 0.1);
+  --shadow-float-lg: 0 10px 28px rgba(24, 30, 37, 0.16);
+}
+
+/* Dark is the same system with the paper and the ink ramp inverted: near-black
+   paper #0E1116, the text ramp run backwards, and the primary fill flipped to
+   near-white so an ink button never disappears into ink paper. The chrome
+   stays monochrome and the washes are unchanged — they read on both grounds.
+   Semantic hues brighten one step so they hold up on the dark paper. */
+.dark {
+  --background: #0e1116;
+  --foreground: #f2f3f5;
+  --card: #14181f;
+  --card-foreground: #f2f3f5;
+  --popover: #14181f;
+  --popover-foreground: #f2f3f5;
+
+  --primary: #f2f3f5;
+  --primary-foreground: #0e1116;
+  --primary-hover: #ffffff;
+  --secondary: #1f252e;
+  --secondary-foreground: #f2f3f5;
+
+  --muted: #181e25;
+  --muted-foreground: #c9cdd4;
+  --accent: #1b2129;
+  --accent-foreground: #f2f3f5;
+
+  --border: #262d36;
+  --input: #2c333d;
+  --ring: #f2f3f5;
+
+  --ink: #f2f3f5;
+  --ink-secondary: #c9cdd4;
+  --ink-meta: #86909c;
+  --ink-faint: #45515e;
+
+  --fill: #181e25;
+  --fill-2: #1f252e;
+  --line: #262d36;
+  --line-subtle: #1f252e;
+  --line-strong: #3a434f;
+
+  --good: #23c343;
+  --good-foreground: #23c343;
+  --warn: #ff9a2e;
+  --warn-foreground: #ff9a2e;
+  --serious: #ff7d5c;
+  --serious-foreground: #ff7d5c;
+  --crit: #f76560;
+  --crit-foreground: #f76560;
+  --destructive: #f76560;
+
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-float-lg: 0 10px 28px rgba(0, 0, 0, 0.62);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-meta: var(--ink-meta);
+  --color-ink-faint: var(--ink-faint);
+  --color-fill: var(--fill);
+  --color-fill-2: var(--fill-2);
+  --color-line: var(--line);
+  --color-line-subtle: var(--line-subtle);
+  --color-line-strong: var(--line-strong);
+
+  --color-good: var(--good);
+  --color-good-foreground: var(--good-foreground);
+  --color-warn: var(--warn);
+  --color-warn-foreground: var(--warn-foreground);
+  --color-serious: var(--serious);
+  --color-serious-foreground: var(--serious-foreground);
+  --color-crit: var(--crit);
+  --color-crit-foreground: var(--crit-foreground);
+
+  /* Shape: 12px inputs/inner cards, 16px stat tiles, 24px cards, 60px pills. */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-float: var(--shadow-float);
+  --shadow-float-lg: var(--shadow-float-lg);
+
+  /* Outfit is the display face (headings, nav, buttons, stat numerals);
+     DM Sans carries eyebrows, timestamps and uppercase micro-labels. The body
+     face is the system UI stack — see the note in layout.jsx. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-meta: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion: cubic-bezier(.4,0,.2,1) exclusively — no springs, no bounces. */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, .font-display, [data-slot="button"], [data-slot="card-title"], [data-slot="dialog-title"] {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.font-meta {
+  font-family: var(--font-meta);
+}
+
+/* Stat numerals are Outfit 600 in ink — the mono blue digits are retired. */
+.stat-digits {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
+   WASH SURFACES — the only colour in the system. Every wash carries the
+   diamond lattice: a 130x130 white diamond outline at 13% opacity. A bare
+   gradient is a bug.
+   --------------------------------------------------------------------------- */
+.bg-wash-blue { background: var(--wash-blue); }
+.bg-wash-purple { background: var(--wash-purple); }
+.bg-wash-red { background: var(--wash-red); }
+.bg-wash-orange { background: var(--wash-orange); }
+
+.wash-diamonds {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cpath d='M65 0L130 65L65 130L0 65Z' fill='none' stroke='white'/%3E%3C/svg%3E");
+  opacity: 0.13;
+}
+
+/* Gradient-clipped text — at most one accent phrase per headline. */
+.text-gradient-blue,
+.text-gradient-purple,
+.text-gradient-red {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient-blue { background-image: var(--grad-blue); }
+.text-gradient-purple { background-image: var(--grad-purple); }
+.text-gradient-red { background-image: var(--grad-red); }

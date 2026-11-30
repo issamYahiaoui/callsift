@@ -1,0 +1,15 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+.next/
+out/
+eval/data/
+eval/.venv/
+**/__pycache__/
+.DS_Store
+*.log
+*.tsbuildinfo

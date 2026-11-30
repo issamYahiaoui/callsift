@@ -1,0 +1,5 @@
+# Stage 2 ONLY (docker build --build-arg WITH_SER=1). Pulls torch + transformers,
+# which multiply the image size — never installed in the stage-1 image.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1
+transformers==4.57.1

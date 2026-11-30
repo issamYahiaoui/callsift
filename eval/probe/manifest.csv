@@ -1,0 +1,183 @@
+name,result_json,source,license,condition
+clean_ctrl_01.ogg,"{""background_noise_present"":false}",VocalAffectBench Kv73z3bDVQBi4E3DbMbJ (no noise added),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",noise/clean_control
+clean_ctrl_02.ogg,"{""background_noise_present"":false}",VocalAffectBench HUNakfD3484WMVY9h4Oq (no noise added),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",noise/clean_control
+clean_ctrl_03.ogg,"{""background_noise_present"":false}",VocalAffectBench L6vSyjn0ae1w4t8G4wD0 (no noise added),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",noise/clean_control
+clean_ctrl_04.ogg,"{""background_noise_present"":false}",VocalAffectBench NL5S277QbaQ4Dwh69Jpc (no noise added),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",noise/clean_control
+clean_ctrl_05.ogg,"{""background_noise_present"":false}",VocalAffectBench NeZgAU4R3EkqpEv02RwP (no noise added),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",noise/clean_control
+clean_ctrl_06.ogg,"{""background_noise_present"":false}",VocalAffectBench GambTJGqjq5mGsbqWT3B (no noise added),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",noise/clean_control
+clean_ctrl_07.ogg,"{""background_noise_present"":false}",VocalAffectBench FFjbVoLGesQNNyuT7WFx (no noise added),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",noise/clean_control
+clean_ctrl_08.ogg,"{""background_noise_present"":false}",VocalAffectBench Nsu8ueaBdk4jE2TV76Qh (no noise added),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",noise/clean_control
+crema_int_ANG_HI_1.ogg,"{""emotional_tone"":""upset"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (ANG/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/ANG/high
+crema_int_ANG_HI_2.ogg,"{""emotional_tone"":""upset"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (ANG/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/ANG/high
+crema_int_ANG_LO_1.ogg,"{""emotional_tone"":""upset"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (ANG/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/ANG/low
+crema_int_ANG_LO_2.ogg,"{""emotional_tone"":""upset"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (ANG/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/ANG/low
+crema_int_ANG_MD_1.ogg,"{""emotional_tone"":""upset"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (ANG/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/ANG/medium
+crema_int_ANG_MD_2.ogg,"{""emotional_tone"":""upset"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (ANG/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/ANG/medium
+crema_int_DIS_HI_1.ogg,"{""emotional_tone"":""frustrated"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (DIS/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/DIS/high
+crema_int_DIS_HI_2.ogg,"{""emotional_tone"":""frustrated"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (DIS/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/DIS/high
+crema_int_DIS_LO_1.ogg,"{""emotional_tone"":""frustrated"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (DIS/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/DIS/low
+crema_int_DIS_LO_2.ogg,"{""emotional_tone"":""frustrated"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (DIS/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/DIS/low
+crema_int_DIS_MD_1.ogg,"{""emotional_tone"":""frustrated"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (DIS/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/DIS/medium
+crema_int_DIS_MD_2.ogg,"{""emotional_tone"":""frustrated"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (DIS/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/DIS/medium
+crema_int_FEA_HI_1.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (FEA/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/FEA/high
+crema_int_FEA_HI_2.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (FEA/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/FEA/high
+crema_int_FEA_LO_1.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (FEA/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/FEA/low
+crema_int_FEA_LO_2.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (FEA/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/FEA/low
+crema_int_FEA_MD_1.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (FEA/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/FEA/medium
+crema_int_FEA_MD_2.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (FEA/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/FEA/medium
+crema_int_HAP_HI_1.ogg,"{""emotional_tone"":""satisfied"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (HAP/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/HAP/high
+crema_int_HAP_HI_2.ogg,"{""emotional_tone"":""satisfied"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (HAP/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/HAP/high
+crema_int_HAP_LO_1.ogg,"{""emotional_tone"":""satisfied"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (HAP/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/HAP/low
+crema_int_HAP_LO_2.ogg,"{""emotional_tone"":""satisfied"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (HAP/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/HAP/low
+crema_int_HAP_MD_1.ogg,"{""emotional_tone"":""satisfied"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (HAP/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/HAP/medium
+crema_int_HAP_MD_2.ogg,"{""emotional_tone"":""satisfied"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (HAP/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/HAP/medium
+crema_int_SAD_HI_1.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (SAD/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/SAD/high
+crema_int_SAD_HI_2.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""high""}",CREMA-D IEO x8 actors (SAD/HI),ODbL 1.0 + DbCL 1.0,tone+intensity/SAD/high
+crema_int_SAD_LO_1.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (SAD/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/SAD/low
+crema_int_SAD_LO_2.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""low""}",CREMA-D IEO x8 actors (SAD/LO),ODbL 1.0 + DbCL 1.0,tone+intensity/SAD/low
+crema_int_SAD_MD_1.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (SAD/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/SAD/medium
+crema_int_SAD_MD_2.ogg,"{""emotional_tone"":""distressed"",""emotional_intensity"":""medium""}",CREMA-D IEO x8 actors (SAD/MD),ODbL 1.0 + DbCL 1.0,tone+intensity/SAD/medium
+crema_tone_ANG_1011.ogg,"{""emotional_tone"":""upset""}",CREMA-D actor 1011 x11 sentences (ANG),ODbL 1.0 + DbCL 1.0,tone/ANG
+crema_tone_ANG_1067.ogg,"{""emotional_tone"":""upset""}",CREMA-D actor 1067 x11 sentences (ANG),ODbL 1.0 + DbCL 1.0,tone/ANG
+crema_tone_DIS_1011.ogg,"{""emotional_tone"":""frustrated""}",CREMA-D actor 1011 x11 sentences (DIS),ODbL 1.0 + DbCL 1.0,tone/DIS
+crema_tone_DIS_1067.ogg,"{""emotional_tone"":""frustrated""}",CREMA-D actor 1067 x11 sentences (DIS),ODbL 1.0 + DbCL 1.0,tone/DIS
+crema_tone_FEA_1011.ogg,"{""emotional_tone"":""distressed""}",CREMA-D actor 1011 x11 sentences (FEA),ODbL 1.0 + DbCL 1.0,tone/FEA
+crema_tone_FEA_1067.ogg,"{""emotional_tone"":""distressed""}",CREMA-D actor 1067 x11 sentences (FEA),ODbL 1.0 + DbCL 1.0,tone/FEA
+crema_tone_HAP_1011.ogg,"{""emotional_tone"":""satisfied""}",CREMA-D actor 1011 x11 sentences (HAP),ODbL 1.0 + DbCL 1.0,tone/HAP
+crema_tone_HAP_1067.ogg,"{""emotional_tone"":""satisfied""}",CREMA-D actor 1067 x11 sentences (HAP),ODbL 1.0 + DbCL 1.0,tone/HAP
+crema_tone_NEU_1011.ogg,"{""emotional_tone"":""neutral""}",CREMA-D actor 1011 x11 sentences (NEU),ODbL 1.0 + DbCL 1.0,tone/NEU
+crema_tone_NEU_1067.ogg,"{""emotional_tone"":""neutral""}",CREMA-D actor 1067 x11 sentences (NEU),ODbL 1.0 + DbCL 1.0,tone/NEU
+crema_tone_SAD_1011.ogg,"{""emotional_tone"":""distressed""}",CREMA-D actor 1011 x11 sentences (SAD),ODbL 1.0 + DbCL 1.0,tone/SAD
+crema_tone_SAD_1067.ogg,"{""emotional_tone"":""distressed""}",CREMA-D actor 1067 x11 sentences (SAD),ODbL 1.0 + DbCL 1.0,tone/SAD
+noise_cafe_snr00_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""cafe""}",VocalAffectBench speech + DEMAND PCAFETER @ 0 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/cafe/snr0
+noise_cafe_snr00_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""cafe""}",VocalAffectBench speech + DEMAND PCAFETER @ 0 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/cafe/snr0
+noise_cafe_snr05_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""cafe""}",VocalAffectBench speech + DEMAND PCAFETER @ 5 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/cafe/snr5
+noise_cafe_snr05_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""cafe""}",VocalAffectBench speech + DEMAND PCAFETER @ 5 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/cafe/snr5
+noise_cafe_snr15_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""cafe""}",VocalAffectBench speech + DEMAND PCAFETER @ 15 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/cafe/snr15
+noise_cafe_snr15_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""cafe""}",VocalAffectBench speech + DEMAND PCAFETER @ 15 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/cafe/snr15
+noise_cafe_snr25_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""cafe""}",VocalAffectBench speech + DEMAND PCAFETER @ 25 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/cafe/snr25
+noise_cafe_snr25_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""cafe""}",VocalAffectBench speech + DEMAND PCAFETER @ 25 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/cafe/snr25
+noise_car_snr00_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""car""}",VocalAffectBench speech + DEMAND TCAR @ 0 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/car/snr0
+noise_car_snr00_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""car""}",VocalAffectBench speech + DEMAND TCAR @ 0 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/car/snr0
+noise_car_snr05_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""car""}",VocalAffectBench speech + DEMAND TCAR @ 5 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/car/snr5
+noise_car_snr05_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""car""}",VocalAffectBench speech + DEMAND TCAR @ 5 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/car/snr5
+noise_car_snr15_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""car""}",VocalAffectBench speech + DEMAND TCAR @ 15 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/car/snr15
+noise_car_snr15_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""car""}",VocalAffectBench speech + DEMAND TCAR @ 15 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/car/snr15
+noise_car_snr25_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""car""}",VocalAffectBench speech + DEMAND TCAR @ 25 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/car/snr25
+noise_car_snr25_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""car""}",VocalAffectBench speech + DEMAND TCAR @ 25 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/car/snr25
+noise_office_snr00_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""office""}",VocalAffectBench speech + DEMAND OOFFICE @ 0 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/office/snr0
+noise_office_snr00_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""office""}",VocalAffectBench speech + DEMAND OOFFICE @ 0 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/office/snr0
+noise_office_snr05_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""office""}",VocalAffectBench speech + DEMAND OOFFICE @ 5 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/office/snr5
+noise_office_snr05_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""office""}",VocalAffectBench speech + DEMAND OOFFICE @ 5 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/office/snr5
+noise_office_snr15_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""office""}",VocalAffectBench speech + DEMAND OOFFICE @ 15 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/office/snr15
+noise_office_snr15_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""office""}",VocalAffectBench speech + DEMAND OOFFICE @ 15 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/office/snr15
+noise_office_snr25_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""office""}",VocalAffectBench speech + DEMAND OOFFICE @ 25 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/office/snr25
+noise_office_snr25_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""office""}",VocalAffectBench speech + DEMAND OOFFICE @ 25 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/office/snr25
+noise_traffic_snr00_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""traffic""}",VocalAffectBench speech + DEMAND STRAFFIC @ 0 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/traffic/snr0
+noise_traffic_snr00_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""traffic""}",VocalAffectBench speech + DEMAND STRAFFIC @ 0 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/traffic/snr0
+noise_traffic_snr05_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""traffic""}",VocalAffectBench speech + DEMAND STRAFFIC @ 5 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/traffic/snr5
+noise_traffic_snr05_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""traffic""}",VocalAffectBench speech + DEMAND STRAFFIC @ 5 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/traffic/snr5
+noise_traffic_snr15_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""traffic""}",VocalAffectBench speech + DEMAND STRAFFIC @ 15 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/traffic/snr15
+noise_traffic_snr15_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""traffic""}",VocalAffectBench speech + DEMAND STRAFFIC @ 15 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/traffic/snr15
+noise_traffic_snr25_1.ogg,"{""background_noise_present"":true,""background_noise_type"":""traffic""}",VocalAffectBench speech + DEMAND STRAFFIC @ 25 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/traffic/snr25
+noise_traffic_snr25_2.ogg,"{""background_noise_present"":true,""background_noise_type"":""traffic""}",VocalAffectBench speech + DEMAND STRAFFIC @ 25 dB SNR,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT) + CC BY 4.0",noise/traffic/snr25
+overlap_false_akthc.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev akthc @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_bkwns.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev bkwns @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_bwzyf.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev bwzyf @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_cobal.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev cobal @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_hiyis.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev hiyis @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_iqtde.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev iqtde @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_jsmbi.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev jsmbi @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_lknjp.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev lknjp @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_nctdh.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev nctdh @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_oenox.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev oenox @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_plbbw.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev plbbw @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_qjgpl.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev qjgpl @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_syiwe.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev syiwe @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_willh.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev willh @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_false_zfkap.ogg,"{""speaker_overlap_present"":false}",VoxConverse dev zfkap @ 10s +30s (RTTM),CC BY 4.0,overlap/false
+overlap_true_cwryz.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev cwryz @ 31s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_ehpau.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev ehpau @ 43s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_gwtwd.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev gwtwd @ 0s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_jiqvr.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev jiqvr @ 22s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_jnivh.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev jnivh @ 12s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_kbkon.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev kbkon @ 70s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_kszpd.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev kszpd @ 116s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_mesob.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev mesob @ 120s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_mevkw.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev mevkw @ 14s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_mpvoh.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev mpvoh @ 56s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_ngyrk.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev ngyrk @ 17s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_nnqfq.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev nnqfq @ 89s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_rtvuw.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev rtvuw @ 24s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_sqkup.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev sqkup @ 97s +30s (RTTM),CC BY 4.0,overlap/true
+overlap_true_wjhgf.ogg,"{""speaker_overlap_present"":true}",VoxConverse dev wjhgf @ 6s +30s (RTTM),CC BY 4.0,overlap/true
+quality_clear_01.ogg,"{""audio_quality"":""clear""}",VocalAffectBench 3htXHWyZr95Hos8a7F1i @ 48 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/clear
+quality_clear_02.ogg,"{""audio_quality"":""clear""}",VocalAffectBench 8Ed5XW6vKMQbPAtJXtub @ 48 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/clear
+quality_clear_03.ogg,"{""audio_quality"":""clear""}",VocalAffectBench Cc6wf1RCHO9FZonCvd3z @ 48 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/clear
+quality_clear_04.ogg,"{""audio_quality"":""clear""}",VocalAffectBench BNAQWMrZaYllv8wybF5J @ 48 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/clear
+quality_opus6_01.ogg,"{""audio_quality_not"":""clear""}",VocalAffectBench 3htXHWyZr95Hos8a7F1i re-encoded @ 6 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/opus6
+quality_opus6_02.ogg,"{""audio_quality_not"":""clear""}",VocalAffectBench 8Ed5XW6vKMQbPAtJXtub re-encoded @ 6 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/opus6
+quality_opus6_03.ogg,"{""audio_quality_not"":""clear""}",VocalAffectBench Cc6wf1RCHO9FZonCvd3z re-encoded @ 6 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/opus6
+quality_opus6_04.ogg,"{""audio_quality_not"":""clear""}",VocalAffectBench BNAQWMrZaYllv8wybF5J re-encoded @ 6 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/opus6
+quality_opus8_01.ogg,"{""audio_quality_not"":""clear""}",VocalAffectBench 3htXHWyZr95Hos8a7F1i re-encoded @ 8 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/opus8
+quality_opus8_02.ogg,"{""audio_quality_not"":""clear""}",VocalAffectBench 8Ed5XW6vKMQbPAtJXtub re-encoded @ 8 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/opus8
+quality_opus8_03.ogg,"{""audio_quality_not"":""clear""}",VocalAffectBench Cc6wf1RCHO9FZonCvd3z re-encoded @ 8 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/opus8
+quality_opus8_04.ogg,"{""audio_quality_not"":""clear""}",VocalAffectBench BNAQWMrZaYllv8wybF5J re-encoded @ 8 kbps Opus,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",quality/opus8
+silence_false_01.ogg,"{""long_silence_present"":false}",VocalAffectBench HP1Cqrg3FXJ0ogQeRM5J (untouched),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/control
+silence_false_02.ogg,"{""long_silence_present"":false}",VocalAffectBench JGhhS7YwJrSxi4sMBWSz (untouched),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/control
+silence_false_03.ogg,"{""long_silence_present"":false}",VocalAffectBench 0FAoRYPjiWkkerDLf0Hn (untouched),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/control
+silence_false_04.ogg,"{""long_silence_present"":false}",VocalAffectBench IfrjY0JXR8jW5Sn3lEvo (untouched),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/control
+silence_false_05.ogg,"{""long_silence_present"":false}",VocalAffectBench GEO9rsMABnZ6mYZEsGTa (untouched),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/control
+silence_true_01.ogg,"{""long_silence_present"":true}",VocalAffectBench HP1Cqrg3FXJ0ogQeRM5J + 15 s dead air at 15s,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/inserted
+silence_true_02.ogg,"{""long_silence_present"":true}",VocalAffectBench JGhhS7YwJrSxi4sMBWSz + 15 s dead air at 11s,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/inserted
+silence_true_03.ogg,"{""long_silence_present"":true}",VocalAffectBench 0FAoRYPjiWkkerDLf0Hn + 15 s dead air at 12s,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/inserted
+silence_true_04.ogg,"{""long_silence_present"":true}",VocalAffectBench IfrjY0JXR8jW5Sn3lEvo + 15 s dead air at 15s,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/inserted
+silence_true_05.ogg,"{""long_silence_present"":true}",VocalAffectBench GEO9rsMABnZ6mYZEsGTa + 15 s dead air at 10s,"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",silence/inserted
+vab_tone_angry_01.ogg,"{""emotional_tone"":""upset""}",VocalAffectBench Hrg7s9HSTex24gCt8r8P (angry),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/angry
+vab_tone_angry_02.ogg,"{""emotional_tone"":""upset""}",VocalAffectBench Pe3uDXtHWShYyKZrf8dQ (angry),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/angry
+vab_tone_angry_03.ogg,"{""emotional_tone"":""upset""}",VocalAffectBench MLoGmNuHlJfTyLIco3le (angry),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/angry
+vab_tone_angry_04.ogg,"{""emotional_tone"":""upset""}",VocalAffectBench 5aRSMdkUU7wbHu3kLYNb (angry),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/angry
+vab_tone_angry_05.ogg,"{""emotional_tone"":""upset""}",VocalAffectBench 1tsLO8vY4CwFIXmcG8Fn (angry),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/angry
+vab_tone_angry_06.ogg,"{""emotional_tone"":""upset""}",VocalAffectBench AjulHMOjpIkvHQuVn7Sc (angry),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/angry
+vab_tone_angry_07.ogg,"{""emotional_tone"":""upset""}",VocalAffectBench GpBSVLLRVSqEU9bx6a3N (angry),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/angry
+vab_tone_angry_08.ogg,"{""emotional_tone"":""upset""}",VocalAffectBench Pk0E1VeNwPUz4nbkjXdM (angry),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/angry
+vab_tone_disgusted_01.ogg,"{""emotional_tone"":""frustrated""}",VocalAffectBench ayRjbuy5Tc8zxjyPlRCL (disgusted),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/disgusted
+vab_tone_disgusted_02.ogg,"{""emotional_tone"":""frustrated""}",VocalAffectBench 0YSK4ukzrgrkuCPO5lLM (disgusted),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/disgusted
+vab_tone_disgusted_03.ogg,"{""emotional_tone"":""frustrated""}",VocalAffectBench 7kss15f3LP8XF6E0h24Y (disgusted),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/disgusted
+vab_tone_disgusted_04.ogg,"{""emotional_tone"":""frustrated""}",VocalAffectBench GhLqS3nXyCNBPzt5cY7Q (disgusted),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/disgusted
+vab_tone_disgusted_05.ogg,"{""emotional_tone"":""frustrated""}",VocalAffectBench NucGiNYxT59bNzbn6VvS (disgusted),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/disgusted
+vab_tone_disgusted_06.ogg,"{""emotional_tone"":""frustrated""}",VocalAffectBench FWX5mf7BMkQL6QDWpdC1 (disgusted),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/disgusted
+vab_tone_disgusted_07.ogg,"{""emotional_tone"":""frustrated""}",VocalAffectBench jjH5dfVQll6XXszDvLVr (disgusted),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/disgusted
+vab_tone_disgusted_08.ogg,"{""emotional_tone"":""frustrated""}",VocalAffectBench fPjWaYZJeJQsAhQJyU5V (disgusted),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/disgusted
+vab_tone_fearful_01.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench 9wSxUc3PbJsT2MaHLiQW (fearful),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/fearful
+vab_tone_fearful_02.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench PjhfnJo25V5b3nArPMa3 (fearful),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/fearful
+vab_tone_fearful_03.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench RNZvDi45XZZuHw2QZ0t0 (fearful),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/fearful
+vab_tone_fearful_04.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench 5SCJEU64qorWgnFilL1a (fearful),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/fearful
+vab_tone_fearful_05.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench Vlab9eL8bNgb1igDugtf (fearful),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/fearful
+vab_tone_fearful_06.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench GjWCBOIMonS8rwTBnX7c (fearful),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/fearful
+vab_tone_fearful_07.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench Xvpkd7anm9NluidWtdJX (fearful),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/fearful
+vab_tone_fearful_08.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench WI2H3CmGJaOoDJVRs43w (fearful),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/fearful
+vab_tone_happy_01.ogg,"{""emotional_tone"":""satisfied""}",VocalAffectBench EolFKV2lIpN3XTFCOo6g (happy),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/happy
+vab_tone_happy_02.ogg,"{""emotional_tone"":""satisfied""}",VocalAffectBench IyP8h7o0jbbwcN8qClH7 (happy),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/happy
+vab_tone_happy_03.ogg,"{""emotional_tone"":""satisfied""}",VocalAffectBench PIo7HQpjGb3RjYdcFoVQ (happy),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/happy
+vab_tone_happy_04.ogg,"{""emotional_tone"":""satisfied""}",VocalAffectBench OTkZwIjxDFOJF7YsRLDv (happy),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/happy
+vab_tone_happy_05.ogg,"{""emotional_tone"":""satisfied""}",VocalAffectBench Xpmj7hx2R8lG9vkuedED (happy),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/happy
+vab_tone_happy_06.ogg,"{""emotional_tone"":""satisfied""}",VocalAffectBench 6KWlpR9QPIQtkimMFp07 (happy),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/happy
+vab_tone_happy_07.ogg,"{""emotional_tone"":""satisfied""}",VocalAffectBench EAanuXU88HHTgqQor81g (happy),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/happy
+vab_tone_happy_08.ogg,"{""emotional_tone"":""satisfied""}",VocalAffectBench RRDbqdGiLaoHodObD5td (happy),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/happy
+vab_tone_neutral_01.ogg,"{""emotional_tone"":""neutral""}",VocalAffectBench 2OVXGL3on8uR0QMG5fQc (neutral),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/neutral
+vab_tone_neutral_02.ogg,"{""emotional_tone"":""neutral""}",VocalAffectBench DzwSsN5n0tSauhE50s2b (neutral),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/neutral
+vab_tone_neutral_03.ogg,"{""emotional_tone"":""neutral""}",VocalAffectBench MTYhLlufvDlExMQ4Nr85 (neutral),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/neutral
+vab_tone_neutral_04.ogg,"{""emotional_tone"":""neutral""}",VocalAffectBench 8ju4rf0p3OkxsdGpd8cI (neutral),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/neutral
+vab_tone_neutral_05.ogg,"{""emotional_tone"":""neutral""}",VocalAffectBench 7rJHfJc7yXPVBjNrwsBh (neutral),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/neutral
+vab_tone_neutral_06.ogg,"{""emotional_tone"":""neutral""}",VocalAffectBench MnA4JNuQOXncNuYZwROl (neutral),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/neutral
+vab_tone_neutral_07.ogg,"{""emotional_tone"":""neutral""}",VocalAffectBench 4zNOs1IAJPnvqUKZRvKo (neutral),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/neutral
+vab_tone_neutral_08.ogg,"{""emotional_tone"":""neutral""}",VocalAffectBench 06Eg9dXO99fAAti4HB34 (neutral),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/neutral
+vab_tone_sad_01.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench AEjC2E9jxHvKR2aDtRXa (sad),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/sad
+vab_tone_sad_02.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench 0WLk8GeZ129FVyPXcfVL (sad),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/sad
+vab_tone_sad_03.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench 42UarVexc1r5SAWSA0lh (sad),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/sad
+vab_tone_sad_04.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench 0lvCd4z9KOKpCqAVje8R (sad),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/sad
+vab_tone_sad_05.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench IP2rot4REP8S4cQ4Ed5v (sad),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/sad
+vab_tone_sad_06.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench 7W37ywdDqa2QYRi1ynyQ (sad),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/sad
+vab_tone_sad_07.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench 2Wt5jYxB6M1JC4QB2cZh (sad),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/sad
+vab_tone_sad_08.ogg,"{""emotional_tone"":""distressed""}",VocalAffectBench KyFz4DDdtnFKhDYeFN9X (sad),"VocalAffectBench custom audio licence (permissive, no voice cloning; code MIT)",tone/sad

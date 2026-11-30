@@ -1,0 +1,33 @@
+{
+  "_comment": "Hand-set v1 defaults. Refit these when a labeled dev set exists (docs/design.md, open problems).",
+  "silence_threshold_s": 10.0,
+  "quality_veto_logprob": -0.35,
+  "text_vote_min_words": 5,
+  "text_vote_min_lang_prob": 0.6,
+  "confidence": {
+    "base": 0.35,
+    "w_agree": 0.35,
+    "w_llm": 0.5,
+    "w_text": 0.15,
+    "p_quality": 0.1,
+    "p_conflict": 0.12,
+    "curve": [[0.0, 0.15], [0.4, 0.45], [0.6, 0.62], [0.8, 0.78], [1.0, 0.88]]
+  },
+  "tiebreak_batch_fraction": 0.15,
+  "codec_nb_severe_kbps": 12,
+  "codec_nb_fraction": 0.95,
+  "codec_slight_kbps": 16,
+  "sidecar": {
+    "_comment": "PROVISIONAL — NOT CALIBRATED. Every number here comes from docs/research-2026-09-10.md (synthetic 16 kHz TTS conditions) or from the overlapped-speech-detection literature it cites; none was fitted on labelled call data. They must be fitted on the probe set (eval/probe: MUSAN/DEMAND mixes at known SNR for the BAK bands, VoxConverse/AMI frame-level overlap for overlap_min_fraction, FSD50K for yamnet_min_score) BEFORE ACOUSTIC_SIDECAR is switched on.",
+    "_known_issue": "sig_impaired_max 3.0 comes from synthetic 16 kHz TTS (SIG 3.20-3.65 across every condition in the research table). Real narrowband telephone speech can score lower, so this gate may flag clear calls as slightly_impaired. Refit sig_impaired_max and the OVRL bands on band-limited, Opus-encoded audio before relying on them.",
+    "bak_present_max": 3.5,
+    "bak_low_min": 2.8,
+    "bak_medium_min": 2.0,
+    "ovrl_slight_max": 2.8,
+    "ovrl_severe_max": 2.0,
+    "sig_impaired_max": 3.0,
+    "overlap_min_fraction": 0.02,
+    "yamnet_min_score": 0.15,
+    "speech_min_fraction": 0.05
+  }
+}
