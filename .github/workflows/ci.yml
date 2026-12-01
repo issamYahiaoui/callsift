@@ -34,6 +34,26 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
 
+  sidecar-python:
+    name: sidecar typecheck and tests (uv)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api/sidecar
+    steps:
+      - uses: actions/checkout@v7
+      # setup-uv publishes no floating major tag since v8; pinned to the v10.4.0 commit.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          python-version: "3.12"
+          working-directory: apps/api/sidecar
+      - run: uv sync --locked
+      - run: uv run pyright
+      # No model files here, so the model-dependent tests skip; the Docker job
+      # below runs the same suite against the models that ship.
+      - run: uv run pytest -q
+
   leak-scan:
     name: leak scan
     runs-on: ubuntu-latest
