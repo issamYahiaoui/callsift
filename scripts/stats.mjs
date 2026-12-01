@@ -6,7 +6,7 @@
 //
 // Needs scc (https://github.com/boyter/scc) on PATH, and uv for the sidecar count.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -118,6 +118,11 @@ function runtimeDependencies() {
 
 function workerBundle() {
   const dir = mkdtempSync(join(tmpdir(), "callsift-bundle-"));
+  // wrangler refuses to run without the assets directory. The Worker bundle does not
+  // depend on the dashboard build, so an empty stand-in is enough when it is absent.
+  const assets = join(ROOT, "apps/web/out");
+  const madeAssets = !existsSync(assets);
+  if (madeAssets) mkdirSync(assets, { recursive: true });
   try {
     run("npx", ["wrangler", "deploy", "--dry-run", "--containers-rollout=none", "--outdir", dir], {
       cwd: join(ROOT, "apps/api"),
@@ -127,6 +132,7 @@ function workerBundle() {
     return { bytes: js.length, gzipBytes: gzipSync(js, { level: 9 }).length };
   } finally {
     rmSync(dir, { recursive: true, force: true });
+    if (madeAssets) rmSync(assets, { recursive: true, force: true });
   }
 }
 
