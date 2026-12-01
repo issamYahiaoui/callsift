@@ -151,6 +151,17 @@ docker build -t callsift-sidecar:test --target test apps/api/sidecar
 docker run --rm -v "$PWD/eval/data:/fixtures" callsift-sidecar:test
 ```
 
+Without Docker, the sidecar is a uv project (FastAPI, Python 3.12). ffmpeg must be on
+`PATH`; without model files in `SIDECAR_MODELS` the model-dependent tests skip and
+`/health` reports `ok: false`:
+
+```bash
+cd apps/api/sidecar
+uv sync
+uv run pyright && uv run pytest -q
+SIDECAR_MODELS=/path/to/models uv run uvicorn server:app --port 8080
+```
+
 ## Roadmap
 
 - Submit one Gemini Batch job per dashboard batch so the queue latency is paid once, then make `BATCH_ENGINE=true` the default.
