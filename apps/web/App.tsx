@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api } from "./lib/api";
+import { ApiError, getMe } from "./lib/api";
 import { initTheme } from "./lib/theme";
 import { useHashRoute } from "./hooks/useHashRoute";
 import { Shell } from "./components/Shell";
@@ -14,21 +14,21 @@ import { BatchDetail } from "./views/BatchDetail";
 
 /** null while unknown, so we never flash the login form at an authenticated user. */
 function useSession() {
-  const [authed, setAuthed] = useState(null);
-  const [fatal, setFatal] = useState(null);
+  const [authed, setAuthed] = useState<boolean | null>(null);
+  const [fatal, setFatal] = useState<Error | null>(null);
 
   const check = useCallback(async () => {
     try {
-      await api("GET", "/api/me");
+      await getMe();
       setAuthed(true);
       setFatal(null);
     } catch (err) {
       // Only a real 401 means "logged out" — a 500 or an offline blip must not
       // masquerade as one and bounce the user to a login form.
-      if (err.status === 401) {
+      if (err instanceof ApiError && err.status === 401) {
         setAuthed(false);
         setFatal(null);
-      } else setFatal(err);
+      } else setFatal(err instanceof Error ? err : new Error(String(err)));
     }
   }, []);
 

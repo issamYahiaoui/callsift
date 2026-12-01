@@ -35,6 +35,11 @@ export default defineConfig([
     extends: [nextVitals],
     settings: { next: { rootDir: "apps/web/" } },
   },
+  // Dashboard TypeScript: the same typescript-eslint rules as the API (no-explicit-any et al.).
+  {
+    files: ["apps/web/**/*.{ts,tsx}"],
+    extends: [tseslint.configs.recommended],
+  },
 
   // Node scripts and config files.
   {

@@ -1,9 +1,14 @@
 "use client";
 
 import { Progress as ProgressPrimitive } from "radix-ui";
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 
-export function Progress({ className, value, ...props }) {
+export function Progress({
+  className,
+  value,
+  ...props
+}: ComponentProps<typeof ProgressPrimitive.Root>) {
   return (
     <ProgressPrimitive.Root
       data-slot="progress"

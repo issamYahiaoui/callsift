@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { AudioLines, Gauge, ShieldCheck, Waves } from "lucide-react";
-import { api } from "../lib/api";
+import { login } from "../lib/api";
+import { errorMessage } from "../lib/utils";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 
@@ -18,21 +19,21 @@ const STATS = [
   ["100%", "failure isolated"],
 ];
 
-export function Login({ onSignedIn }) {
+export function Login({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function submit(e) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      await api("POST", "/api/login", { username, password });
+      await login(username, password);
       await onSignedIn();
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
       setBusy(false);
     }
   }

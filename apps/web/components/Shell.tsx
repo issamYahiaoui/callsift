@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AudioLines, LogOut, Monitor, Moon, Sun } from "lucide-react";
-import { api } from "../lib/api";
-import { readTheme, writeTheme, THEME_ORDER } from "../lib/theme";
+import { useEffect, useState, type ReactNode } from "react";
+import { AudioLines, LogOut, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { logout } from "../lib/api";
+import { readTheme, writeTheme, THEME_ORDER, type ThemeMode } from "../lib/theme";
 import { Button } from "./ui/button";
 
-const THEME_META = {
+const THEME_META: Record<ThemeMode, { icon: LucideIcon; label: string }> = {
   auto: { icon: Monitor, label: "Theme: follows your system" },
   light: { icon: Sun, label: "Theme: light" },
   dark: { icon: Moon, label: "Theme: dark" },
 };
 
 function ThemeToggle() {
-  const [mode, setMode] = useState("auto");
+  const [mode, setMode] = useState<ThemeMode>("auto");
   // The page is a static export: the stored theme is only readable after hydration,
   // so it is read in an effect rather than as initial state (avoids a hydration mismatch).
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -33,9 +33,9 @@ function ThemeToggle() {
   );
 }
 
-export function Shell({ children, onSignOut }) {
+export function Shell({ children, onSignOut }: { children: ReactNode; onSignOut?: () => void }) {
   const signOut = async () => {
-    await api("POST", "/api/logout").catch(() => {});
+    await logout().catch(() => {});
     onSignOut?.();
   };
 
