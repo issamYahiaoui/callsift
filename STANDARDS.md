@@ -107,10 +107,10 @@ observability pack.
 
 - The repo is private. Do not change its visibility. Do not publish to npm, PyPI, crates.io or any registry. Never deploy or create cloud resources from the session itself; deployment happens only in CI (4.12).
 - Standards change over time. At the start of every run, check the existing code against this file. If it breaks a rule (for example an ORM or validation library that is no longer allowed, or a missing release or deploy workflow), bring it in line first, in this run, then continue with the milestone.
-- Work on one milestone per run: the first unchecked item in `ROADMAP.md`. Do not start the next one.
+- How much to do in a run is set by the two phases in 4.16: while the repo is not yet deliverable, finish as many milestones as the run allows; after that, one backlog item per run. The note at the top of `ROADMAP.md` about one milestone per session no longer applies.
 - Branch: if `build` exists on the remote, check it out and merge `origin/main` into it; otherwise create `build` from `origin/main`. Commit there in small conventional commits, tick the milestone in `ROADMAP.md`, push, and open a pull request from `build` to `main` if none is open.
 - Before pushing: run lint, typecheck and tests. If something fails and cannot be fixed in this run, push anyway with the failure described at the top of the pull request.
-- If all milestones are ticked, do nothing and say so.
+- If the repo is deliverable and `BACKLOG.md` has no unchecked item, change nothing and say so.
 - End every run with a short report: what was built, what was verified, what was not.
 
 ### 4.11 Definition of done (per repo)
@@ -189,6 +189,20 @@ if the README table is out of date.
 - Right under the banner: an animated GIF or short MP4 in `assets/` that shows the thing working in under 30 seconds and under 5 MB, with alt text and a still fallback image.
 - Generated from a committed script, never recorded by hand: VHS `.tape` files for CLIs and libraries, Playwright recordings for UIs, and for a richer launch video a Remotion or Hyperframes composition in `demo/`.
 - CI regenerates the demo on release, so it always shows the latest version.
+- A walkthrough video as well: a 1 to 3 minute MP4 in `docs/` that walks through the main use case end to end with on-screen captions, generated from a committed script the same way. The README links it right under the short demo, and the Cloudflare site plays it.
+
+### 4.16 Deliverable v1, then a backlog
+
+A repo is deliverable when all of these hold on the `build` branch, ready to merge:
+
+- every milestone in `ROADMAP.md` is ticked and every item of the definition of done (4.11) holds;
+- semantic-release is configured and `CHANGELOG.md` exists (4.14);
+- the Cloudflare deploy job and its smoke test exist (4.12);
+- the README has the short demo and links the walkthrough video (4.15);
+- the "By the numbers" table is generated (4.13);
+- `BACKLOG.md` lists the next 8 to 12 improvements as an unchecked, ranked list, each sized for one session, with a one-line reason and an acceptance check.
+
+After that the repo works from `BACKLOG.md`: one item per session, top first, delivered completely with tests and docs, then ticked. New ideas go at the bottom. Never reorder items Issam has reordered.
 
 ## 5. The chain and its contracts
 
