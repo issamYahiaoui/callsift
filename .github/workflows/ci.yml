@@ -97,3 +97,15 @@ jobs:
         with:
           name: bench
           path: ${{ runner.temp }}/bench.json
+
+  compose:
+    name: docker compose up and smoke-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait
+      - run: SMOKE_USER=demo SMOKE_PASS=change-me scripts/smoke.sh http://localhost:8787
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
