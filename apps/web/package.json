@@ -5,8 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/csp.mjs",
-    "typecheck": "tsc --noEmit",
-    "lint": "next lint"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@callsift/core": "*",
