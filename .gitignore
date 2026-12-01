@@ -16,3 +16,4 @@ eval/.venv/
 *.tsbuildinfo
 .leak-denylist
 .claude/
+**/.venv/

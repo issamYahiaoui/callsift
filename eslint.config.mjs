@@ -15,6 +15,7 @@ export default defineConfig([
     "**/next-env.d.ts",
     "eval/**",
     ".claude/**",
+    "**/.venv/**",
   ]),
 
   // Domain package and Worker: TypeScript, no framework.

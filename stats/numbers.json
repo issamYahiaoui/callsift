@@ -1,0 +1,79 @@
+{
+  "loc": {
+    "source": {
+      "TypeScript": 5242,
+      "Python": 855,
+      "CSS": 197,
+      "JavaScript": 58,
+      "Dockerfile": 37,
+      "TOML": 32,
+      "TypeScript Typings": 8,
+      "Docker ignore": 5
+    },
+    "tests": {
+      "TypeScript": 1807,
+      "Python": 353
+    },
+    "evals": {
+      "Python": 2615,
+      "JSONL": 185
+    }
+  },
+  "tsTests": 158,
+  "tsLineCoverage": 73.6,
+  "testWallSec": 3.9,
+  "sidecarTests": 35,
+  "dependencies": {
+    "npm": 21,
+    "python": 6
+  },
+  "workerBundle": {
+    "bytes": 1239057,
+    "gzipBytes": 226847
+  },
+  "probe": {
+    "clips": 182,
+    "fields": {
+      "audio_quality": {
+        "correct": 4,
+        "labelled": 4
+      },
+      "audio_quality_not": {
+        "correct": 8,
+        "labelled": 8
+      },
+      "background_noise_present": {
+        "correct": 8,
+        "labelled": 40
+      },
+      "background_noise_type": {
+        "correct": 0,
+        "labelled": 32
+      },
+      "emotional_intensity": {
+        "correct": 14,
+        "labelled": 30
+      },
+      "emotional_tone": {
+        "correct": 15,
+        "labelled": 90
+      },
+      "long_silence_present": {
+        "correct": 7,
+        "labelled": 10
+      },
+      "speaker_overlap_present": {
+        "correct": 28,
+        "labelled": 30
+      }
+    },
+    "costUsd": {
+      "p50": 0.00124252,
+      "p95": 0.0014554775
+    },
+    "wallMs": {
+      "p50": 4181,
+      "p95": 11417
+    }
+  }
+}
