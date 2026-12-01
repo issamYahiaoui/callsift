@@ -25,14 +25,19 @@ function useSession() {
     } catch (err) {
       // Only a real 401 means "logged out" — a 500 or an offline blip must not
       // masquerade as one and bounce the user to a login form.
-      if (err.status === 401) { setAuthed(false); setFatal(null); }
-      else setFatal(err);
+      if (err.status === 401) {
+        setAuthed(false);
+        setFatal(null);
+      } else setFatal(err);
     }
   }, []);
 
   // `check` sets state only after the /api/me request resolves, not synchronously.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { initTheme(); check(); }, [check]);
+  useEffect(() => {
+    initTheme();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    check();
+  }, [check]);
   return { authed, fatal, check, signOut: () => setAuthed(false) };
 }
 
@@ -46,7 +51,9 @@ export function App() {
         <Card>
           <CardContent className="space-y-3">
             <h1 className="text-lg font-semibold">Something went wrong</h1>
-            <p className="text-sm font-medium text-destructive" role="alert">{fatal.message}</p>
+            <p className="text-sm font-medium text-destructive" role="alert">
+              {fatal.message}
+            </p>
             <Button onClick={check}>Retry</Button>
           </CardContent>
         </Card>
@@ -58,9 +65,13 @@ export function App() {
 
   return (
     <Shell onSignOut={signOut}>
-      {route.name === "new" ? <NewBatch />
-        : route.name === "batch" ? <BatchDetail id={route.id} />
-          : <BatchList />}
+      {route.name === "new" ? (
+        <NewBatch />
+      ) : route.name === "batch" ? (
+        <BatchDetail id={route.id} />
+      ) : (
+        <BatchList />
+      )}
     </Shell>
   );
 }

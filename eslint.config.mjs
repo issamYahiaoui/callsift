@@ -21,6 +21,8 @@ export default defineConfig([
     files: ["packages/**/*.ts", "apps/api/**/*.ts"],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     rules: {
+      // Only ask for const when every name in a destructure can be const.
+      "prefer-const": ["error", { destructuring: "all" }],
       // `const { dropped, ...kept } = obj` is how contract fields are stripped.
       "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
     },
