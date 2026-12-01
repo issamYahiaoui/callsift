@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+apps/web/out
+**/.wrangler
+**/.dev.vars
+.env
+.env.*
+.git
+.claude
+eval/data
+**/.venv
+apps/api/sidecar
