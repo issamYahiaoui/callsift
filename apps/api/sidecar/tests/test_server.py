@@ -16,6 +16,7 @@ must come back as a clean 4xx. No threshold in this file is a calibration — th
 numbers the fusion rules use live in packages/core/src/calibration.json and must
 be fitted on the probe set, not here.
 """
+
 from __future__ import annotations
 
 import json
@@ -28,7 +29,6 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 import pytest
-
 import server
 
 FIXTURES = pathlib.Path(os.environ.get("SIDECAR_FIXTURES", "/fixtures"))
@@ -67,6 +67,7 @@ def analyze_file(base_url: str, name: str) -> dict:
 
 # ---------------- the HTTP contract ----------------
 
+
 def test_health_reports_every_model(base_url):
     with urllib.request.urlopen(base_url + "/health", timeout=30) as r:
         assert r.status == 200
@@ -100,6 +101,7 @@ def test_unknown_route_is_404(base_url):
 
 # ---------------- constructed acoustic truth ----------------
 
+
 def test_noise_overlay_depresses_bak_far_below_the_clean_source(base_url):
     """eval/data/noisy.ogg is source.ogg + white noise summed at a measured ~5 dB SNR.
 
@@ -117,7 +119,14 @@ def test_noise_overlay_is_named_by_yamnet_in_the_quiet_frames(base_url):
     it must surface a noise class instead of Speech."""
     quiet = analyze_file(base_url, "noisy.ogg")["yamnet"]["quiet"]
     labels = {c["label"] for c in quiet}
-    assert labels & {"White noise", "Pink noise", "Noise", "Static", "Hiss", "Environmental noise"}, quiet
+    assert labels & {
+        "White noise",
+        "Pink noise",
+        "Noise",
+        "Static",
+        "Hiss",
+        "Environmental noise",
+    }, quiet
 
 
 def test_fifteen_seconds_of_inserted_dead_air_changes_nothing_structural(base_url):
@@ -140,8 +149,21 @@ def test_a_clip_shorter_than_one_dnsmos_window_still_scores(base_url, tmp_path):
     short audio rather than zero-padding it, and so does dnsmos.py."""
     short = tmp_path / "short.ogg"
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=220:duration=3",
-         "-c:a", "libopus", "-b:a", "64k", str(short)],
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=220:duration=3",
+            "-c:a",
+            "libopus",
+            "-b:a",
+            "64k",
+            str(short),
+        ],
         check=True,
     )
     status, body = post(base_url, short.read_bytes())
@@ -156,8 +178,21 @@ def test_a_clip_shorter_than_one_dnsmos_window_still_scores(base_url, tmp_path):
 def test_every_response_reports_measured_cpu(base_url, tmp_path):
     tone = tmp_path / "tone.ogg"
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=12",
-         "-c:a", "libopus", "-b:a", "64k", str(tone)],
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:duration=12",
+            "-c:a",
+            "libopus",
+            "-b:a",
+            "64k",
+            str(tone),
+        ],
         check=True,
     )
     status, body = post(base_url, tone.read_bytes())
@@ -172,8 +207,21 @@ def test_dnsmos_never_scores_more_than_eight_windows(base_url, tmp_path):
     """The CPU bound that keeps $/audio-min flat on long calls."""
     long = tmp_path / "long.ogg"
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=330:duration=120",
-         "-c:a", "libopus", "-b:a", "64k", str(long)],
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=330:duration=120",
+            "-c:a",
+            "libopus",
+            "-b:a",
+            "64k",
+            str(long),
+        ],
         check=True,
     )
     status, body = post(base_url, long.read_bytes())  # 120 s -> ~112 hops available

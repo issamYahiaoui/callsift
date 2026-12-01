@@ -56,6 +56,7 @@ Usage:
 
 Idempotent: downloads and clips are cached; delete eval/data/probe to rebuild.
 """
+
 import argparse
 import csv
 import json
@@ -75,8 +76,8 @@ MANIFEST = EVAL / "probe" / "manifest.csv"
 UA = "callsift-probe-builder/1.0 (+python-urllib)"
 
 # ---------------------------------------------------------------- phone condition
-PHONE_HP, PHONE_LP = 300, 3400   # ITU-T narrowband telephone band
-DEFAULT_KBPS = 24                # well above the codec floor's 16 kbps slight rung
+PHONE_HP, PHONE_LP = 300, 3400  # ITU-T narrowband telephone band
+DEFAULT_KBPS = 24  # well above the codec floor's 16 kbps slight rung
 
 # ------------------------------------------------------------------ tone mapping
 # The source corpora use 6-7 acted/expressed emotion classes; our contract has a
@@ -95,16 +96,31 @@ DEFAULT_KBPS = 24                # well above the codec floor's 16 kbps slight r
 # Because 5-way scoring inherits all of that arbitrariness, every tone clip is
 # ALSO scored on a collapsed 3-way valence, where only the sign is claimed.
 TONE_MAP = {
-    "neutral": "neutral", "happy": "satisfied", "angry": "upset",
-    "sad": "distressed", "fearful": "distressed", "disgusted": "frustrated",
+    "neutral": "neutral",
+    "happy": "satisfied",
+    "angry": "upset",
+    "sad": "distressed",
+    "fearful": "distressed",
+    "disgusted": "frustrated",
 }
 TONE_EXCLUDED = {"surprised"}
-VALENCE = {"neutral": "neutral", "satisfied": "positive",
-           "frustrated": "negative", "upset": "negative", "distressed": "negative"}
+VALENCE = {
+    "neutral": "neutral",
+    "satisfied": "positive",
+    "frustrated": "negative",
+    "upset": "negative",
+    "distressed": "negative",
+}
 
-CREMA_EMO = {"NEU": "neutral", "HAP": "happy", "ANG": "angry",
-             "SAD": "sad", "FEA": "fearful", "DIS": "disgusted"}
-CREMA_LEVEL = {"LO": "low", "MD": "medium", "HI": "high"}   # XX = unspecified, dropped
+CREMA_EMO = {
+    "NEU": "neutral",
+    "HAP": "happy",
+    "ANG": "angry",
+    "SAD": "sad",
+    "FEA": "fearful",
+    "DIS": "disgusted",
+}
+CREMA_LEVEL = {"LO": "low", "MD": "medium", "HI": "high"}  # XX = unspecified, dropped
 
 # DEMAND environment -> the word the scorer substring-matches on.
 ENVIRONMENTS = {"STRAFFIC": "traffic", "PCAFETER": "cafe", "OOFFICE": "office", "TCAR": "car"}
@@ -118,7 +134,9 @@ LIC = {
 }
 
 VAB_BASE = "https://huggingface.co/datasets/besimple-ai/vocal-affect-bench/resolve/main"
-CREMA_BASE = "https://media.githubusercontent.com/media/CheyneyComputerScience/CREMA-D/master/AudioWAV"
+CREMA_BASE = (
+    "https://media.githubusercontent.com/media/CheyneyComputerScience/CREMA-D/master/AudioWAV"
+)
 VOX_ZIP = "https://www.robots.ox.ac.uk/~vgg/data/voxconverse/data/voxconverse_dev_wav.zip"
 
 
@@ -145,8 +163,18 @@ def fetch(url: str, dst: pathlib.Path) -> pathlib.Path:
 
 
 def duration(path: pathlib.Path) -> float:
-    p = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-             "-of", "default=nw=1:nk=1", str(path)])
+    p = run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=nw=1:nk=1",
+            str(path),
+        ]
+    )
     try:
         return float(p.stdout.strip())
     except ValueError:
@@ -156,6 +184,7 @@ def duration(path: pathlib.Path) -> float:
 def pcm(path: pathlib.Path, rate: int = 16000, filters: str = "") -> "object":
     """Decode to mono float32 numpy in [-1,1]. Optional ffmpeg filter chain first."""
     import numpy as np
+
     args = ["ffmpeg", "-v", "error", "-i", str(path)]
     if filters:
         args += ["-af", filters]
@@ -166,17 +195,19 @@ def pcm(path: pathlib.Path, rate: int = 16000, filters: str = "") -> "object":
 
 def frame_energy(x, rate: int = 16000, ms: int = 20):
     import numpy as np
+
     n = int(rate * ms / 1000)
     if len(x) < n:
-        return np.array([float(np.mean(x ** 2))])
+        return np.array([float(np.mean(x**2))])
     f = x[: len(x) // n * n].reshape(-1, n)
-    return (f ** 2).mean(axis=1)
+    return (f**2).mean(axis=1)
 
 
 def speech_rms(x, rate: int = 16000) -> float:
     """RMS over ACTIVE frames only (>= peak_frame - 30 dB), so leading/trailing
     silence does not deflate the level the SNR is computed against."""
     import numpy as np
+
     e = frame_energy(x, rate)
     if e.max() <= 0:
         return 0.0
@@ -190,6 +221,7 @@ def crude_snr_db(path: pathlib.Path) -> float:
     Used ONLY to pick genuinely clean clips for the `noise_present:false` controls:
     a control we cannot defend as clean would make the detection rate meaningless."""
     import numpy as np
+
     e = np.sort(frame_energy(pcm(path)))
     k = max(1, len(e) // 10)
     top, bot = e[-k:].mean(), e[:k].mean()
@@ -199,8 +231,20 @@ def crude_snr_db(path: pathlib.Path) -> float:
 def max_silence_gap(path: pathlib.Path) -> float:
     """Longest silent stretch, via ffmpeg silencedetect. Guards the
     long_silence_present:false controls against a source that already has one."""
-    p = run(["ffmpeg", "-v", "info", "-i", str(path), "-af",
-             "silencedetect=noise=-40dB:d=1.0", "-f", "null", "-"])
+    p = run(
+        [
+            "ffmpeg",
+            "-v",
+            "info",
+            "-i",
+            str(path),
+            "-af",
+            "silencedetect=noise=-40dB:d=1.0",
+            "-f",
+            "null",
+            "-",
+        ]
+    )
     gaps = [float(m) for m in re.findall(r"silence_duration: ([\d.]+)", p.stderr)]
     return max(gaps, default=0.0)
 
@@ -219,23 +263,31 @@ def opus_stats(path: pathlib.Path) -> dict:
     b = path.read_bytes()
 
     def classify(cfg: int) -> str:
-        if cfg <= 3: return "NB"
-        if cfg <= 7: return "MB"
-        if cfg <= 11: return "WB"
-        if cfg <= 13: return "SWB"
-        if cfg <= 15: return "FB"
-        if cfg <= 19: return "NB"
-        if cfg <= 23: return "WB"
-        if cfg <= 27: return "SWB"
+        if cfg <= 3:
+            return "NB"
+        if cfg <= 7:
+            return "MB"
+        if cfg <= 11:
+            return "WB"
+        if cfg <= 13:
+            return "SWB"
+        if cfg <= 15:
+            return "FB"
+        if cfg <= 19:
+            return "NB"
+        if cfg <= 23:
+            return "WB"
+        if cfg <= 27:
+            return "SWB"
         return "FB"
 
     bw = {"NB": 0, "MB": 0, "WB": 0, "SWB": 0, "FB": 0}
     pos, pkt_index, packets, audio_bytes, pre_skip, last_gran = 0, 0, 0, 0, 0, -1
     while pos + 27 <= len(b):
-        if b[pos:pos + 4] != b"OggS":
+        if b[pos : pos + 4] != b"OggS":
             break
         header_type = b[pos + 5]
-        gran = int.from_bytes(b[pos + 6:pos + 14], "little")
+        gran = int.from_bytes(b[pos + 6 : pos + 14], "little")
         nseg = b[pos + 26]
         seg_table, data = pos + 27, pos + 27 + nseg
         if data > len(b):
@@ -248,9 +300,9 @@ def opus_stats(path: pathlib.Path) -> dict:
                 break
             if starts:
                 if pkt_index == 0:
-                    if lace < 19 or b[data:data + 8] != b"OpusHead":
+                    if lace < 19 or b[data : data + 8] != b"OpusHead":
                         return {}
-                    pre_skip = int.from_bytes(b[data + 10:data + 12], "little")
+                    pre_skip = int.from_bytes(b[data + 10 : data + 12], "little")
                 elif pkt_index >= 2:
                     bw[classify(b[data] >> 3)] += 1
                     packets += 1
@@ -269,12 +321,22 @@ def opus_stats(path: pathlib.Path) -> dict:
     dur = max(0, last_gran - pre_skip) / 48000
     if dur <= 0:
         return {}
-    return {"kbps": audio_bytes * 8 / dur / 1000, "durationSec": dur,
-            "packets": packets, "bandwidth": bw, "narrowbandFraction": bw["NB"] / packets}
+    return {
+        "kbps": audio_bytes * 8 / dur / 1000,
+        "durationSec": dur,
+        "packets": packets,
+        "bandwidth": bw,
+        "narrowbandFraction": bw["NB"] / packets,
+    }
 
 
-def phone(src: pathlib.Path, dst: pathlib.Path, kbps: int = DEFAULT_KBPS,
-          pre: str = "", trim: tuple[float, float] | None = None) -> pathlib.Path:
+def phone(
+    src: pathlib.Path,
+    dst: pathlib.Path,
+    kbps: int = DEFAULT_KBPS,
+    pre: str = "",
+    trim: tuple[float, float] | None = None,
+) -> pathlib.Path:
     """The phone-condition pass every probe clip goes through: optional pre-filter
     chain, band-limit 300-3400 Hz, Opus encode. `trim` is (start, duration)."""
     if dst.exists():
@@ -285,21 +347,39 @@ def phone(src: pathlib.Path, dst: pathlib.Path, kbps: int = DEFAULT_KBPS,
     args += ["-i", str(src)]
     if trim:
         args += ["-t", f"{trim[1]:.3f}"]
-    ff([*args, "-af", ",".join(chain), "-ar", "48000", "-c:a", "libopus",
-        "-b:a", f"{kbps}k", "-vn", str(dst)])
+    ff(
+        [
+            *args,
+            "-af",
+            ",".join(chain),
+            "-ar",
+            "48000",
+            "-c:a",
+            "libopus",
+            "-b:a",
+            f"{kbps}k",
+            "-vn",
+            str(dst),
+        ]
+    )
     return dst
 
 
 # ------------------------------------------------------------------ manifest row
 def row(name: str, labels: dict, source: str, license_: str, condition: str) -> dict:
-    return {"name": name, "result_json": json.dumps(labels, separators=(",", ":")),
-            "source": source, "license": license_, "condition": condition}
+    return {
+        "name": name,
+        "result_json": json.dumps(labels, separators=(",", ":")),
+        "source": source,
+        "license": license_,
+        "condition": condition,
+    }
 
 
 # ============================================================== stage: VAB tone
 def vab_index() -> list[dict]:
     meta = fetch(f"{VAB_BASE}/data/metadata.jsonl", SRC / "vab_meta.jsonl")
-    return [json.loads(l) for l in meta.read_text().splitlines() if l.strip()]
+    return [json.loads(line) for line in meta.read_text().splitlines() if line.strip()]
 
 
 def stage_vab_tone(n_per_class: int = 8) -> tuple[list[dict], set[str]]:
@@ -325,9 +405,15 @@ def stage_vab_tone(n_per_class: int = 8) -> tuple[list[dict], set[str]]:
             wav = fetch(f"{VAB_BASE}/{r['file_name']}", SRC / "vab" / f"{r['audio_id']}.wav")
             name = f"vab_tone_{emo}_{i + 1:02d}.ogg"
             phone(wav, OUT / name)
-            rows.append(row(name, {"emotional_tone": TONE_MAP[emo]},
-                            f"VocalAffectBench {r['audio_id']} ({emo})", LIC["vab"],
-                            f"tone/{emo}"))
+            rows.append(
+                row(
+                    name,
+                    {"emotional_tone": TONE_MAP[emo]},
+                    f"VocalAffectBench {r['audio_id']} ({emo})",
+                    LIC["vab"],
+                    f"tone/{emo}",
+                )
+            )
             used.add(r["audio_id"])
         print(f"  vab tone {emo}: {min(n_per_class, len(pool))}")
     return rows, used
@@ -337,16 +423,20 @@ def vab_clean_pool(exclude: set[str], want: int) -> list[pathlib.Path]:
     """Neutral VAB recordings, cleanest-first by crude SNR, for use as the speech
     carrier in the noise / quality / silence constructions. Neutral on purpose:
     those clips carry no tone label, so an emotional carrier would be wasted."""
-    cand = [r for r in vab_index()
-            if r["required_emotion"] == "neutral" and 15.0 <= r["duration_seconds"] <= 45.0
-            and r["audio_id"] not in exclude]
+    cand = [
+        r
+        for r in vab_index()
+        if r["required_emotion"] == "neutral"
+        and 15.0 <= r["duration_seconds"] <= 45.0
+        and r["audio_id"] not in exclude
+    ]
     cand.sort(key=lambda r: r["audio_id"])
     cache_path = SRC / "carrier_scores.json"
     cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     scored = []
     for r in cand[: want * 3]:
         wav = fetch(f"{VAB_BASE}/{r['file_name']}", SRC / "vab" / f"{r['audio_id']}.wav")
-        if r["audio_id"] not in cache:           # decoding every candidate twice is the
+        if r["audio_id"] not in cache:  # decoding every candidate twice is the
             cache[r["audio_id"]] = [crude_snr_db(wav), max_silence_gap(wav)]  # slow step
         snr, gap = cache[r["audio_id"]]
         scored.append((snr, gap, wav))
@@ -358,20 +448,29 @@ def vab_clean_pool(exclude: set[str], want: int) -> list[pathlib.Path]:
         sys.exit(f"carrier pool too small: {len(scored)} usable, need {want}")
     kept = scored[:want]
     if kept[-1][0] < 35.0:
-        print(f"  WARNING: carrier #{want} crude SNR {kept[-1][0]:.1f} dB < 35 dB — "
-              "the clean controls may not be defensibly clean")
-    print(f"  carrier pool: {len(scored)} usable, taking {want}, "
-          f"crude SNR {kept[0][0]:.1f}..{kept[-1][0]:.1f} dB")
+        print(
+            f"  WARNING: carrier #{want} crude SNR {kept[-1][0]:.1f} dB < 35 dB — "
+            "the clean controls may not be defensibly clean"
+        )
+    print(
+        f"  carrier pool: {len(scored)} usable, taking {want}, "
+        f"crude SNR {kept[0][0]:.1f}..{kept[-1][0]:.1f} dB"
+    )
     return [s[2] for s in kept]
 
 
 # ============================================================ stage: CREMA-D
 def crema_files() -> list[str]:
-    tree = fetch("https://api.github.com/repos/CheyneyComputerScience/CREMA-D/"
-                 "git/trees/master?recursive=1", SRC / "crema_tree.json")
+    tree = fetch(
+        "https://api.github.com/repos/CheyneyComputerScience/CREMA-D/git/trees/master?recursive=1",
+        SRC / "crema_tree.json",
+    )
     d = json.loads(tree.read_text())
-    return sorted(t["path"].split("/")[-1] for t in d["tree"]
-                  if t["path"].startswith("AudioWAV/") and t["path"].endswith(".wav"))
+    return sorted(
+        t["path"].split("/")[-1]
+        for t in d["tree"]
+        if t["path"].startswith("AudioWAV/") and t["path"].endswith(".wav")
+    )
 
 
 def crema_fetch(fn: str) -> pathlib.Path:
@@ -387,8 +486,10 @@ def concat_utterances(parts: list[pathlib.Path], dst_wav: pathlib.Path, gap: flo
     inputs, chain, labels = [], [], []
     for i, p in enumerate(parts):
         inputs += ["-i", str(p)]
-        chain.append(f"[{i}:a]aresample=16000,aformat=sample_fmts=s16:channel_layouts=mono,"
-                     f"apad=pad_dur={gap}[a{i}]")
+        chain.append(
+            f"[{i}:a]aresample=16000,aformat=sample_fmts=s16:channel_layouts=mono,"
+            f"apad=pad_dur={gap}[a{i}]"
+        )
         labels.append(f"[a{i}]")
     fc = ";".join(chain) + ";" + "".join(labels) + f"concat=n={len(parts)}:v=0:a=1[out]"
     ff([*inputs, "-filter_complex", fc, "-map", "[out]", "-ar", "16000", str(dst_wav)])
@@ -420,11 +521,12 @@ def stage_crema(per_cell: int = 2, tone_actors: int = 2) -> list[dict]:
     rng = random.Random(7)
     for emo_code in ["ANG", "DIS", "FEA", "HAP", "SAD"]:
         for lvl_code, lvl in CREMA_LEVEL.items():
-            pool = sorted(f for a, s, e, l, f in parsed
-                          if s == "IEO" and e == emo_code and l == lvl_code)
+            pool = sorted(
+                f for a, s, e, lv, f in parsed if s == "IEO" and e == emo_code and lv == lvl_code
+            )
             rng.shuffle(pool)
             for k in range(per_cell):
-                chunk = pool[k * 8:(k + 1) * 8]
+                chunk = pool[k * 8 : (k + 1) * 8]
                 if len(chunk) < 8:
                     continue
                 parts = [crema_fetch(f) for f in chunk]
@@ -432,10 +534,18 @@ def stage_crema(per_cell: int = 2, tone_actors: int = 2) -> list[dict]:
                 concat_utterances(parts, wav)
                 name = f"crema_int_{emo_code}_{lvl_code}_{k + 1}.ogg"
                 phone(wav, OUT / name)
-                rows.append(row(name, {"emotional_tone": TONE_MAP[CREMA_EMO[emo_code]],
-                                       "emotional_intensity": lvl},
-                                f"CREMA-D IEO x8 actors ({emo_code}/{lvl_code})",
-                                LIC["crema"], f"tone+intensity/{emo_code}/{lvl}"))
+                rows.append(
+                    row(
+                        name,
+                        {
+                            "emotional_tone": TONE_MAP[CREMA_EMO[emo_code]],
+                            "emotional_intensity": lvl,
+                        },
+                        f"CREMA-D IEO x8 actors ({emo_code}/{lvl_code})",
+                        LIC["crema"],
+                        f"tone+intensity/{emo_code}/{lvl}",
+                    )
+                )
         print(f"  crema intensity {emo_code}: done")
 
     # --- tone track: one actor, one emotion, 11 sentences ---------------------
@@ -447,8 +557,9 @@ def stage_crema(per_cell: int = 2, tone_actors: int = 2) -> list[dict]:
         for actor in actors:
             if picked >= tone_actors:
                 break
-            pool = sorted(f for a, s, e, l, f in parsed
-                          if a == actor and e == emo_code and s != "IEO")
+            pool = sorted(
+                f for a, s, e, _lv, f in parsed if a == actor and e == emo_code and s != "IEO"
+            )
             if len(pool) < 8:
                 continue
             parts = [crema_fetch(f) for f in pool[:11]]
@@ -456,9 +567,15 @@ def stage_crema(per_cell: int = 2, tone_actors: int = 2) -> list[dict]:
             concat_utterances(parts, wav)
             name = f"crema_tone_{emo_code}_{actor}.ogg"
             phone(wav, OUT / name)
-            rows.append(row(name, {"emotional_tone": TONE_MAP[CREMA_EMO[emo_code]]},
-                            f"CREMA-D actor {actor} x{len(parts)} sentences ({emo_code})",
-                            LIC["crema"], f"tone/{emo_code}"))
+            rows.append(
+                row(
+                    name,
+                    {"emotional_tone": TONE_MAP[CREMA_EMO[emo_code]]},
+                    f"CREMA-D actor {actor} x{len(parts)} sentences ({emo_code})",
+                    LIC["crema"],
+                    f"tone/{emo_code}",
+                )
+            )
             picked += 1
         print(f"  crema tone {emo_code}: {picked} actors")
     return rows
@@ -477,8 +594,9 @@ def demand_channel(env: str) -> pathlib.Path:
     return dst
 
 
-def mix_at_snr(speech: pathlib.Path, noise: pathlib.Path, snr_db: float,
-               dst_wav: pathlib.Path, offset_s: float) -> dict:
+def mix_at_snr(
+    speech: pathlib.Path, noise: pathlib.Path, snr_db: float, dst_wav: pathlib.Path, offset_s: float
+) -> dict:
     """Mix noise into speech at a MEASURED SNR, summed WITHOUT normalization.
 
     The naive ffmpeg `amix` averages its inputs — it makes the signal quieter
@@ -494,37 +612,71 @@ def mix_at_snr(speech: pathlib.Path, noise: pathlib.Path, snr_db: float,
     Without this number the per-environment table is not interpretable.
     """
     import numpy as np
+
     s = pcm(speech)
     n_all = pcm(noise)
     start = int(offset_s * 16000) % max(1, len(n_all) - len(s) - 1)
-    n = n_all[start:start + len(s)]
+    n = n_all[start : start + len(s)]
     if len(n) < len(s):
-        n = np.tile(n, int(np.ceil(len(s) / max(1, len(n)))))[:len(s)]
+        n = np.tile(n, int(np.ceil(len(s) / max(1, len(n)))))[: len(s)]
 
     s_rms = speech_rms(s)
-    n_rms = float(np.sqrt((n ** 2).mean())) or 1e-9
+    n_rms = float(np.sqrt((n**2).mean())) or 1e-9
     gain = s_rms / (n_rms * 10 ** (snr_db / 20))
     mixed = s + gain * n
     peak = float(np.abs(mixed).max())
-    scale = 0.97 / peak if peak > 0.97 else 1.0      # equal scaling => SNR preserved
+    scale = 0.97 / peak if peak > 0.97 else 1.0  # equal scaling => SNR preserved
     mixed = mixed * scale
 
     dst_wav.parent.mkdir(parents=True, exist_ok=True)
-    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "16000",
-                          "-ac", "1", "-i", "-", str(dst_wav)], stdin=subprocess.PIPE)
+    p = subprocess.Popen(
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "s16le",
+            "-ar",
+            "16000",
+            "-ac",
+            "1",
+            "-i",
+            "-",
+            str(dst_wav),
+        ],
+        stdin=subprocess.PIPE,
+    )
     p.communicate((np.clip(mixed, -1, 1) * 32767).astype("<i2").tobytes())
 
     # Post-phone-band SNR: band-limit each component alone and re-measure.
     band = f"highpass=f={PHONE_HP},lowpass=f={PHONE_LP}"
     sb = pcm(speech, filters=band)
     nb_path = dst_wav.with_name(dst_wav.stem + "_noiseonly.wav")
-    q = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "16000",
-                          "-ac", "1", "-i", "-", str(nb_path)], stdin=subprocess.PIPE)
+    q = subprocess.Popen(
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "s16le",
+            "-ar",
+            "16000",
+            "-ac",
+            "1",
+            "-i",
+            "-",
+            str(nb_path),
+        ],
+        stdin=subprocess.PIPE,
+    )
     q.communicate((np.clip(gain * n * scale, -1, 1) * 32767).astype("<i2").tobytes())
     nb = pcm(nb_path, filters=band)
     nb_path.unlink(missing_ok=True)
-    post = 20 * np.log10(max(speech_rms(sb) * scale, 1e-9) /
-                         max(float(np.sqrt((nb ** 2).mean())), 1e-9))
+    post = 20 * np.log10(
+        max(speech_rms(sb) * scale, 1e-9) / max(float(np.sqrt((nb**2).mean())), 1e-9)
+    )
     return {"snr_nominal": snr_db, "snr_post_band": round(float(post), 1)}
 
 
@@ -551,12 +703,16 @@ def stage_noise(carriers: list[pathlib.Path], per_cell: int = 2) -> tuple[list[d
                 m = mix_at_snr(carrier, noise, snr, wav, offset_s=17.0 * (ei + 1) + 31.0 * k)
                 meta.append({"name": name, "env": word, **m})
                 phone(wav, OUT / name)
-                rows.append(row(name, {"background_noise_present": True,
-                                       "background_noise_type": word},
-                                f"VocalAffectBench speech + DEMAND {env} @ {snr} dB SNR",
-                                f"{LIC['vab']} + {LIC['demand']}",
-                                # the report parses the number out, so no padding needed
-                                f"noise/{word}/snr{snr}"))
+                rows.append(
+                    row(
+                        name,
+                        {"background_noise_present": True, "background_noise_type": word},
+                        f"VocalAffectBench speech + DEMAND {env} @ {snr} dB SNR",
+                        f"{LIC['vab']} + {LIC['demand']}",
+                        # the report parses the number out, so no padding needed
+                        f"noise/{word}/snr{snr}",
+                    )
+                )
         print(f"  noise {word}: {len(SNR_BUCKETS) * per_cell}")
     return rows, meta
 
@@ -570,9 +726,15 @@ def stage_clean_controls(carriers: list[pathlib.Path]) -> list[dict]:
     for i, c in enumerate(carriers):
         name = f"clean_ctrl_{i + 1:02d}.ogg"
         phone(c, OUT / name)
-        rows.append(row(name, {"background_noise_present": False},
-                        f"VocalAffectBench {c.stem} (no noise added)", LIC["vab"],
-                        "noise/clean_control"))
+        rows.append(
+            row(
+                name,
+                {"background_noise_present": False},
+                f"VocalAffectBench {c.stem} (no noise added)",
+                LIC["vab"],
+                "noise/clean_control",
+            )
+        )
     print(f"  clean controls: {len(rows)}")
     return rows
 
@@ -621,9 +783,13 @@ def vox_members() -> dict[str, tuple[int, int, str]]:
     """{stem: (local header offset, compressed size, member name)} from the dev zip's
     central directory — one cheap ranged read, no member data transferred."""
     from remotezip import RemoteZip
+
     with RemoteZip(VOX_ZIP) as z:
-        return {pathlib.Path(i.filename).stem: (i.header_offset, i.compress_size, i.filename)
-                for i in z.infolist() if i.filename.endswith(".wav")}
+        return {
+            pathlib.Path(i.filename).stem: (i.header_offset, i.compress_size, i.filename)
+            for i in z.infolist()
+            if i.filename.endswith(".wav")
+        }
 
 
 def vox_fetch(stem: str, meta: tuple[int, int, str]) -> pathlib.Path:
@@ -637,6 +803,7 @@ def vox_fetch(stem: str, meta: tuple[int, int, str]) -> pathlib.Path:
     if dst.exists() and dst.stat().st_size > 0:
         return dst
     import zlib
+
     off, csize, _ = meta
     # Local file header: 30 fixed bytes + name + extra, then the deflate stream.
     head = _range(VOX_ZIP, off, off + 29)
@@ -668,8 +835,10 @@ def stage_overlap(n_true: int = 15, n_false: int = 15, window: float = 30.0) -> 
     Source WAVs come out of the 2 GB dev zip over HTTP range requests, so only
     the 30 members actually used are transferred (~90 MB, not 2 GB).
     """
-    tar = fetch("https://codeload.github.com/joonson/voxconverse/tar.gz/refs/heads/master",
-                SRC / "voxconverse.tar.gz")
+    tar = fetch(
+        "https://codeload.github.com/joonson/voxconverse/tar.gz/refs/heads/master",
+        SRC / "voxconverse.tar.gz",
+    )
     devdir = SRC / "voxconverse-master" / "dev"
     if not devdir.exists():
         subprocess.run(["tar", "xzf", str(tar)], cwd=SRC, check=True)
@@ -683,7 +852,7 @@ def stage_overlap(n_true: int = 15, n_false: int = 15, window: float = 30.0) -> 
         end = max(e for _, e, _ in segs)
         if ov:
             best = None
-            for s, e in ov:
+            for s, _e in ov:
                 a = max(0.0, s - window / 2)
                 b = a + window
                 if b > end:
@@ -704,22 +873,29 @@ def stage_overlap(n_true: int = 15, n_false: int = 15, window: float = 30.0) -> 
                         break
 
     members = vox_members()
+
     # Among clips that already SATISFY the overlap criterion, prefer the smallest
     # zip members: the whole compressed member has to come over a ~320 kB/s link
     # for a 30 s window, and recording length is unrelated to whether the window
     # is a fair overlap probe.
-    size = lambda stem: members.get(stem, (0, 1 << 40, ""))[1]
+    def size(stem):
+        return members.get(stem, (0, 1 << 40, ""))[1]
+
     cand_true = [c for c in cand_true if c[0] in members]
     cand_false = [c for c in cand_false if c[0] in members]
     cand_true.sort(key=lambda r: (size(r[0]), r[0]))
     cand_false.sort(key=lambda r: (size(r[0]), r[0]))
-    picks = ([(s, a, "true") for s, a, _ in cand_true[:n_true]]
-             + [(s, a, "false") for s, a, _ in cand_false[:n_false]])
+    picks = [(s, a, "true") for s, a, _ in cand_true[:n_true]] + [
+        (s, a, "false") for s, a, _ in cand_false[:n_false]
+    ]
     mb = sum(size(s) for s, _, _ in picks) / 1e6
-    print(f"  overlap candidates: {len(cand_true)} true / {len(cand_false)} false; "
-          f"taking {n_true}/{n_false} ({mb:.0f} MB to fetch)")
+    print(
+        f"  overlap candidates: {len(cand_true)} true / {len(cand_false)} false; "
+        f"taking {n_true}/{n_false} ({mb:.0f} MB to fetch)"
+    )
 
     from concurrent.futures import ThreadPoolExecutor
+
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(lambda p: vox_fetch(p[0], members[p[0]]), picks))
 
@@ -731,9 +907,15 @@ def stage_overlap(n_true: int = 15, n_false: int = 15, window: float = 30.0) -> 
             continue
         name = f"overlap_{kind}_{stem}.ogg"
         phone(src_wav, OUT / name, trim=(start, window))
-        rows.append(row(name, {"speaker_overlap_present": kind == "true"},
-                        f"VoxConverse dev {stem} @ {start:.0f}s +{window:.0f}s (RTTM)",
-                        LIC["vox"], f"overlap/{kind}"))
+        rows.append(
+            row(
+                name,
+                {"speaker_overlap_present": kind == "true"},
+                f"VoxConverse dev {stem} @ {start:.0f}s +{window:.0f}s (RTTM)",
+                LIC["vox"],
+                f"overlap/{kind}",
+            )
+        )
     return rows
 
 
@@ -749,14 +931,26 @@ def stage_quality(carriers: list[pathlib.Path]) -> list[dict]:
         for kbps in (6, 8):
             name = f"quality_opus{kbps}_{i + 1:02d}.ogg"
             phone(c, OUT / name, kbps=kbps)
-            rows.append(row(name, {"audio_quality_not": "clear"},
-                            f"VocalAffectBench {c.stem} re-encoded @ {kbps} kbps Opus",
-                            LIC["vab"], f"quality/opus{kbps}"))
+            rows.append(
+                row(
+                    name,
+                    {"audio_quality_not": "clear"},
+                    f"VocalAffectBench {c.stem} re-encoded @ {kbps} kbps Opus",
+                    LIC["vab"],
+                    f"quality/opus{kbps}",
+                )
+            )
         name = f"quality_clear_{i + 1:02d}.ogg"
         phone(c, OUT / name, kbps=48)
-        rows.append(row(name, {"audio_quality": "clear"},
-                        f"VocalAffectBench {c.stem} @ 48 kbps Opus", LIC["vab"],
-                        "quality/clear"))
+        rows.append(
+            row(
+                name,
+                {"audio_quality": "clear"},
+                f"VocalAffectBench {c.stem} @ 48 kbps Opus",
+                LIC["vab"],
+                "quality/clear",
+            )
+        )
     print(f"  quality: {len(rows)}")
     return rows
 
@@ -774,20 +968,41 @@ def stage_silence(carriers: list[pathlib.Path]) -> list[dict]:
             spliced = SRC / "silence" / f"{c.stem}_sil.wav"
             spliced.parent.mkdir(parents=True, exist_ok=True)
             if not spliced.exists():
-                ff(["-i", str(c), "-af",
-                    f"asplit[a][b];[a]atrim=0:{half:.2f},asetpts=PTS-STARTPTS[h];"
-                    f"anullsrc=r=16000:cl=mono,atrim=0:15[s];"
-                    f"[b]atrim={half:.2f},asetpts=PTS-STARTPTS[t];"
-                    f"[h][s][t]concat=n=3:v=0:a=1", "-ar", "16000", str(spliced)])
+                ff(
+                    [
+                        "-i",
+                        str(c),
+                        "-af",
+                        f"asplit[a][b];[a]atrim=0:{half:.2f},asetpts=PTS-STARTPTS[h];"
+                        f"anullsrc=r=16000:cl=mono,atrim=0:15[s];"
+                        f"[b]atrim={half:.2f},asetpts=PTS-STARTPTS[t];"
+                        f"[h][s][t]concat=n=3:v=0:a=1",
+                        "-ar",
+                        "16000",
+                        str(spliced),
+                    ]
+                )
             phone(spliced, OUT / name)
-        rows.append(row(name, {"long_silence_present": True},
-                        f"VocalAffectBench {c.stem} + 15 s dead air at {half:.0f}s",
-                        LIC["vab"], "silence/inserted"))
+        rows.append(
+            row(
+                name,
+                {"long_silence_present": True},
+                f"VocalAffectBench {c.stem} + 15 s dead air at {half:.0f}s",
+                LIC["vab"],
+                "silence/inserted",
+            )
+        )
         name = f"silence_false_{i + 1:02d}.ogg"
         phone(c, OUT / name)
-        rows.append(row(name, {"long_silence_present": False},
-                        f"VocalAffectBench {c.stem} (untouched)", LIC["vab"],
-                        "silence/control"))
+        rows.append(
+            row(
+                name,
+                {"long_silence_present": False},
+                f"VocalAffectBench {c.stem} (untouched)",
+                LIC["vab"],
+                "silence/control",
+            )
+        )
     print(f"  silence: {len(rows)}")
     return rows
 
@@ -811,18 +1026,24 @@ def verify(rows: list[dict]) -> None:
         st = opus_stats(p)
         if st and not r["condition"].startswith("quality/opus"):
             if st["narrowbandFraction"] >= 0.95 and st["kbps"] < 12:
-                bad.append(f"{r['name']}: trips the SEVERE codec floor "
-                           f"({st['kbps']:.1f} kbps, {st['narrowbandFraction']:.0%} NB) "
-                           "— would be a build artifact, not a measurement")
+                bad.append(
+                    f"{r['name']}: trips the SEVERE codec floor "
+                    f"({st['kbps']:.1f} kbps, {st['narrowbandFraction']:.0%} NB) "
+                    "— would be a build artifact, not a measurement"
+                )
             elif st["kbps"] < 16:
                 # The milder rung (kbps < 16 + speech -> slightly_impaired). Not fatal
                 # unless the clip carries an audio_quality label, but it must be
                 # visible: a clip can drop under 16 kbps just by holding dead air.
-                soft.append(f"{r['name']} ({r['condition']}): {st['kbps']:.1f} kbps "
-                            "— under the codec floor's slight rung")
+                soft.append(
+                    f"{r['name']} ({r['condition']}): {st['kbps']:.1f} kbps "
+                    "— under the codec floor's slight rung"
+                )
                 if "audio_quality" in r["result_json"]:
-                    bad.append(f"{r['name']}: carries an audio_quality label AND sits "
-                               f"under the slight codec rung ({st['kbps']:.1f} kbps)")
+                    bad.append(
+                        f"{r['name']}: carries an audio_quality label AND sits "
+                        f"under the slight codec rung ({st['kbps']:.1f} kbps)"
+                    )
     if soft:
         print(f"\n{len(soft)} clip(s) under 16 kbps (no audio_quality label, so not scored there):")
         for s in soft[:12]:
@@ -889,7 +1110,8 @@ def main() -> None:
         w.writerows(sorted(rows, key=lambda r: r["name"]))
     if noise_meta:
         (EVAL / "probe" / "snr_measured.json").write_text(
-            json.dumps(sorted(noise_meta, key=lambda m: m["name"]), indent=1) + "\n")
+            json.dumps(sorted(noise_meta, key=lambda m: m["name"]), indent=1) + "\n"
+        )
     print(f"wrote {MANIFEST} ({len(rows)} clips) and {OUT}")
 
 

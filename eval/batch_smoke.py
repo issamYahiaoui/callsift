@@ -14,7 +14,14 @@ Usage:
 CALLSIFT_CALLS is a folder of your own audio clips plus a labels.csv
 (name,result_json); every clip listed in labels.csv is uploaded.
 """
-import csv, io, json, os, pathlib, sys, time, urllib.error, urllib.request
+
+import csv
+import json
+import os
+import pathlib
+import time
+import urllib.error
+import urllib.request
 
 BASE = os.environ.get("CALLSIFT_URL", "http://localhost:8787").rstrip("/")
 SRC = pathlib.Path(os.environ.get("CALLSIFT_CALLS", "eval/data/calls"))
@@ -31,24 +38,32 @@ def call(method, path, data=None, headers=None, timeout=300):
         try:
             with op.open(req, timeout=timeout) as r:
                 raw = r.read()
-                return r.status, (json.loads(raw) if raw and r.headers.get("content-type", "").startswith("application/json") else raw)
+                return r.status, (
+                    json.loads(raw)
+                    if raw and r.headers.get("content-type", "").startswith("application/json")
+                    else raw
+                )
         except urllib.error.HTTPError as e:
             body = e.read()
             try:
                 return e.code, json.loads(body)
             except Exception:
                 return e.code, body[:200]
-        except Exception as e:
+        except Exception:
             if attempt == 3:
                 raise
             time.sleep(5)
 
 
 # ---- login (programmatic, same call the eval harness makes) ----
-status, _ = call("POST", "/api/login",
-                 data=json.dumps({"username": os.environ["AUTH_USERNAME"],
-                                  "password": os.environ["AUTH_PASSWORD"]}).encode(),
-                 headers={"content-type": "application/json"})
+status, _ = call(
+    "POST",
+    "/api/login",
+    data=json.dumps(
+        {"username": os.environ["AUTH_USERNAME"], "password": os.environ["AUTH_PASSWORD"]}
+    ).encode(),
+    headers={"content-type": "application/json"},
+)
 print(f"login: HTTP {status}")
 assert status == 204, "login failed"
 
@@ -64,11 +79,14 @@ manifest_rows = [{"name": n, "result_json": labels.get(n, "")} for n in real]
 manifest_rows.append({"name": "corrupt.ogg", "result_json": ""})
 manifest_rows.append({"name": "missing.ogg", "result_json": ""})  # never offered
 
-status, body = call("POST", "/api/batches",
-                    data=json.dumps({"manifest_name": "labels.csv",
-                                     "manifest_rows": manifest_rows,
-                                     "files": offered}).encode(),
-                    headers={"content-type": "application/json"})
+status, body = call(
+    "POST",
+    "/api/batches",
+    data=json.dumps(
+        {"manifest_name": "labels.csv", "manifest_rows": manifest_rows, "files": offered}
+    ).encode(),
+    headers={"content-type": "application/json"},
+)
 print(f"create: HTTP {status}")
 print("validation report:", json.dumps(body.get("validation"), indent=2)[:700])
 batch_id = body["batch_id"]
@@ -76,14 +94,18 @@ batch_id = body["batch_id"]
 # ---- upload ----
 for f in offered:
     payload = corrupt if f["name"] == "corrupt.ogg" else (SRC / f["name"]).read_bytes()
-    st, _ = call("PUT", f"/api/batches/{batch_id}/files/{f['name']}", data=payload,
-                 headers={"content-type": "application/octet-stream",
-                          "content-length": str(len(payload))})
+    st, _ = call(
+        "PUT",
+        f"/api/batches/{batch_id}/files/{f['name']}",
+        data=payload,
+        headers={"content-type": "application/octet-stream", "content-length": str(len(payload))},
+    )
     print(f"upload {f['name']}: HTTP {st} ({len(payload)} bytes)")
 
 # ---- start ----
-st, body = call("POST", f"/api/batches/{batch_id}/start", data=b"",
-                headers={"content-type": "application/json"})
+st, body = call(
+    "POST", f"/api/batches/{batch_id}/start", data=b"", headers={"content-type": "application/json"}
+)
 print(f"start: HTTP {st} workflow={body.get('workflow_id')}")
 
 # ---- poll ----
@@ -93,7 +115,7 @@ while time.time() - t0 < 900:
     time.sleep(10)
     st, d = call("GET", f"/api/batches/{batch_id}")
     b = d["batch"]
-    line = f"[{int(time.time()-t0):>3}s] status={b.get('status')} done={b.get('doneFiles')}/{b.get('totalFiles')} errors={b.get('errorFiles')}"
+    line = f"[{int(time.time() - t0):>3}s] status={b.get('status')} done={b.get('doneFiles')}/{b.get('totalFiles')} errors={b.get('errorFiles')}"
     if line != last:
         print(line)
         last = line
@@ -106,7 +128,11 @@ for f in d["files"]:
     tag = f.get("status")
     extra = f" — {f.get('errorMessage')}" if f.get("errorMessage") else ""
     res = f.get("result")
-    tone = f" tone={res['emotional_tone']}/{res['emotional_intensity']} conf={res['confidence']}" if res else ""
+    tone = (
+        f" tone={res['emotional_tone']}/{res['emotional_intensity']} conf={res['confidence']}"
+        if res
+        else ""
+    )
     print(f"  {f['name']:<16} {tag}{tone}{extra}")
 
 # ---- downloads ----

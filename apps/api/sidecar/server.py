@@ -23,6 +23,7 @@ This process is NEVER a correctness dependency. Every failure path returns a
 clean status code, the Worker turns any non-200 into null signals plus a fusion
 note, and the clip still completes on Whisper + Gemini.
 """
+
 from __future__ import annotations
 
 import json
@@ -33,11 +34,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-import numpy as np
-import onnxruntime as ort
-
 import decode
 import dnsmos
+import numpy as np
+import onnxruntime as ort
 import osd
 import yamnet
 
@@ -80,7 +80,9 @@ class Models:
         self.errors: dict[str, str] = {}
         self.dnsmos = self._try("dnsmos", lambda: _session(MODELS / "sig_bak_ovr.onnx"))
         self.yamnet = self._try("yamnet", lambda: _session(MODELS / "yamnet.onnx"))
-        self.classes = self._try("yamnet_classes", lambda: yamnet.load_class_names(MODELS / "yamnet_class_map.csv"))
+        self.classes = self._try(
+            "yamnet_classes", lambda: yamnet.load_class_names(MODELS / "yamnet_class_map.csv")
+        )
         # The one model allowed to be missing by design: if the torch-free export
         # ever proves unusable, overlap is reported null and everything else works.
         self.osd = self._try("osd", lambda: _session(MODELS / "pyannote-segmentation-3.0.onnx"))
@@ -101,6 +103,7 @@ class Models:
         if self.ser is None and self.ser_error is None:
             try:
                 import ser  # local module
+
                 self.ser = ser.load(MODELS / "ser-odyssey-wavlm")
             except Exception as e:  # noqa: BLE001
                 self.ser_error = f"{type(e).__name__}: {e}"
@@ -149,7 +152,9 @@ def analyze(raw: bytes, want_ser: bool) -> dict:
     if models.yamnet is not None and models.classes:
         out["yamnet"] = yamnet.analyze(models.yamnet, pcm, models.classes)
     else:
-        out["yamnetError"] = models.errors.get("yamnet") or models.errors.get("yamnet_classes", "not loaded")
+        out["yamnetError"] = models.errors.get("yamnet") or models.errors.get(
+            "yamnet_classes", "not loaded"
+        )
     done("yamnet")
 
     if models.osd is not None:
@@ -164,13 +169,16 @@ def analyze(raw: bytes, want_ser: bool) -> dict:
 
     if want_ser and SER_ENABLED:
         if decoded.duration_sec > SER_MAX_SEC:
-            out["serError"] = f"skipped: {decoded.duration_sec:.0f}s exceeds the {SER_MAX_SEC:.0f}s SER gate"
+            out["serError"] = (
+                f"skipped: {decoded.duration_sec:.0f}s exceeds the {SER_MAX_SEC:.0f}s SER gate"
+            )
         else:
             head = models.ser_head()
             if head is None:
                 out["serError"] = models.ser_error or "not loaded"
             else:
                 import ser  # local module
+
                 out["ser"] = ser.predict(head, pcm)
     elif want_ser:
         out["serError"] = "disabled (SIDECAR_SER != 1)"
@@ -202,18 +210,21 @@ class Handler(BaseHTTPRequestHandler):
         if urlparse(self.path).path != "/health":
             self._send(404, {"error": "not found"})
             return
-        self._send(200, {
-            "ok": models.dnsmos is not None,
-            "schema": SCHEMA_VERSION,
-            "models": {
-                "dnsmos": models.dnsmos is not None,
-                "yamnet": models.yamnet is not None and bool(models.classes),
-                "overlap": models.osd is not None,
-                "ser": SER_ENABLED,
+        self._send(
+            200,
+            {
+                "ok": models.dnsmos is not None,
+                "schema": SCHEMA_VERSION,
+                "models": {
+                    "dnsmos": models.dnsmos is not None,
+                    "yamnet": models.yamnet is not None and bool(models.classes),
+                    "overlap": models.osd is not None,
+                    "ser": SER_ENABLED,
+                },
+                "errors": models.errors,
+                "maxAnalyzeSec": MAX_ANALYZE_SEC,
             },
-            "errors": models.errors,
-            "maxAnalyzeSec": MAX_ANALYZE_SEC,
-        })
+        )
 
     def _read_chunked(self) -> bytes:
         """http.server does not decode chunked bodies, and a Worker forwarding a
@@ -225,8 +236,8 @@ class Handler(BaseHTTPRequestHandler):
             line = self.rfile.readline(64).strip().split(b";")[0]
             try:
                 size = int(line, 16)
-            except ValueError:
-                raise ValueError("malformed chunked body")
+            except ValueError as err:
+                raise ValueError("malformed chunked body") from err
             if size == 0:
                 while self.rfile.readline(1024).strip():  # trailers
                     pass
@@ -274,9 +285,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    loaded = {k: v is not None for k, v in
-              (("dnsmos", models.dnsmos), ("yamnet", models.yamnet), ("overlap", models.osd))}
-    print(f"[sidecar] models {loaded} errors={models.errors} ort={ort.__version__} numpy={np.__version__}", flush=True)
+    loaded = {
+        k: v is not None
+        for k, v in (("dnsmos", models.dnsmos), ("yamnet", models.yamnet), ("overlap", models.osd))
+    }
+    print(
+        f"[sidecar] models {loaded} errors={models.errors} ort={ort.__version__} numpy={np.__version__}",
+        flush=True,
+    )
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
 
 

@@ -15,6 +15,7 @@ Licenses (all permissive, all verified 2026-09-11):
   pyannote/segmentation-3.0      MIT         torch-free ONNX export by sherpa-onnx
   SER-Odyssey WavLM (stage 2)    MIT         3loi/SER-Odyssey-Baseline-WavLM-Multi-Attributes
 """
+
 from __future__ import annotations
 
 import argparse
@@ -66,7 +67,13 @@ SER_REPO = "3loi/SER-Odyssey-Baseline-WavLM-Multi-Attributes"
 SER_REVISION = "00d0e12ba9bf957f5aeea36e8663c8c61cb50ac9"  # 2024-06-12, MIT
 # safetensors only: pytorch_model.bin is the same 1.26 GB of weights in a format
 # transformers will not prefer, and a pickle we would rather not ship.
-SER_ALLOW = ["config.json", "preprocessor_config.json", "pipeline_utils.py", "model.safetensors", "README.md"]
+SER_ALLOW = [
+    "config.json",
+    "preprocessor_config.json",
+    "pipeline_utils.py",
+    "model.safetensors",
+    "README.md",
+]
 
 
 def sha256(path: pathlib.Path) -> str:
@@ -108,7 +115,10 @@ def fetch_stage1() -> None:
                     lic = tar.extractfile("sherpa-onnx-pyannote-segmentation-3-0/LICENSE")
                     if lic is not None:
                         (MODELS_DIR / "pyannote-segmentation-3.0.LICENSE").write_bytes(lic.read())
-    print(f"[models] stage 1 ready in {MODELS_DIR}: {sorted(p.name for p in MODELS_DIR.iterdir())}", flush=True)
+    print(
+        f"[models] stage 1 ready in {MODELS_DIR}: {sorted(p.name for p in MODELS_DIR.iterdir())}",
+        flush=True,
+    )
 
 
 def fetch_ser() -> None:
@@ -118,7 +128,10 @@ def fetch_ser() -> None:
     target = MODELS_DIR / "ser-odyssey-wavlm"
     print(f"[models] fetching {SER_REPO}@{SER_REVISION[:8]} (MIT) -> {target}", flush=True)
     snapshot_download(
-        repo_id=SER_REPO, revision=SER_REVISION, local_dir=str(target), allow_patterns=SER_ALLOW,
+        repo_id=SER_REPO,
+        revision=SER_REVISION,
+        local_dir=str(target),
+        allow_patterns=SER_ALLOW,
     )
     print("[models] stage 2 ready", flush=True)
 

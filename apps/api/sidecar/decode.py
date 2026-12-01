@@ -9,6 +9,7 @@ Cloudflare account that already holds the R2 object: nothing here reaches the
 public internet, and the audio never leaves the account. That is the entire point
 of running these models in a container instead of calling a hosted MOS/SER API.
 """
+
 from __future__ import annotations
 
 import json
@@ -27,7 +28,7 @@ class DecodeError(ValueError):
 
 @dataclass
 class Decoded:
-    pcm: np.ndarray          # float32, mono, SAMPLE_RATE, nominally in [-1, 1]
+    pcm: np.ndarray  # float32, mono, SAMPLE_RATE, nominally in [-1, 1]
     duration_sec: float
     source_sample_rate: int
     source_channels: int
@@ -49,14 +50,15 @@ class Decoded:
 def _probe(path: str) -> dict:
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", path],
-        capture_output=True, timeout=60,
+        capture_output=True,
+        timeout=60,
     )
     if out.returncode != 0:
         raise DecodeError("not decodable audio: ffprobe could not read the container")
     try:
         return json.loads(out.stdout or b"{}")
-    except json.JSONDecodeError:
-        raise DecodeError("not decodable audio: ffprobe returned no usable metadata")
+    except json.JSONDecodeError as err:
+        raise DecodeError("not decodable audio: ffprobe returned no usable metadata") from err
 
 
 def decode(raw: bytes, max_sec: float | None = None) -> Decoded:
@@ -85,7 +87,9 @@ def decode(raw: bytes, max_sec: float | None = None) -> Decoded:
         out = subprocess.run(cmd, capture_output=True, timeout=600)
         if out.returncode != 0:
             detail = (out.stderr or b"").decode("utf-8", "replace").strip().splitlines()
-            raise DecodeError(f"not decodable audio: ffmpeg failed ({detail[-1] if detail else 'unknown error'})")
+            raise DecodeError(
+                f"not decodable audio: ffmpeg failed ({detail[-1] if detail else 'unknown error'})"
+            )
 
     pcm = np.frombuffer(out.stdout, dtype="<f4").astype(np.float32, copy=True)
     if pcm.size == 0:
