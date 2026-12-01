@@ -1,5 +1,5 @@
 # Thin wrapper over the npm scripts and ruff. Python tooling: `pip install ruff==0.16.9`.
-.PHONY: install dev lint format typecheck test check
+.PHONY: install dev lint format typecheck test check leak-scan
 
 install:
 	npm ci
@@ -24,3 +24,6 @@ test:
 	npm run test
 
 check: lint typecheck test
+
+leak-scan:
+	scripts/leak-scan.sh

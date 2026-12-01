@@ -9,12 +9,12 @@ The output for every clip is exactly these nine fields: `emotional_tone`, `emoti
 
 ## Quickstart
 
-Requirements: Node 20+, npm 10+, a Cloudflare account (Workers Paid for Workers AI beyond the free daily cap), and a Gemini API key from a project with billing linked.
+Requirements: Node 22 LTS, npm 10+ (ruff for the Python lint), a Cloudflare account (Workers Paid for Workers AI beyond the free daily cap), and a Gemini API key from a project with billing linked.
 
 ```bash
 npm install
 cp apps/api/.dev.vars.example apps/api/.dev.vars     # fill in the four values
-npm run check                                        # typecheck + unit tests
+npm run check                                        # lint + typecheck + unit tests
 
 # local D1 schema, then the Worker (http://localhost:8787) and the dashboard
 (cd apps/api && npx wrangler d1 execute callsift-db --local --file=./schema.sql)

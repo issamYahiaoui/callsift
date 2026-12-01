@@ -34,6 +34,13 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
 
+  leak-scan:
+    name: leak scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/leak-scan.sh
+
   sidecar:
     name: sidecar image and tests (Docker)
     runs-on: ubuntu-latest
