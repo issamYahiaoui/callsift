@@ -69,3 +69,31 @@ jobs:
       - run: docker build -t callsift-sidecar:test --target test apps/api/sidecar
       - run: docker run --rm callsift-sidecar:test
       - run: docker build -t callsift-sidecar apps/api/sidecar
+
+  numbers:
+    name: numbers table (make stats --check, make bench)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          python-version: "3.12"
+          working-directory: apps/api/sidecar
+      - run: npm ci
+      - run: go install github.com/boyter/scc/v3@v3.6.0
+      # Fails when the README's "By the numbers" table no longer matches a fresh measurement.
+      - run: PATH="$PATH:$(go env GOPATH)/bin" make stats-check
+      # The overhead benchmark runs on every build; its raw samples are kept as an artifact.
+      - run: npx tsx apps/api/bench/overhead.ts "$RUNNER_TEMP/bench.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bench
+          path: ${{ runner.temp }}/bench.json
