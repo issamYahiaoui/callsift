@@ -110,6 +110,7 @@ observability pack.
 - How much to do in a run is set by the two phases in 4.16: while the repo is not yet deliverable, finish as many milestones as the run allows; after that, one backlog item per run. The note at the top of `ROADMAP.md` about one milestone per session no longer applies.
 - Branch: if `build` exists on the remote, check it out and merge `origin/main` into it; otherwise create `build` from `origin/main`. Commit there in small conventional commits, tick the milestone in `ROADMAP.md`, push, and open a pull request from `build` to `main` if none is open.
 - Before pushing: run lint, typecheck and tests. If something fails and cannot be fixed in this run, push anyway with the failure described at the top of the pull request.
+- Merge your own work; there is no human review step. After pushing, wait for CI on the pull request from `build` to `main`. When every check passes, merge it with a merge commit (not squash or rebase, so semantic-release sees each conventional commit) and keep the `build` branch. If CI fails, fix it in this run; if it cannot be fixed, leave the pull request open with the failure at the top of its description. Never merge a red pull request, never bypass checks.
 - If the repo is deliverable and `BACKLOG.md` has no unchecked item, change nothing and say so.
 - End every run with a short report: what was built, what was verified, what was not.
 
