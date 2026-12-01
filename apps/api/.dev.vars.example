@@ -6,6 +6,6 @@ ENGINE_MODE=fake
 GEMINI_API_KEY=
 # Optional (contract C4): point the Gemini adapter at a gateway or replay proxy.
 # GEMINI_BASE_URL=https://generativelanguage.googleapis.com
-AUTH_USERNAME=
-AUTH_PASSWORD=
-SESSION_SECRET=
+AUTH_USERNAME=demo
+AUTH_PASSWORD=change-me
+SESSION_SECRET=change-me-to-a-long-random-string
