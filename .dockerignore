@@ -10,3 +10,6 @@ apps/web/out
 eval/data
 **/.venv
 apps/api/sidecar
+# wrangler validates the container image path in wrangler.jsonc on every command,
+# including the local D1 migration in the image build, so the Dockerfile must exist.
+!apps/api/sidecar/Dockerfile
