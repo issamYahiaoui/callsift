@@ -23,9 +23,13 @@ export type Polling<T> = {
   refresh: () => Promise<void>;
 };
 
+// Module-level so the default is the same function on every render: an inline default
+// would give `tick` new deps each render, re-running the effect and re-fetching in a loop.
+const alwaysDone = () => true;
+
 export function usePolling<T>(
   fetcher: () => Promise<T>,
-  { intervalMs = 2000, isDone = () => true, maxFailures = 10 }: PollingOptions<T> = {},
+  { intervalMs = 2000, isDone = alwaysDone, maxFailures = 10 }: PollingOptions<T> = {},
 ): Polling<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<Error | null>(null); // hard: nothing renderable
