@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import "./globals.css";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "CallSift Call Audio QA",
   description: "Batch analysis of call recordings — tone, background noise, quality.",
 };
@@ -15,7 +17,7 @@ export const metadata = {
 // a white flash. It is a static string, so it satisfies the strict CSP via a nonce-free
 // hash-compatible inline script only if allowed — instead we set it from the client
 // bundle in ThemeScript to keep `script-src 'self'` intact.
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>

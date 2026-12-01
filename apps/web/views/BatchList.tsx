@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { FolderUp, Inbox, Plus } from "lucide-react";
+import type { BatchSummary } from "@callsift/core";
 import { listBatches } from "../lib/api";
 import { usePolling } from "../hooks/usePolling";
 import { Badge } from "../components/ui/badge";
@@ -18,7 +19,7 @@ import {
 } from "../components/ui/table";
 import { StatusPill } from "../components/Pills";
 
-function relTime(utc) {
+function relTime(utc: string) {
   const t = Date.parse(`${utc.replace(" ", "T")}Z`);
   if (Number.isNaN(t)) return utc;
   const secs = Math.max(0, (Date.now() - t) / 1000);
@@ -47,7 +48,8 @@ const LoadingRows = () =>
 export function BatchList() {
   const fetcher = useCallback(() => listBatches(), []);
   const isDone = useCallback(
-    (rows) => !rows.some((b) => b.status === "processing" || b.status === "created"),
+    (rows: BatchSummary[]) =>
+      !rows.some((b) => b.status === "processing" || b.status === "created"),
     [],
   );
   const { data: batches, error, warning } = usePolling(fetcher, { isDone });

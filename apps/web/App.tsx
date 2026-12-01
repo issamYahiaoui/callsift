@@ -14,8 +14,8 @@ import { BatchDetail } from "./views/BatchDetail";
 
 /** null while unknown, so we never flash the login form at an authenticated user. */
 function useSession() {
-  const [authed, setAuthed] = useState(null);
-  const [fatal, setFatal] = useState(null);
+  const [authed, setAuthed] = useState<boolean | null>(null);
+  const [fatal, setFatal] = useState<Error | null>(null);
 
   const check = useCallback(async () => {
     try {
@@ -28,7 +28,7 @@ function useSession() {
       if (err instanceof ApiError && err.status === 401) {
         setAuthed(false);
         setFatal(null);
-      } else setFatal(err);
+      } else setFatal(err instanceof Error ? err : new Error(String(err)));
     }
   }, []);
 

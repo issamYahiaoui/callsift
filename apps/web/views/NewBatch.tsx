@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Check, FileAudio, FolderOpen, UploadCloud } from "lucide-react";
-import { createBatch, startBatch } from "../lib/api";
+import { createBatch, startBatch, type CreatedBatch } from "../lib/api";
 import {
   ingestZip,
   ingestFolder,
@@ -10,7 +10,11 @@ import {
   parseManifest,
   sniffEntries,
   uploadAll,
+  type Entry,
+  type Ingested,
+  type Rejected,
 } from "../lib/upload";
+import { errorMessage } from "../lib/utils";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
@@ -21,7 +25,7 @@ const STEPS = ["Select files", "Review validation", "Upload & start"];
 // Ink stepper: done and active circles are ink-filled (active carries a 4px
 // ink-at-12% ring), pending is the page ground with a 2px #C9CDD4 border.
 // Labels are DM Sans micro-labels.
-function Stepper({ active }) {
+function Stepper({ active }: { active: number }) {
   return (
     <ol className="flex flex-wrap items-center gap-2.5 text-sm">
       {STEPS.map((label, i) => {
@@ -54,7 +58,18 @@ function Stepper({ active }) {
 
 // The chrome stays untinted: findings sit on the #F7F8FA fill behind a
 // hairline, and severity is carried by the heading colour plus the word.
-function Findings({ title, items, tone }) {
+// Plain names (missing/unmatched), or { name, reason } with a line for invalid manifest rows.
+type Finding = string | { name: string; reason: string; line?: number };
+
+function Findings({
+  title,
+  items,
+  tone,
+}: {
+  title: string;
+  items: Finding[];
+  tone: "crit" | "warn";
+}) {
   if (!items.length) return null;
   const toneClass = tone === "crit" ? "text-crit-foreground" : "text-warn-foreground";
   return (
@@ -75,20 +90,22 @@ function Findings({ title, items, tone }) {
   );
 }
 
+type UploadState = { done: number; failed: Rejected[]; total: number; complete?: boolean };
+
 export function NewBatch() {
   const [step, setStep] = useState(0);
-  const [entries, setEntries] = useState([]);
-  const [note, setNote] = useState(null);
-  const [error, setError] = useState(null);
-  const [batch, setBatch] = useState(null);
-  const [notAudio, setNotAudio] = useState([]); // failed the magic-byte sniff; never offered
-  const [progress, setProgress] = useState(null);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [batch, setBatch] = useState<CreatedBatch | null>(null);
+  const [notAudio, setNotAudio] = useState<Rejected[]>([]); // failed the magic-byte sniff; never offered
+  const [progress, setProgress] = useState<UploadState | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const zipRef = useRef(null);
-  const folderRef = useRef(null);
+  const zipRef = useRef<HTMLInputElement>(null);
+  const folderRef = useRef<HTMLInputElement>(null);
 
-  async function ingest(loader) {
+  async function ingest(loader: () => Promise<Ingested>) {
     setError(null);
     setNotAudio([]);
     try {
@@ -119,18 +136,19 @@ export function NewBatch() {
         manifestRows: rows,
         files: offered.map((e) => ({
           name: e.name,
-          size: e.bytes ? e.bytes.length : e.fileObj.size,
+          size: "bytes" in e ? e.bytes.length : e.fileObj.size,
         })),
         processUnmatched: true,
       });
       setBatch(created);
       setStep(1);
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
     }
   }
 
   async function upload() {
+    if (!batch) return; // the upload button only renders once a batch exists
     setBusy(true);
     setStep(2);
     const accepted = new Set(batch.validation.accepted);
@@ -139,17 +157,18 @@ export function NewBatch() {
     const { failed } = await uploadAll(batch.batchId, queue, (done, failedSoFar, total) =>
       setProgress({ done, failed: failedSoFar, total }),
     );
-    setProgress((p) => ({ ...p, failed, complete: true }));
+    setProgress((p) => (p ? { ...p, failed, complete: true } : p));
     setBusy(false);
   }
 
   async function start() {
+    if (!batch) return; // the start button only renders once a batch exists
     setBusy(true);
     try {
       await startBatch(batch.batchId);
       location.hash = `#/b/${batch.batchId}`;
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
       setBusy(false);
     }
   }
@@ -195,10 +214,10 @@ export function NewBatch() {
               <p className="text-sm text-muted-foreground">or choose an upload method below</p>
             </div>
             <div className="flex gap-2">
-              <Button type="button" onClick={() => zipRef.current.click()}>
+              <Button type="button" onClick={() => zipRef.current?.click()}>
                 <FileAudio /> Choose ZIP
               </Button>
-              <Button type="button" variant="outline" onClick={() => folderRef.current.click()}>
+              <Button type="button" variant="outline" onClick={() => folderRef.current?.click()}>
                 <FolderOpen /> Choose folder
               </Button>
             </div>
@@ -213,7 +232,7 @@ export function NewBatch() {
               accept=".zip"
               hidden
               onChange={(e) => {
-                const f = e.target.files[0];
+                const f = e.target.files?.[0];
                 e.target.value = "";
                 if (f) ingest(() => ingestZip(f));
               }}
@@ -224,7 +243,7 @@ export function NewBatch() {
               webkitdirectory=""
               hidden
               onChange={(e) => {
-                const fs = [...e.target.files];
+                const fs = [...(e.target.files ?? [])];
                 e.target.value = "";
                 if (fs.length) ingest(async () => ingestFolder(fs));
               }}

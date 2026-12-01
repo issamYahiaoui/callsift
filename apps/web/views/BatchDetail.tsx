@@ -10,12 +10,20 @@ import {
   CircleDollarSign,
   Download,
   Trash2,
+  type LucideIcon,
 } from "lucide-react";
-import { deleteBatch, exportUrls, getBatch, getFileDiagnostics } from "../lib/api";
+import type { FileStatus, FileWithResult, Timings } from "@callsift/core";
+import {
+  deleteBatch,
+  exportUrls,
+  getBatch,
+  getFileDiagnostics,
+  type BatchSnapshot,
+} from "../lib/api";
+import { errorMessage } from "../lib/utils";
 import { usePolling } from "../hooks/usePolling";
-import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Card, CardContent } from "../components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -49,18 +57,20 @@ const COLUMNS = [
   "silence",
   "conf",
 ];
-const IN_FLIGHT = new Set(["pending", "uploaded", "processing"]);
+const IN_FLIGHT = new Set<FileStatus>(["pending", "uploaded", "processing"]);
 
 // Icon tiles are ink. The two that carry a real success/error reading keep the
 // semantic hue; audio minutes and cost are neutral facts, so they stay ink.
-const TILES = [
+type TileKey = "done" | "issues" | "audio" | "cost";
+
+const TILES: { key: TileKey; label: string; icon: LucideIcon; cls: string }[] = [
   { key: "done", label: "analyzed", icon: CheckCircle2, cls: "bg-good/10 text-good-foreground" },
   { key: "issues", label: "issues", icon: AlertTriangle, cls: "bg-crit/10 text-crit-foreground" },
   { key: "audio", label: "audio minutes", icon: AudioLines, cls: "bg-ink text-background" },
   { key: "cost", label: "inference cost", icon: CircleDollarSign, cls: "bg-ink text-background" },
 ];
 
-function StatTiles({ values }) {
+function StatTiles({ values }: { values: Record<TileKey, string | number> }) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {TILES.map(({ key, label, icon: TileIcon, cls }) => (
@@ -78,7 +88,7 @@ function StatTiles({ values }) {
   );
 }
 
-function Diagnostics({ batchId, name }) {
+function Diagnostics({ batchId, name }: { batchId: string; name: string }) {
   const fetcher = useCallback(() => getFileDiagnostics(batchId, name), [batchId, name]);
   const { data, error } = usePolling(fetcher);
 
@@ -88,7 +98,7 @@ function Diagnostics({ batchId, name }) {
     );
   if (!data) return <p className="text-sm text-muted-foreground">Loading engine details…</p>;
 
-  const t = data.timings ?? {};
+  const t: Partial<Timings> = data.timings ?? {};
   const stats = [
     ["agreement", data.agreement ?? "—"],
     ["tiebreak", data.tiebreakUsed ? "used" : "not needed"],
@@ -98,8 +108,8 @@ function Diagnostics({ batchId, name }) {
     ["total", `${t.totalMs ?? "—"} ms`],
     ["cost", data.costUsd != null ? `$${data.costUsd.toFixed(5)}` : "—"],
   ];
-  const section = (label, value) =>
-    value && (
+  const section = (label: string, value: unknown) =>
+    value ? (
       <details key={label} className="group">
         <summary className="flex cursor-pointer items-center gap-1 text-sm font-medium">
           <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
@@ -109,7 +119,7 @@ function Diagnostics({ batchId, name }) {
           {typeof value === "string" ? value : JSON.stringify(value, null, 2)}
         </pre>
       </details>
-    );
+    ) : null;
 
   return (
     <div className="space-y-3 py-1">
@@ -138,7 +148,15 @@ function Diagnostics({ batchId, name }) {
   );
 }
 
-function ResultRow({ file, batchId, hasLabels, expanded, onToggle }) {
+type ResultRowProps = {
+  file: FileWithResult;
+  batchId: string;
+  hasLabels: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+};
+
+function ResultRow({ file, batchId, hasLabels, expanded, onToggle }: ResultRowProps) {
   const span = COLUMNS.length - 2 + (hasLabels ? 1 : 0);
 
   if (IN_FLIGHT.has(file.status)) {
@@ -233,13 +251,16 @@ function ResultRow({ file, batchId, hasLabels, expanded, onToggle }) {
   );
 }
 
-export function BatchDetail({ id }) {
-  const [filter, setFilter] = useState("all");
-  const [expanded, setExpanded] = useState(null);
+const FILTERS = ["all", "done", "issues"] as const;
+type Filter = (typeof FILTERS)[number];
+
+export function BatchDetail({ id }: { id: string }) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [expanded, setExpanded] = useState<string | null>(null);
 
   const fetcher = useCallback(() => getBatch(id), [id]);
   const isDone = useCallback(
-    (d) => d.batch.status !== "processing" && d.batch.status !== "created",
+    (d: BatchSnapshot) => d.batch.status !== "processing" && d.batch.status !== "created",
     [],
   );
   const { data, error, warning } = usePolling(fetcher, { isDone });
@@ -249,7 +270,7 @@ export function BatchDetail({ id }) {
       await deleteBatch(id);
       location.hash = "#/";
     } catch (err) {
-      alert(err.message);
+      alert(errorMessage(err));
     }
   }
 
@@ -365,7 +386,7 @@ export function BatchDetail({ id }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
-          {["all", "done", "issues"].map((k) => (
+          {FILTERS.map((k) => (
             <button
               key={k}
               type="button"
