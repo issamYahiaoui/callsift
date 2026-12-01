@@ -5,6 +5,7 @@ node_modules/
 !.dev.vars.example
 .env
 .env.*
+!.env.example
 .next/
 out/
 eval/data/
@@ -13,3 +14,6 @@ eval/.venv/
 .DS_Store
 *.log
 *.tsbuildinfo
+.leak-denylist
+.claude/
+**/.venv/

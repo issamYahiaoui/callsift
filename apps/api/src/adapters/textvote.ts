@@ -7,7 +7,7 @@ import { TextVerdictSchema, type TextVerdict } from "@callsift/core";
 // 3.3-70b replaced scout-17b after scout produced unstable votes (bogus
 // "frustrated" on a satisfied call, 0.4-confidence on an obvious neutral).
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-const COST_PER_CALL = 0.00031;  // ~600 in @ $0.29/M + 60 out @ $2.25/M (Workers AI)
+const COST_PER_CALL = 0.00031; // ~600 in @ $0.29/M + 60 out @ $2.25/M (Workers AI)
 const MAX_TRANSCRIPT_CHARS = 6000;
 
 const SYSTEM_PROMPT = [
@@ -31,12 +31,20 @@ export class LlamaTextEngine implements AnalysisEngine<TextVerdict> {
 
   async run({ transcript = "", language = "" }: EngineInput): Promise<EngineOutcome<TextVerdict>> {
     const started = Date.now();
-    const fail = (error: string): EngineOutcome<TextVerdict> => ({ ok: false, error, ms: Date.now() - started, costUsd: 0 });
+    const fail = (error: string): EngineOutcome<TextVerdict> => ({
+      ok: false,
+      error,
+      ms: Date.now() - started,
+      costUsd: 0,
+    });
     try {
       const out = await this.ai.run(MODEL, {
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: `Language: ${language || "unknown"}\nTranscript:\n"""\n${transcript.slice(0, MAX_TRANSCRIPT_CHARS)}\n"""` },
+          {
+            role: "user",
+            content: `Language: ${language || "unknown"}\nTranscript:\n"""\n${transcript.slice(0, MAX_TRANSCRIPT_CHARS)}\n"""`,
+          },
         ],
         max_tokens: 100,
         temperature: 0.1,
@@ -61,10 +69,17 @@ export function parseVerdict(out: unknown): TextVerdict | null {
   let candidate: unknown = raw?.response;
 
   if (typeof candidate !== "object" || candidate === null) {
-    const text = typeof raw?.response === "string" ? raw.response : raw?.choices?.[0]?.message?.content ?? "";
+    const text =
+      typeof raw?.response === "string"
+        ? raw.response
+        : (raw?.choices?.[0]?.message?.content ?? "");
     const match = text.match(/\{[\s\S]*?\}/);
     if (!match) return null;
-    try { candidate = JSON.parse(match[0]); } catch { return null; }
+    try {
+      candidate = JSON.parse(match[0]);
+    } catch {
+      return null;
+    }
   }
 
   const parsed = TextVerdictSchema.safeParse(normalizeTone(candidate));
@@ -74,5 +89,9 @@ export function parseVerdict(out: unknown): TextVerdict | null {
 /** Models sometimes answer "Frustrated"/"UPSET"; the enum is lower-case. */
 function normalizeTone(v: unknown): unknown {
   const o = v as Record<string, unknown>;
-  return { ...o, tone: String(o?.tone ?? "").toLowerCase(), intensity: String(o?.intensity ?? "").toLowerCase() };
+  return {
+    ...o,
+    tone: String(o?.tone ?? "").toLowerCase(),
+    intensity: String(o?.intensity ?? "").toLowerCase(),
+  };
 }

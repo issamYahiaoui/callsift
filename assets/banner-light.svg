@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Callsift: classify call recordings into a strict QA schema">
+  <rect width="1280" height="320" fill="#ffffff"/>
+  <rect x="0" y="0" width="12" height="320" fill="#0e9f8e"/>
+  <g transform="translate(96 88) scale(6)" fill="none" stroke="#0e9f8e" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15v-3a7 7 0 0 1 14 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M10 13v4M12 11v8M14 13v4"/></g>
+  <text x="300" y="150" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="72" font-weight="600" fill="#111827">Callsift</text>
+  <text x="300" y="206" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" fill="#4b5563">Classify call recordings into a strict QA schema using several engines</text>
+  <text x="300" y="244" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" fill="#4b5563">fused by deterministic rules, with reproducible evals.</text>
+</svg>

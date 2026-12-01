@@ -87,8 +87,15 @@ describe("toCanonicalJson", () => {
     if (!v.ok) throw new Error("fixture invalid");
     const parsed = JSON.parse(toCanonicalJson(v.value)) as AnalysisResult;
     expect(Object.keys(parsed)).toEqual([
-      "emotional_tone", "emotional_intensity", "background_noise_present", "background_noise_type",
-      "background_noise_severity", "audio_quality", "speaker_overlap_present", "long_silence_present", "confidence",
+      "emotional_tone",
+      "emotional_intensity",
+      "background_noise_present",
+      "background_noise_type",
+      "background_noise_severity",
+      "audio_quality",
+      "speaker_overlap_present",
+      "long_silence_present",
+      "confidence",
     ]);
   });
 });

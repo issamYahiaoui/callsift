@@ -1,0 +1,167 @@
+name: Release
+
+# Runs only after CI has passed on main (STANDARDS 4.14): semantic-release cuts
+# the version, CHANGELOG.md and the GitHub Release; then the demo is regenerated
+# and the Worker is deployed to Cloudflare and smoke-tested (4.12).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: semantic-release
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      released: ${{ steps.release.outputs.released }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26 # semantic-release 26 requires Node >= 26.13
+          cache: npm
+      - run: npm ci
+      # Versions stay below 1.0.0 (4.14): without a previous tag semantic-release
+      # starts at 1.0.0, so seed v0.0.0 on the root commit once.
+      - name: Seed v0.0.0
+        run: |
+          if [ -z "$(git tag -l 'v*')" ]; then
+            git tag v0.0.0 "$(git rev-list --max-parents=0 HEAD | tail -n1)"
+            git push origin v0.0.0
+          fi
+      - id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          before="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          npx semantic-release
+          after="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          if [ "$after" != "$before" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "version=${after#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  demo:
+    name: regenerate demo
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npx playwright install --with-deps chromium
+      - run: npm run demo
+      - name: Commit the regenerated demo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/demo.gif assets/demo.png docs/walkthrough.mp4
+          git diff --cached --quiet || {
+            git commit -m "docs(demo): regenerate for v${{ needs.release.outputs.version }} [skip ci]"
+            git push origin HEAD:main
+          }
+
+  deploy:
+    name: deploy to Cloudflare and smoke-test
+    needs: release
+    if: github.event_name == 'workflow_dispatch' || needs.release.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to annotate the release when the smoke test fails
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Skip without Cloudflare secrets
+        id: gate
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice title=Deploy skipped::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are not set; nothing was deployed."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.gate.outputs.skip != 'true'
+        run: npm ci
+      - name: Point wrangler at the real D1 database
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          D1_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+        run: |
+          test -n "$D1_ID" || { echo "::error::CLOUDFLARE_D1_DATABASE_ID is not set"; exit 1; }
+          sed -i "s/00000000-0000-0000-0000-000000000000/$D1_ID/" apps/api/wrangler.jsonc
+      - name: Build the dashboard
+        if: steps.gate.outputs.skip != 'true'
+        run: npm run build
+      - name: Apply D1 migrations
+        if: steps.gate.outputs.skip != 'true'
+        working-directory: apps/api
+        run: npx wrangler d1 migrations apply callsift-db --remote
+      - name: Deploy the Worker
+        id: deploy
+        if: steps.gate.outputs.skip != 'true'
+        working-directory: apps/api
+        env:
+          DEMO_USERNAME: ${{ secrets.DEMO_USERNAME }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+        run: |
+          umask 077
+          node -e 'const e=process.env;const s={AUTH_USERNAME:e.DEMO_USERNAME,AUTH_PASSWORD:e.DEMO_PASSWORD,SESSION_SECRET:e.SESSION_SECRET};for(const k in s)if(!s[k])delete s[k];require("fs").writeFileSync(process.env.RUNNER_TEMP+"/secrets.json",JSON.stringify(s))'
+          npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json" | tee "$RUNNER_TEMP/deploy.log"
+          rm -f "$RUNNER_TEMP/secrets.json"
+          url="${{ vars.CALLSIFT_URL }}"
+          [ -n "$url" ] || url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -n1)"
+          test -n "$url" || { echo "::error::could not determine the deployed URL; set the CALLSIFT_URL variable"; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Smoke-test the live URL
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          SMOKE_USER: ${{ secrets.DEMO_USERNAME }}
+          SMOKE_PASS: ${{ secrets.DEMO_PASSWORD }}
+        run: scripts/smoke.sh "${{ steps.deploy.outputs.url }}"
+      - name: Report a failed smoke test on the release
+        if: failure() && steps.gate.outputs.skip != 'true' && needs.release.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release edit "v${{ needs.release.outputs.version }}" --notes-file <(
+            gh release view "v${{ needs.release.outputs.version }}" --json body -q .body
+            printf '\n\n> [!WARNING]\n> Deploy or smoke test failed: %s\n' "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          )

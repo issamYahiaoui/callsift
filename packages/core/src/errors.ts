@@ -8,7 +8,12 @@ export function friendlyError(raw: string): string {
   // Unwrap layered prefixes (Error:, NonRetryableError:, transient:) added by retry plumbing.
   const stripped = raw.replace(/^(?:\s*(?:Error|NonRetryableError|transient)\s*:\s*)+/i, "");
   // Already-translated messages pass through unchanged.
-  if (/^(The analysis engine|Skipped:|Audio file|Analysis timed|Not a recognized|This file is not audio)/.test(stripped)) return stripped;
+  if (
+    /^(The analysis engine|Skipped:|Audio file|Analysis timed|Not a recognized|This file is not audio)/.test(
+      stripped,
+    )
+  )
+    return stripped;
   raw = stripped;
   if (isCapacityExhausted(raw)) {
     return "The speech-to-text service has used its daily allocation; this file was analysed from audio alone (no transcript cross-check). Results are still valid but less accurate — re-run after the allocation resets, or raise the plan limit.";
@@ -27,9 +32,11 @@ export function friendlyError(raw: string): string {
   if (/gemini 5\d\d|internal|gemini empty/i.test(raw)) {
     return "The analysis engine could not decode this audio — the file is likely corrupt or truncated.";
   }
-  if (/object missing/i.test(raw)) return "Audio file was not found in storage (upload may have failed).";
+  if (/object missing/i.test(raw))
+    return "Audio file was not found in storage (upload may have failed).";
   if (/timed out|timeout|aborted/i.test(raw)) return "Analysis timed out after multiple attempts.";
-  if (/both engines failed/i.test(raw)) return "Both analysis engines failed on this file after retries.";
+  if (/both engines failed/i.test(raw))
+    return "Both analysis engines failed on this file after retries.";
   return raw.replace(/\s+/g, " ").slice(0, 200);
 }
 
@@ -47,7 +54,9 @@ export function isCapacityExhausted(raw: string): boolean {
 
 export function isTransient(raw: string): boolean {
   if (isCapacityExhausted(raw)) return false;
-  return /gemini 429|gemini 5\d\d|rate.?limit|quota|resource.?exhausted|timeout|timed out|aborted|network|fetch failed|internal|gemini empty/i.test(raw);
+  return /gemini 429|gemini 5\d\d|rate.?limit|quota|resource.?exhausted|timeout|timed out|aborted|network|fetch failed|internal|gemini empty/i.test(
+    raw,
+  );
 }
 
 // Errors whose files were already terminally marked by the step itself (skip outer markError).

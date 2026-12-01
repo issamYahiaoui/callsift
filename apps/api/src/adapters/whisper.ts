@@ -10,8 +10,12 @@ const COST_PER_MIN = 0.00051; // developers.cloudflare.com/workers-ai/platform/p
 const INTERRUPTION_SEC = 0.15; // segment starting this soon after the last = talk-over
 
 type Segment = {
-  start: number; end: number; text: string;
-  avg_logprob: number; no_speech_prob: number; compression_ratio: number;
+  start: number;
+  end: number;
+  text: string;
+  avg_logprob: number;
+  no_speech_prob: number;
+  compression_ratio: number;
 };
 
 type WhisperResponse = {
@@ -29,11 +33,24 @@ export class WhisperAcousticEngine implements AnalysisEngine<AcousticSignals> {
     const started = Date.now();
     try {
       // vad_filter is a first-party parameter — Whisper hallucinates on silence without it.
-      const out = (await this.ai.run(MODEL, { audio: toBase64(bytes), vad_filter: true })) as WhisperResponse;
+      const out = (await this.ai.run(MODEL, {
+        audio: toBase64(bytes),
+        vad_filter: true,
+      })) as WhisperResponse;
       const data = extractSignals(out);
-      return { ok: true, data, ms: Date.now() - started, costUsd: (data.durationSec / 60) * COST_PER_MIN };
+      return {
+        ok: true,
+        data,
+        ms: Date.now() - started,
+        costUsd: (data.durationSec / 60) * COST_PER_MIN,
+      };
     } catch (e) {
-      return { ok: false, error: `whisper: ${String(e).slice(0, 200)}`, ms: Date.now() - started, costUsd: 0 };
+      return {
+        ok: false,
+        error: `whisper: ${String(e).slice(0, 200)}`,
+        ms: Date.now() - started,
+        costUsd: 0,
+      };
     }
   }
 }
@@ -55,7 +72,10 @@ export function extractSignals(out: WhisperResponse): AcousticSignals {
     languageProb: info.language_probability ?? 0,
     longestGapSec,
     interruptionCount,
-    meanLogprob: mean(segments.map((s) => s.avg_logprob), -10),
+    meanLogprob: mean(
+      segments.map((s) => s.avg_logprob),
+      -10,
+    ),
   };
 }
 
@@ -75,4 +95,5 @@ function analyzeTiming(segments: Segment[], durationSec: number) {
   return { longestGapSec: Math.round(longestGapSec * 100) / 100, interruptionCount };
 }
 
-const mean = (xs: number[], fallback: number) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : fallback);
+const mean = (xs: number[], fallback: number) =>
+  xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : fallback;

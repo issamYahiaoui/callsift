@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+apps/web/out
+**/.wrangler
+**/.dev.vars
+.env
+.env.*
+.git
+.claude
+eval/data
+**/.venv
+apps/api/sidecar
+# wrangler validates the container image path in wrangler.jsonc on every command,
+# including the local D1 migration in the image build, so the Dockerfile must exist.
+!apps/api/sidecar/Dockerfile

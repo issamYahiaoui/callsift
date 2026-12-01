@@ -9,8 +9,9 @@ import { join } from "node:path";
 const OUT = "out";
 const INLINE_SCRIPT = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
 
-const htmlFiles = readdirSync(OUT, { recursive: true })
-  .filter((f) => typeof f === "string" && f.endsWith(".html"));
+const htmlFiles = readdirSync(OUT, { recursive: true }).filter(
+  (f) => typeof f === "string" && f.endsWith(".html"),
+);
 
 const hashes = new Set();
 for (const file of htmlFiles) {
@@ -34,7 +35,9 @@ const csp = [
   "frame-ancestors 'none'",
 ].join("; ");
 
-writeFileSync(join(OUT, "_headers"), `/*
+writeFileSync(
+  join(OUT, "_headers"),
+  `/*
   Content-Security-Policy: ${csp}
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
@@ -49,6 +52,7 @@ writeFileSync(join(OUT, "_headers"), `/*
 # Next emits content-hashed filenames under /_next/static, so these are immutable.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
-`);
+`,
+);
 
 console.log(`csp: pinned ${hashes.size} inline-script hash(es) across ${htmlFiles.length} page(s)`);

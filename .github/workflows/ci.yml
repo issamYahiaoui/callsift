@@ -4,14 +4,108 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  check:
+  node:
+    name: lint, typecheck, test (TypeScript)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check   # typecheck + tests in every workspace
+      - run: npm run lint # ESLint + Prettier check
+      - run: npm run typecheck
+      - run: npm run test
+
+  python:
+    name: lint (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.16.9
+      - run: ruff check .
+      - run: ruff format --check .
+
+  sidecar-python:
+    name: sidecar typecheck and tests (uv)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api/sidecar
+    steps:
+      - uses: actions/checkout@v7
+      # setup-uv publishes no floating major tag since v8; pinned to the v10.4.0 commit.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          python-version: "3.12"
+          working-directory: apps/api/sidecar
+      - run: uv sync --locked
+      - run: uv run pyright
+      # No model files here, so the model-dependent tests skip; the Docker job
+      # below runs the same suite against the models that ship.
+      - run: uv run pytest -q
+
+  leak-scan:
+    name: leak scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/leak-scan.sh
+
+  sidecar:
+    name: sidecar image and tests (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t callsift-sidecar:test --target test apps/api/sidecar
+      - run: docker run --rm callsift-sidecar:test
+      - run: docker build -t callsift-sidecar apps/api/sidecar
+
+  numbers:
+    name: numbers table (make stats --check, make bench)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          python-version: "3.12"
+          working-directory: apps/api/sidecar
+      - run: npm ci
+      - run: go install github.com/boyter/scc/v3@v3.6.0
+      # Fails when the README's "By the numbers" table no longer matches a fresh measurement.
+      - run: PATH="$PATH:$(go env GOPATH)/bin" make stats-check
+      # The overhead benchmark runs on every build; its raw samples are kept as an artifact.
+      - run: npx tsx apps/api/bench/overhead.ts "$RUNNER_TEMP/bench.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bench
+          path: ${{ runner.temp }}/bench.json
+
+  compose:
+    name: docker compose up and smoke-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait
+      - run: SMOKE_USER=demo SMOKE_PASS=change-me scripts/smoke.sh http://localhost:8787
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down

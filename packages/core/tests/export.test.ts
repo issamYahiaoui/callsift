@@ -4,19 +4,40 @@ import type { FileWithResult } from "../src/index";
 import type { AnalysisResult } from "../src/index";
 
 const result: AnalysisResult = {
-  emotional_tone: "frustrated", emotional_intensity: "medium",
-  background_noise_present: true, background_noise_type: "music", background_noise_severity: "low",
-  audio_quality: "clear", speaker_overlap_present: true, long_silence_present: false, confidence: 0.66,
+  emotional_tone: "frustrated",
+  emotional_intensity: "medium",
+  background_noise_present: true,
+  background_noise_type: "music",
+  background_noise_severity: "low",
+  audio_quality: "clear",
+  speaker_overlap_present: true,
+  long_silence_present: false,
+  confidence: 0.66,
 };
 
 const done: FileWithResult = {
-  name: "sample_a.ogg", status: "done", errorStage: null, errorMessage: null,
-  durationSec: 42.5, position: 0, result, expected: null, totalMs: 5120, costUsd: 0.0017, tiebreakUsed: false,
+  name: "sample_a.ogg",
+  status: "done",
+  errorStage: null,
+  errorMessage: null,
+  durationSec: 42.5,
+  position: 0,
+  result,
+  expected: null,
+  totalMs: 5120,
+  costUsd: 0.0017,
+  tiebreakUsed: false,
 };
 
 const failed: FileWithResult = {
-  ...done, name: "corrupt.ogg", status: "error", result: null,
-  errorStage: "analyze", errorMessage: "The analysis engine could not decode this audio.", costUsd: null, totalMs: null,
+  ...done,
+  name: "corrupt.ogg",
+  status: "error",
+  result: null,
+  errorStage: "analyze",
+  errorMessage: "The analysis engine could not decode this audio.",
+  costUsd: null,
+  totalMs: null,
 };
 
 describe("toCsv — the scored artifact", () => {
@@ -53,6 +74,9 @@ describe("toResultsJson", () => {
   it("returns results for successes and errors for failures", () => {
     const out = toResultsJson([done, failed]);
     expect(out[0]).toEqual({ name: "sample_a.ogg", result });
-    expect(out[1]).toMatchObject({ name: "corrupt.ogg", error: expect.stringMatching(/could not decode/) });
+    expect(out[1]).toMatchObject({
+      name: "corrupt.ogg",
+      error: expect.stringMatching(/could not decode/),
+    });
   });
 });

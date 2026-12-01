@@ -28,11 +28,17 @@ type JsonSchema = {
  * @param leading property names to place first — the model answers in schema order,
  *                so scratchpad fields must precede the fields they inform
  */
-export function geminiResponseSchema(schema: z.ZodObject<z.ZodRawShape>, leading: string[] = []): GeminiSchema {
+export function geminiResponseSchema(
+  schema: z.ZodObject<z.ZodRawShape>,
+  leading: string[] = [],
+): GeminiSchema {
   const json = z.toJSONSchema(schema, { io: "output" }) as JsonSchema;
   const converted = convert(json);
   const keys = Object.keys(converted.properties ?? {});
-  const ordered = [...leading.filter((k) => keys.includes(k)), ...keys.filter((k) => !leading.includes(k))];
+  const ordered = [
+    ...leading.filter((k) => keys.includes(k)),
+    ...keys.filter((k) => !leading.includes(k)),
+  ];
   return { ...converted, required: ordered, propertyOrdering: ordered };
 }
 

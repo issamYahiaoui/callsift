@@ -1,0 +1,36 @@
+# `docker compose up` brings up the dashboard and API on http://localhost:8787,
+# running the real Worker code in workerd with local D1, R2 and Workflows and the
+# deterministic fake engines (no API keys).
+#
+# `docker compose --profile sidecar up` also starts the acoustic sidecar image on
+# :8080 for working on it directly. The Worker reaches it through a Cloudflare
+# Container binding, which wrangler's local mode does not run, so ACOUSTIC_SIDECAR
+# stays off locally.
+services:
+  app:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      ENGINE_MODE: fake
+      AUTH_USERNAME: ${AUTH_USERNAME:-demo}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-change-me}
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-to-a-long-random-string}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  sidecar:
+    profiles: [sidecar]
+    build: apps/api/sidecar
+    ports:
+      - "8080:8080"

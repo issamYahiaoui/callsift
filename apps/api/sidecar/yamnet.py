@@ -16,10 +16,12 @@ YAMNet's frontend is internal: 0.96 s patches on a 0.48 s hop.
 
 Model + class map: Apache-2.0 (google/yamnet, tensorflow/models).
 """
+
 from __future__ import annotations
 
 import csv
 import pathlib
+from typing import Any
 
 import numpy as np
 
@@ -44,30 +46,38 @@ def _frame_rms(pcm: np.ndarray, frames: int) -> np.ndarray:
     """RMS on YAMNet's own patch grid, so energy and scores index the same frames."""
     out = np.zeros(frames, dtype=np.float64)
     for i in range(frames):
-        seg = pcm[i * HOP_SAMPLES: i * HOP_SAMPLES + PATCH_SAMPLES]
+        seg = pcm[i * HOP_SAMPLES : i * HOP_SAMPLES + PATCH_SAMPLES]
         out[i] = float(np.sqrt(np.mean(seg.astype(np.float64) ** 2))) if seg.size else 0.0
     return out
 
 
-def analyze(session, pcm: np.ndarray, class_names: list[str]) -> dict:
+def analyze(session: Any, pcm: np.ndarray, class_names: list[str]) -> dict[str, Any]:
     if pcm.shape[0] < PATCH_SAMPLES:
-        return {"frames": 0, "quietFrames": 0, "top": [], "quiet": [], "note": "clip shorter than one YAMNet patch"}
+        return {
+            "frames": 0,
+            "quietFrames": 0,
+            "top": [],
+            "quiet": [],
+            "note": "clip shorter than one YAMNet patch",
+        }
 
     scores: list[np.ndarray] = []
     energies: list[np.ndarray] = []
     for start in range(0, pcm.shape[0], CHUNK_SAMPLES):
-        chunk = pcm[start:start + CHUNK_SAMPLES]
+        chunk = pcm[start : start + CHUNK_SAMPLES]
         if chunk.shape[0] < PATCH_SAMPLES:
             break  # tail shorter than one patch: nothing to score
-        s = session.run(["output_0"], {"waveform": np.ascontiguousarray(chunk, dtype=np.float32)})[0]
+        s = session.run(["output_0"], {"waveform": np.ascontiguousarray(chunk, dtype=np.float32)})[
+            0
+        ]
         scores.append(s)
         energies.append(_frame_rms(chunk, s.shape[0]))
 
     if not scores:
         return {"frames": 0, "quietFrames": 0, "top": [], "quiet": [], "note": "no scorable frames"}
 
-    s = np.vstack(scores)                  # [frames, 521]
-    rms = np.concatenate(energies)         # [frames]
+    s = np.vstack(scores)  # [frames, 521]
+    rms = np.concatenate(energies)  # [frames]
 
     quiet_n = max(1, int(round(s.shape[0] * QUIET_FRACTION)))
     quiet_idx = np.argsort(rms, kind="stable")[:quiet_n]
@@ -80,9 +90,12 @@ def analyze(session, pcm: np.ndarray, class_names: list[str]) -> dict:
     }
 
 
-def _top(mean_scores: np.ndarray, class_names: list[str]) -> list[dict]:
+def _top(mean_scores: np.ndarray, class_names: list[str]) -> list[dict[str, Any]]:
     idx = np.argsort(mean_scores)[::-1][:TOP_K]
     return [
-        {"label": class_names[i] if i < len(class_names) else str(i), "score": round(float(mean_scores[i]), 4)}
+        {
+            "label": class_names[i] if i < len(class_names) else str(i),
+            "score": round(float(mean_scores[i]), 4),
+        }
         for i in idx
     ]

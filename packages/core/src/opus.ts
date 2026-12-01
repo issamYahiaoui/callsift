@@ -65,14 +65,18 @@ const OPUS_HEAD = "OpusHead";
  * evidence", never as an error.
  */
 export function inspectOggOpus(bytes: Uint8Array): OpusContainerStats | null {
-  const u32 = (o: number) => (bytes[o] | (bytes[o + 1] << 8) | (bytes[o + 2] << 16)) + bytes[o + 3] * 16777216;
+  const u32 = (o: number) =>
+    (bytes[o] | (bytes[o + 1] << 8) | (bytes[o + 2] << 16)) + bytes[o + 3] * 16777216;
   const u16 = (o: number) => bytes[o] | (bytes[o + 1] << 8);
   const ascii = (o: number, n: number) => String.fromCharCode(...bytes.subarray(o, o + n));
 
   let headerSeen = false;
-  let preSkip = 0, inputSampleRate = 0, channels = 0;
+  let preSkip = 0,
+    inputSampleRate = 0,
+    channels = 0;
   let lastGranule = -1;
-  let audioBytes = 0, packets = 0;
+  let audioBytes = 0,
+    packets = 0;
   const packetSizes: number[] = [];
   let packetBytes = 0;
   const bandwidth = { NB: 0, MB: 0, WB: 0, SWB: 0, FB: 0 };
@@ -83,10 +87,11 @@ export function inspectOggOpus(bytes: Uint8Array): OpusContainerStats | null {
   while (pos + 27 <= bytes.length) {
     if (!OGGS.every((b, i) => bytes[pos + i] === b)) {
       if (pos === 0) return null; // not an Ogg stream at all
-      break;                      // trailing junk: stop at the last good page
+      break; // trailing junk: stop at the last good page
     }
     const headerType = bytes[pos + 5];
-    const granLo = u32(pos + 6), granHi = u32(pos + 10);
+    const granLo = u32(pos + 6),
+      granHi = u32(pos + 10);
     const noPacketEnds = granLo === 0xffffffff && granHi === 0xffffffff; // Ogg's "-1"
     const nseg = bytes[pos + 26];
     const segTable = pos + 27;
@@ -98,7 +103,10 @@ export function inspectOggOpus(bytes: Uint8Array): OpusContainerStats | null {
     let startsPacket = (headerType & 1) === 0;
     for (let i = 0; i < nseg; i++) {
       const lace = bytes[segTable + i];
-      if (data + lace > bytes.length) { data = bytes.length; break; } // truncated tail
+      if (data + lace > bytes.length) {
+        data = bytes.length;
+        break;
+      } // truncated tail
       if (startsPacket) {
         if (packetIndex === 0) {
           if (lace < 19 || ascii(data, 8) !== OPUS_HEAD) return null; // not Opus
@@ -114,12 +122,19 @@ export function inspectOggOpus(bytes: Uint8Array): OpusContainerStats | null {
         }
         startsPacket = false;
       }
-      if (packetIndex >= 2) { audioBytes += lace; packetBytes += lace; }
+      if (packetIndex >= 2) {
+        audioBytes += lace;
+        packetBytes += lace;
+      }
       data += lace;
-      if (lace < 255) { // packet complete
-        if (packetIndex >= 2) { packetSizes.push(packetBytes); }
+      if (lace < 255) {
+        // packet complete
+        if (packetIndex >= 2) {
+          packetSizes.push(packetBytes);
+        }
         packetBytes = 0;
-        packetIndex++; startsPacket = true;
+        packetIndex++;
+        startsPacket = true;
       }
     }
     if (!noPacketEnds) lastGranule = granHi * 4294967296 + granLo;
@@ -136,7 +151,8 @@ export function inspectOggOpus(bytes: Uint8Array): OpusContainerStats | null {
   // "Near-empty" is relative to the stream's own speech packets, so a CBR stream
   // (every packet the same size) never produces a run.
   const quietMax = Math.max(3, medianBytes * 0.1);
-  let run = 0, longestRun = 0;
+  let run = 0,
+    longestRun = 0;
   for (const size of packetSizes) {
     run = size <= quietMax ? run + 1 : 0; // absolute cap: CBR packets are never near-empty
     if (run > longestRun) longestRun = run;

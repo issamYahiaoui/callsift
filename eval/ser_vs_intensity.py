@@ -24,6 +24,7 @@ The manifest is the project's own `name,result_json` format (README: the same
 CSV the dashboard accepts), where result_json carries the LABELS for that clip.
 Rows whose label has no emotional_intensity are skipped, not guessed at.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -67,16 +68,22 @@ def spearman(xs: list[float], ys: list[float]) -> float | None:
 
     rx, ry = ranks(xs), ranks(ys)
     mx, my = statistics.fmean(rx), statistics.fmean(ry)
-    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry, strict=True))
     den = (sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry)) ** 0.5
     return None if den == 0 else num / den
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--manifest", required=True, help="CSV with columns name,result_json (the labels)")
-    ap.add_argument("--audio-dir", required=True, help="folder holding the audio files named in the manifest")
-    ap.add_argument("--sidecar", default="http://127.0.0.1:8080", help="a sidecar built with WITH_SER=1")
+    ap.add_argument(
+        "--manifest", required=True, help="CSV with columns name,result_json (the labels)"
+    )
+    ap.add_argument(
+        "--audio-dir", required=True, help="folder holding the audio files named in the manifest"
+    )
+    ap.add_argument(
+        "--sidecar", default="http://127.0.0.1:8080", help="a sidecar built with WITH_SER=1"
+    )
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--out", default="eval/report-ser.md")
     args = ap.parse_args()
@@ -116,18 +123,28 @@ def main() -> None:
                 skipped.append(f"{name}: no SER block ({out.get('serError', 'unknown reason')})")
                 continue
 
-            rows.append({
-                "name": name,
-                "intensity": intensity,
-                "tone": str(label.get("emotional_tone") or "").lower(),
-                "arousal": ser["arousal"], "valence": ser["valence"], "dominance": ser["dominance"],
-                "durationSec": out.get("decode", {}).get("durationSec"),
-                "serCpuMs": ser.get("cpuMs"),
-            })
-            print(f"  {name}: intensity={intensity} arousal={ser['arousal']:.3f} valence={ser['valence']:.3f}", flush=True)
+            rows.append(
+                {
+                    "name": name,
+                    "intensity": intensity,
+                    "tone": str(label.get("emotional_tone") or "").lower(),
+                    "arousal": ser["arousal"],
+                    "valence": ser["valence"],
+                    "dominance": ser["dominance"],
+                    "durationSec": out.get("decode", {}).get("durationSec"),
+                    "serCpuMs": ser.get("cpuMs"),
+                }
+            )
+            print(
+                f"  {name}: intensity={intensity} arousal={ser['arousal']:.3f} valence={ser['valence']:.3f}",
+                flush=True,
+            )
 
     if not rows:
-        print("No usable rows. Nothing to conclude — that is the finding, not a failure.", file=sys.stderr)
+        print(
+            "No usable rows. Nothing to conclude — that is the finding, not a failure.",
+            file=sys.stderr,
+        )
         for s in skipped:
             print(f"  skipped {s}", file=sys.stderr)
         sys.exit(1)
@@ -142,12 +159,21 @@ def main() -> None:
         if not vals:
             lines.append(f"| {level} | 0 | — | — | — | — |")
             continue
-        lines.append(f"| {level} | {len(vals)} | {statistics.fmean(vals):.3f} | "
-                     f"{statistics.median(vals):.3f} | {min(vals):.3f} | {max(vals):.3f} |")
+        lines.append(
+            f"| {level} | {len(vals)} | {statistics.fmean(vals):.3f} | "
+            f"{statistics.median(vals):.3f} | {min(vals):.3f} | {max(vals):.3f} |"
+        )
 
-    rho = spearman([r["arousal"] for r in rows], [float(INTENSITY_RANK[r["intensity"]]) for r in rows])
-    lines += ["", f"Spearman(arousal, intensity) = {rho:.3f}" if rho is not None
-                  else "Spearman(arousal, intensity): not computed — fewer than 3 scored clips.", ""]
+    rho = spearman(
+        [r["arousal"] for r in rows], [float(INTENSITY_RANK[r["intensity"]]) for r in rows]
+    )
+    lines += [
+        "",
+        f"Spearman(arousal, intensity) = {rho:.3f}"
+        if rho is not None
+        else "Spearman(arousal, intensity): not computed — fewer than 3 scored clips.",
+        "",
+    ]
 
     toned = [r for r in rows if r["tone"] in TONE_VALENCE_ORDER]
     if toned:
@@ -157,20 +183,29 @@ def main() -> None:
             vals = [r for r in toned if r["tone"] == tone]
             if not vals:
                 continue
-            lines.append(f"| {tone} | {len(vals)} | {statistics.fmean([v['valence'] for v in vals]):.3f} | "
-                         f"{statistics.fmean([v['arousal'] for v in vals]):.3f} | "
-                         f"{statistics.fmean([v['dominance'] for v in vals]):.3f} |")
+            lines.append(
+                f"| {tone} | {len(vals)} | {statistics.fmean([v['valence'] for v in vals]):.3f} | "
+                f"{statistics.fmean([v['arousal'] for v in vals]):.3f} | "
+                f"{statistics.fmean([v['dominance'] for v in vals]):.3f} |"
+            )
         rho_v = spearman(
             [r["valence"] for r in toned],
             [float(TONE_VALENCE_ORDER.index(r["tone"])) for r in toned],
         )
-        lines += ["", f"Spearman(valence, tone order) = {rho_v:.3f}" if rho_v is not None
-                      else "Spearman(valence, tone order): not computed — fewer than 3 scored clips."]
+        lines += [
+            "",
+            f"Spearman(valence, tone order) = {rho_v:.3f}"
+            if rho_v is not None
+            else "Spearman(valence, tone order): not computed — fewer than 3 scored clips.",
+        ]
 
     cpu = [r["serCpuMs"] for r in rows if r["serCpuMs"]]
     if cpu:
-        lines += ["", f"SER CPU: median {statistics.median(cpu):.0f} ms, max {max(cpu):.0f} ms per clip "
-                      f"(x $0.000020/vCPU-s = ${statistics.median(cpu) / 1000 * 0.000020:.6f} median)"]
+        lines += [
+            "",
+            f"SER CPU: median {statistics.median(cpu):.0f} ms, max {max(cpu):.0f} ms per clip "
+            f"(x $0.000020/vCPU-s = ${statistics.median(cpu) / 1000 * 0.000020:.6f} median)",
+        ]
 
     lines += [
         "",

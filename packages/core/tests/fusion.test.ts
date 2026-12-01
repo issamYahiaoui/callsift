@@ -5,31 +5,58 @@ import type { AcousticSignals, AudioVerdict, TextVerdict } from "../src/index";
 
 // ---------- fixtures: engine outcomes, not vendor payloads ----------
 const audioOk = (over: Partial<AudioVerdict> = {}): EngineOutcome<AudioVerdict> => ({
-  ok: true, ms: 1000, costUsd: 0.0005, meta: { audioTokens: 800 },
+  ok: true,
+  ms: 1000,
+  costUsd: 0.0005,
+  meta: { audioTokens: 800 },
   data: {
-    background_sounds_heard: "none", customer_evidence: "calm booking",
-    emotional_tone: "neutral", emotional_intensity: "medium",
-    background_noise_present: false, background_noise_type: "", background_noise_severity: "none",
-    audio_quality: "clear", speaker_overlap_present: false, long_silence_present: false,
-    confidence: 0.8, secondary_tone: "none", language: "english", ...over,
+    background_sounds_heard: "none",
+    customer_evidence: "calm booking",
+    emotional_tone: "neutral",
+    emotional_intensity: "medium",
+    background_noise_present: false,
+    background_noise_type: "",
+    background_noise_severity: "none",
+    audio_quality: "clear",
+    speaker_overlap_present: false,
+    long_silence_present: false,
+    confidence: 0.8,
+    secondary_tone: "none",
+    language: "english",
+    ...over,
   },
 });
 
 const acousticOk = (over: Partial<AcousticSignals> = {}): EngineOutcome<AcousticSignals> => ({
-  ok: true, ms: 500, costUsd: 0.0005,
+  ok: true,
+  ms: 500,
+  costUsd: 0.0005,
   data: {
     transcript: "hello I would like to book a technician visit for my router thanks",
-    wordCount: 12, durationSec: 60, language: "en", languageProb: 0.99,
-    longestGapSec: 2, meanLogprob: -0.2, interruptionCount: 0, ...over,
+    wordCount: 12,
+    durationSec: 60,
+    language: "en",
+    languageProb: 0.99,
+    longestGapSec: 2,
+    meanLogprob: -0.2,
+    interruptionCount: 0,
+    ...over,
   },
 });
 
 const textOk = (over: Partial<TextVerdict> = {}): EngineOutcome<TextVerdict> => ({
-  ok: true, ms: 300, costUsd: 0.0002,
+  ok: true,
+  ms: 300,
+  costUsd: 0.0002,
   data: { tone: "neutral", intensity: "medium", confidence: 0.7, ...over },
 });
 
-const failed = <T>(error = "engine down"): EngineOutcome<T> => ({ ok: false, error, ms: 100, costUsd: 0 });
+const failed = <T>(error = "engine down"): EngineOutcome<T> => ({
+  ok: false,
+  error,
+  ms: 100,
+  costUsd: 0,
+});
 
 const base: FusionInput = { audio: audioOk(), acoustic: acousticOk(), text: textOk() };
 
@@ -102,7 +129,11 @@ describe("fuse — tone", () => {
     // Synthetic case: background speech misattributed to a calm customer.
     const f = fuse({
       ...base,
-      audio: audioOk({ background_sounds_heard: "radio playing in the next room", emotional_tone: "upset", confidence: 0.8 }),
+      audio: audioOk({
+        background_sounds_heard: "radio playing in the next room",
+        emotional_tone: "upset",
+        confidence: 0.8,
+      }),
       text: textOk({ tone: "neutral", confidence: 0.8 }),
     });
     if (!f.ok) throw new Error(f.error);
@@ -114,7 +145,11 @@ describe("fuse — tone", () => {
     // which is the signature of a genuine neutral, not a reason to distrust it.
     const f = fuse({
       ...base,
-      audio: audioOk({ background_sounds_heard: "radio playing in the next room", emotional_tone: "upset", confidence: 0.8 }),
+      audio: audioOk({
+        background_sounds_heard: "radio playing in the next room",
+        emotional_tone: "upset",
+        confidence: 0.8,
+      }),
       text: textOk({ tone: "neutral", confidence: 0.5 }),
     });
     if (!f.ok) throw new Error(f.error);
@@ -136,7 +171,12 @@ describe("fuse — tone", () => {
   it("far-text override keeps intensity acoustic, capped at medium (the 'high' included the misattributed anger)", () => {
     const f = fuse({
       ...base,
-      audio: audioOk({ background_sounds_heard: "radio playing in the next room", emotional_tone: "upset", emotional_intensity: "high", confidence: 0.8 }),
+      audio: audioOk({
+        background_sounds_heard: "radio playing in the next room",
+        emotional_tone: "upset",
+        emotional_intensity: "high",
+        confidence: 0.8,
+      }),
       text: textOk({ tone: "neutral", intensity: "low", confidence: 0.5 }),
     });
     if (!f.ok) throw new Error(f.error);
@@ -197,33 +237,53 @@ describe("fuse — tone", () => {
   it("text escalation: a confident vote one rung up the ladder is adopted", () => {
     // The ear under-rates borderline anger as "frustrated"; the words carry the
     // explicit evidence (exasperated repetition). One rung up, never more.
-    const f = fuse({ ...base, audio: audioOk({ emotional_tone: "frustrated" }), text: textOk({ tone: "upset", confidence: 0.7 }) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ emotional_tone: "frustrated" }),
+      text: textOk({ tone: "upset", confidence: 0.7 }),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.emotional_tone).toBe("upset");
     expect(f.wantTiebreak).toBe(false);
   });
 
   it("escalation needs a confident vote — below 0.7 the ear's milder call stands", () => {
-    const f = fuse({ ...base, audio: audioOk({ emotional_tone: "frustrated" }), text: textOk({ tone: "upset", confidence: 0.65 }) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ emotional_tone: "frustrated" }),
+      text: textOk({ tone: "upset", confidence: 0.65 }),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.emotional_tone).toBe("frustrated");
     expect(f.wantTiebreak).toBe(false);
   });
 
   it("an unsure audio 'upset' yields to confident text 'distressed' (one rung up)", () => {
-    const f = fuse({ ...base, audio: audioOk({ emotional_tone: "upset", confidence: 0.6 }), text: textOk({ tone: "distressed", confidence: 0.75 }) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ emotional_tone: "upset", confidence: 0.6 }),
+      text: textOk({ tone: "distressed", confidence: 0.75 }),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.emotional_tone).toBe("distressed");
   });
 
   it("hard disagreement with a CONFIDENT vote requests a tiebreak", () => {
-    const f = fuse({ ...base, audio: audioOk({ confidence: 0.6 }), text: textOk({ tone: "frustrated", confidence: 0.8 }) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ confidence: 0.6 }),
+      text: textOk({ tone: "frustrated", confidence: 0.8 }),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.wantTiebreak).toBe(true);
   });
 
   it("a weak vote never escalates (flaky voters must not spend tiebreak money)", () => {
-    const f = fuse({ ...base, audio: audioOk({ emotional_tone: "satisfied", confidence: 0.6 }), text: textOk({ tone: "distressed", confidence: 0.5 }) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ emotional_tone: "satisfied", confidence: 0.6 }),
+      text: textOk({ tone: "distressed", confidence: 0.5 }),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.wantTiebreak).toBe(false);
     expect(f.result.emotional_tone).toBe("satisfied");
@@ -285,12 +345,20 @@ describe("fuse — degraded paths", () => {
   });
 
   it("both engines down is an error, not a guess", () => {
-    const f = fuse({ audio: failed<AudioVerdict>(), acoustic: failed<AcousticSignals>(), text: failed<TextVerdict>() });
+    const f = fuse({
+      audio: failed<AudioVerdict>(),
+      acoustic: failed<AcousticSignals>(),
+      text: failed<TextVerdict>(),
+    });
     expect(f.ok).toBe(false);
   });
 
   it("an unusable vote falls back to the audio-only path", () => {
-    const f = fuse({ ...base, acoustic: acousticOk({ wordCount: 3 }), text: failed<TextVerdict>("skipped") });
+    const f = fuse({
+      ...base,
+      acoustic: acousticOk({ wordCount: 3 }),
+      text: failed<TextVerdict>("skipped"),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.agreement).toBe(0.6);
   });
@@ -300,14 +368,35 @@ describe("fuse — degraded paths", () => {
 import calibration from "../src/calibration.json";
 import type { OpusContainerStats } from "../src/index";
 
-const cal = calibration as { codec_nb_severe_kbps: number; codec_nb_fraction: number; codec_slight_kbps: number };
+const cal = calibration as {
+  codec_nb_severe_kbps: number;
+  codec_nb_fraction: number;
+  codec_slight_kbps: number;
+};
 
 /** A container-stats fixture at a given bitrate and narrowband share. */
-const containerAt = (kbps: number, narrowbandFraction = 0, kbpsMedian = kbps, longestQuietRunSec = 0): OpusContainerStats => ({
-  kbps, kbpsMedian, longestQuietRunSec, durationSec: 30, packets: 1500,
-  bandwidth: { NB: Math.round(1500 * narrowbandFraction), MB: 0, WB: 1500 - Math.round(1500 * narrowbandFraction), SWB: 0, FB: 0 },
+const containerAt = (
+  kbps: number,
+  narrowbandFraction = 0,
+  kbpsMedian = kbps,
+  longestQuietRunSec = 0,
+): OpusContainerStats => ({
+  kbps,
+  kbpsMedian,
+  longestQuietRunSec,
+  durationSec: 30,
+  packets: 1500,
+  bandwidth: {
+    NB: Math.round(1500 * narrowbandFraction),
+    MB: 0,
+    WB: 1500 - Math.round(1500 * narrowbandFraction),
+    SWB: 0,
+    FB: 0,
+  },
   mode: { SILK: 1500, HYBRID: 0, CELT: 0 },
-  narrowbandFraction, inputSampleRate: 48000, channels: 1,
+  narrowbandFraction,
+  inputSampleRate: 48000,
+  channels: 1,
 });
 
 describe("fuse — codec floor", () => {
@@ -325,7 +414,12 @@ describe("fuse — codec floor", () => {
   });
 
   it("a 6 s quiet run does not raise long_silence (an ordinary between-turn gap)", () => {
-    const f = fuse({ ...base, audio: audioOk({ long_silence_present: false }), acoustic: acousticOk({ longestGapSec: 6.3 }), container: containerAt(24, 0, 24, 6.3) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ long_silence_present: false }),
+      acoustic: acousticOk({ longestGapSec: 6.3 }),
+      container: containerAt(24, 0, 24, 6.3),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.long_silence_present).toBe(false);
   });
@@ -333,7 +427,11 @@ describe("fuse — codec floor", () => {
   it("a call with hold time is not impaired: average bitrate under the floor, median packet at 24 kbps", () => {
     // 15 s of dead air spliced into a 24 kbps clip: average ~14 kbps (the probe set's
     // 5/5 false positives), median packet unchanged.
-    const f = fuse({ ...base, audio: audioOk({ audio_quality: "clear" }), container: containerAt(14, 0, 24) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ audio_quality: "clear" }),
+      container: containerAt(14, 0, 24),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.audio_quality).toBe("clear");
     expect(f.notes.some((n) => n.startsWith("codec floor"))).toBe(false);
@@ -341,7 +439,11 @@ describe("fuse — codec floor", () => {
 
   it("a starved encode is severely impaired even when both engines say clear", () => {
     // The 6 kbps re-encode: Whisper transcribes it, the audio LLM calls it clear.
-    const f = fuse({ ...base, audio: audioOk({ audio_quality: "clear" }), container: containerAt(cal.codec_nb_severe_kbps - 2, 1) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ audio_quality: "clear" }),
+      container: containerAt(cal.codec_nb_severe_kbps - 2, 1),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.audio_quality).toBe("severely_impaired");
     expect(f.notes.some((n) => n.startsWith("codec floor"))).toBe(true);
@@ -354,13 +456,21 @@ describe("fuse — codec floor", () => {
   });
 
   it("a low-but-not-starved wideband bitrate floors quality at slightly impaired", () => {
-    const f = fuse({ ...base, audio: audioOk({ audio_quality: "clear" }), container: containerAt(cal.codec_slight_kbps - 1, 0) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ audio_quality: "clear" }),
+      container: containerAt(cal.codec_slight_kbps - 1, 0),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.audio_quality).toBe("slightly_impaired");
   });
 
   it("a healthy bitrate leaves the engines' judgement untouched", () => {
-    const f = fuse({ ...base, audio: audioOk({ audio_quality: "clear" }), container: containerAt(cal.codec_slight_kbps + 16, 0) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ audio_quality: "clear" }),
+      container: containerAt(cal.codec_slight_kbps + 16, 0),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.audio_quality).toBe("clear");
     expect(f.notes.some((n) => n.startsWith("codec floor"))).toBe(false);
@@ -381,7 +491,12 @@ describe("fuse — codec floor", () => {
 
   it("dead air is not codec damage: near-zero bitrate but WIDEBAND with no speech stays clear", () => {
     // silence_only.ogg measured 1.2 kbps fullband; a starved encode would be narrowband.
-    const f = fuse({ ...base, audio: audioOk({ audio_quality: "clear" }), acoustic: acousticOk({ wordCount: 0 }), container: containerAt(1.2, 0) });
+    const f = fuse({
+      ...base,
+      audio: audioOk({ audio_quality: "clear" }),
+      acoustic: acousticOk({ wordCount: 0 }),
+      container: containerAt(1.2, 0),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.audio_quality).toBe("clear");
     expect(f.notes.some((n) => n.startsWith("codec floor"))).toBe(false);
@@ -397,46 +512,90 @@ describe("fuse — codec floor", () => {
 // ---------- acoustic sidecar: measurements neither LLM engine can produce ----------
 import type { EngineOutcome as Outcome, SidecarSignals } from "../src/index";
 
-const sc = (calibration as unknown as { sidecar: {
-  bak_present_max: number; bak_low_min: number; bak_medium_min: number;
-  ovrl_slight_max: number; ovrl_severe_max: number; sig_impaired_max: number;
-  overlap_min_fraction: number; yamnet_min_score: number; speech_min_fraction: number;
-} }).sidecar;
+const sc = (
+  calibration as unknown as {
+    sidecar: {
+      bak_present_max: number;
+      bak_low_min: number;
+      bak_medium_min: number;
+      ovrl_slight_max: number;
+      ovrl_severe_max: number;
+      sig_impaired_max: number;
+      overlap_min_fraction: number;
+      yamnet_min_score: number;
+      speech_min_fraction: number;
+    };
+  }
+).sidecar;
 
 /** A sidecar outcome. Defaults are a clean, speech-only clip: no rule fires. */
-const sidecarOk = (over: {
-  bak?: number; sig?: number; ovrl?: number;
-  quiet?: { label: string; score: number }[];
-  overlapFraction?: number; speechFraction?: number;
-  dnsmos?: null; overlap?: null;
-} = {}): Outcome<SidecarSignals> => {
-  const bak = over.bak ?? 4.15, sig = over.sig ?? 3.54, ovrl = over.ovrl ?? 3.31;
+const sidecarOk = (
+  over: {
+    bak?: number;
+    sig?: number;
+    ovrl?: number;
+    quiet?: { label: string; score: number }[];
+    overlapFraction?: number;
+    speechFraction?: number;
+    dnsmos?: null;
+    overlap?: null;
+  } = {},
+): Outcome<SidecarSignals> => {
+  const bak = over.bak ?? 4.15,
+    sig = over.sig ?? 3.54,
+    ovrl = over.ovrl ?? 3.31;
   return {
-    ok: true, ms: 3800, costUsd: 0.00014,
+    ok: true,
+    ms: 3800,
+    costUsd: 0.00014,
     data: {
       schema: 1,
       decode: {
-        durationSec: 48, sampleRate: 16000, samples: 768000,
-        sourceSampleRate: 48000, sourceChannels: 2, sourceCodec: "opus", sourceFormat: "ogg",
+        durationSec: 48,
+        sampleRate: 16000,
+        samples: 768000,
+        sourceSampleRate: 48000,
+        sourceChannels: 2,
+        sourceCodec: "opus",
+        sourceFormat: "ogg",
       },
       truncated: false,
-      dnsmos: over.dnsmos === null ? null : {
-        sig, bak, ovrl, bakMin: bak, ovrlMin: ovrl,
-        windowsScored: 8, windowsAvailable: 25,
-        windows: [{ tSec: 0, sig, bak, ovrl }],
-      },
+      dnsmos:
+        over.dnsmos === null
+          ? null
+          : {
+              sig,
+              bak,
+              ovrl,
+              bakMin: bak,
+              ovrlMin: ovrl,
+              windowsScored: 8,
+              windowsAvailable: 25,
+              windows: [{ tSec: 0, sig, bak, ovrl }],
+            },
       yamnet: {
-        frames: 72, quietFrames: 14,
+        frames: 72,
+        quietFrames: 14,
         top: [{ label: "Speech", score: 0.78 }],
-        quiet: over.quiet ?? [{ label: "Silence", score: 0.79 }, { label: "Speech", score: 0.13 }],
+        quiet: over.quiet ?? [
+          { label: "Silence", score: 0.79 },
+          { label: "Speech", score: 0.13 },
+        ],
       },
-      overlap: over.overlap === null ? null : {
-        fraction: over.overlapFraction ?? 0, seconds: 0,
-        speechFraction: over.speechFraction ?? 0.7,
-        frames: 2059, frameSec: 0.017, chunks: 4,
-      },
+      overlap:
+        over.overlap === null
+          ? null
+          : {
+              fraction: over.overlapFraction ?? 0,
+              seconds: 0,
+              speechFraction: over.speechFraction ?? 0.7,
+              frames: 2059,
+              frameSec: 0.017,
+              chunks: 4,
+            },
       ser: null,
-      cpuMs: 7000, wallMs: 3800,
+      cpuMs: 7000,
+      wallMs: 3800,
     },
   };
 };
@@ -454,7 +613,11 @@ describe("fuse — sidecar absent is the shipped system", () => {
   });
 
   it("a clip the codec floor already judged is unaffected by a null sidecar", () => {
-    const floored = { ...base, audio: audioOk({ audio_quality: "clear" as const }), container: containerAt(6, 1) };
+    const floored = {
+      ...base,
+      audio: audioOk({ audio_quality: "clear" as const }),
+      container: containerAt(6, 1),
+    };
     const withoutKey = fuse(floored);
     const withNull = fuse({ ...floored, sidecar: null });
     if (!withoutKey.ok || !withNull.ok) throw new Error("fusion failed");
@@ -471,7 +634,10 @@ describe("fuse — sidecar absent is the shipped system", () => {
   });
 
   it("a FAILED sidecar leaves every field alone but says so", () => {
-    const f = fuse({ ...base, sidecar: failed<SidecarSignals>("sidecar: timed out after 45000ms") });
+    const f = fuse({
+      ...base,
+      sidecar: failed<SidecarSignals>("sidecar: timed out after 45000ms"),
+    });
     const baseline = fuse(base);
     if (!f.ok || !baseline.ok) throw new Error("fusion failed");
     expect(f.resultJson).toBe(baseline.resultJson);
@@ -505,15 +671,25 @@ describe("fuse — sidecar noise", () => {
 
   it("severity takes the MORE severe of engine and measurement", () => {
     const engineSaysMedium = audioOk({
-      background_noise_present: true, background_noise_type: "music", background_noise_severity: "medium",
+      background_noise_present: true,
+      background_noise_type: "music",
+      background_noise_severity: "medium",
     });
     // Measurement reads "low" (BAK in the 2.8-3.5 band): the engine's medium wins.
-    const kept = fuse({ ...base, audio: engineSaysMedium, sidecar: sidecarOk({ bak: sc.bak_low_min + 0.1 }) });
+    const kept = fuse({
+      ...base,
+      audio: engineSaysMedium,
+      sidecar: sidecarOk({ bak: sc.bak_low_min + 0.1 }),
+    });
     if (!kept.ok) throw new Error(kept.error);
     expect(kept.result.background_noise_severity).toBe("medium");
 
     // Measurement reads "high" (BAK below 2.0): it wins.
-    const raised = fuse({ ...base, audio: engineSaysMedium, sidecar: sidecarOk({ bak: sc.bak_medium_min - 0.1 }) });
+    const raised = fuse({
+      ...base,
+      audio: engineSaysMedium,
+      sidecar: sidecarOk({ bak: sc.bak_medium_min - 0.1 }),
+    });
     if (!raised.ok) throw new Error(raised.error);
     expect(raised.result.background_noise_severity).toBe("high");
     expect(raised.notes.some((n) => n.startsWith("sidecar severity:"))).toBe(true);
@@ -536,12 +712,15 @@ describe("fuse — sidecar noise", () => {
     const f = fuse({ ...base, sidecar: sidecarOk({ dnsmos: null, overlapFraction: 0.9 }) });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.background_noise_present).toBe(false);
-    expect(f.result.speaker_overlap_present).toBe(true);   // the other head still counts
+    expect(f.result.speaker_overlap_present).toBe(true); // the other head still counts
   });
 });
 
 describe("fuse — sidecar noise type", () => {
-  const tv = [{ label: "Silence", score: 0.4 }, { label: "Television", score: 0.31 }];
+  const tv = [
+    { label: "Silence", score: 0.4 },
+    { label: "Television", score: 0.31 },
+  ];
 
   it("names the noise from the quiet frames when the measurement raised it", () => {
     const f = fuse({ ...base, sidecar: sidecarOk({ bak: 3.0, quiet: tv }) });
@@ -553,7 +732,13 @@ describe("fuse — sidecar noise type", () => {
   it("maps a white-noise overlay onto the prompt's word for it", () => {
     const f = fuse({
       ...base,
-      sidecar: sidecarOk({ bak: 2.1, quiet: [{ label: "Noise", score: 0.49 }, { label: "Static", score: 0.22 }] }),
+      sidecar: sidecarOk({
+        bak: 2.1,
+        quiet: [
+          { label: "Noise", score: 0.49 },
+          { label: "Static", score: 0.22 },
+        ],
+      }),
     });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.background_noise_type).toBe("static");
@@ -563,7 +748,9 @@ describe("fuse — sidecar noise type", () => {
     const f = fuse({
       ...base,
       audio: audioOk({
-        background_noise_present: true, background_noise_type: "crackling static", background_noise_severity: "medium",
+        background_noise_present: true,
+        background_noise_type: "crackling static",
+        background_noise_severity: "medium",
       }),
       sidecar: sidecarOk({ bak: 4.0, quiet: tv }),
     });
@@ -574,7 +761,11 @@ describe("fuse — sidecar noise type", () => {
   it("fills an empty type even when the ENGINE raised the noise", () => {
     const f = fuse({
       ...base,
-      audio: audioOk({ background_noise_present: true, background_noise_type: "", background_noise_severity: "low" }),
+      audio: audioOk({
+        background_noise_present: true,
+        background_noise_type: "",
+        background_noise_severity: "low",
+      }),
       sidecar: sidecarOk({ bak: 4.0, quiet: tv }),
     });
     if (!f.ok) throw new Error(f.error);
@@ -584,7 +775,10 @@ describe("fuse — sidecar noise type", () => {
   it("a weak tag names nothing — 521 AudioSet classes will always offer SOMETHING", () => {
     const f = fuse({
       ...base,
-      sidecar: sidecarOk({ bak: 3.0, quiet: [{ label: "Television", score: sc.yamnet_min_score - 0.01 }] }),
+      sidecar: sidecarOk({
+        bak: 3.0,
+        quiet: [{ label: "Television", score: sc.yamnet_min_score - 0.01 }],
+      }),
     });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.background_noise_type).toBe("unidentified noise"); // the contract's repair, not a guess
@@ -593,7 +787,13 @@ describe("fuse — sidecar noise type", () => {
   it("Speech and Silence are never noise types", () => {
     const f = fuse({
       ...base,
-      sidecar: sidecarOk({ bak: 3.0, quiet: [{ label: "Silence", score: 0.99 }, { label: "Speech", score: 0.9 }] }),
+      sidecar: sidecarOk({
+        bak: 3.0,
+        quiet: [
+          { label: "Silence", score: 0.99 },
+          { label: "Speech", score: 0.9 },
+        ],
+      }),
     });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.background_noise_type).toBe("unidentified noise");
@@ -639,7 +839,7 @@ describe("fuse — sidecar quality", () => {
     const f = fuse({
       ...base,
       audio: audioOk({ audio_quality: "severely_impaired" }),
-      acoustic: acousticOk({ meanLogprob: -0.9 }),   // no ASR veto
+      acoustic: acousticOk({ meanLogprob: -0.9 }), // no ASR veto
       sidecar: sidecarOk(),
     });
     if (!f.ok) throw new Error(f.error);
@@ -660,14 +860,20 @@ describe("fuse — sidecar quality", () => {
 
 describe("fuse — sidecar overlap", () => {
   it("a measured overlap fraction above the threshold sets overlap true", () => {
-    const f = fuse({ ...base, sidecar: sidecarOk({ overlapFraction: sc.overlap_min_fraction + 0.005 }) });
+    const f = fuse({
+      ...base,
+      sidecar: sidecarOk({ overlapFraction: sc.overlap_min_fraction + 0.005 }),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.speaker_overlap_present).toBe(true);
     expect(f.notes.some((n) => n.startsWith("sidecar overlap:"))).toBe(true);
   });
 
   it("below the threshold it stays out of the way", () => {
-    const f = fuse({ ...base, sidecar: sidecarOk({ overlapFraction: sc.overlap_min_fraction - 0.005 }) });
+    const f = fuse({
+      ...base,
+      sidecar: sidecarOk({ overlapFraction: sc.overlap_min_fraction - 0.005 }),
+    });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.speaker_overlap_present).toBe(false);
     expect(f.notes.some((n) => n.startsWith("sidecar overlap:"))).toBe(false);

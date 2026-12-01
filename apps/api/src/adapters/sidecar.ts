@@ -12,12 +12,13 @@
 // cold-start failure, timeout, 4xx, malformed JSON — returns ok:false, and the
 // clip completes on Whisper + Gemini exactly as it does today.
 import type { AnalysisEngine, EngineInput, EngineOutcome, SidecarSignals } from "@callsift/core";
+import { SidecarSignalsSchema } from "@callsift/core";
 
 /**
  * Cloudflare Containers vCPU rate, $0.000020 per vCPU-second.
  * https://developers.cloudflare.com/containers/pricing/ (fetched 2026-09-11)
  */
-const USD_PER_VCPU_SEC = 0.000020;
+const USD_PER_VCPU_SEC = 0.00002;
 
 /**
  * A container start is 1-3 s and a 3-minute clip measured ~10 vCPU-s, which on a
@@ -70,8 +71,15 @@ export class ContainerSidecarEngine implements AnalysisEngine<SidecarSignals> {
         return this.failed(`sidecar ${res.status}: ${detail}`, started);
       }
 
-      const data = JSON.parse(text) as SidecarSignals;
-      if (typeof data?.cpuMs !== "number") return this.failed("sidecar: response missing cpuMs", started);
+      const parsed = SidecarSignalsSchema.safeParse(JSON.parse(text));
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0];
+        return this.failed(
+          `sidecar: invalid response at ${issue?.path.join(".") || "root"}: ${issue?.message}`,
+          started,
+        );
+      }
+      const data = parsed.data;
 
       const costUsd = (data.cpuMs / 1000) * USD_PER_VCPU_SEC;
       return {
@@ -85,7 +93,8 @@ export class ContainerSidecarEngine implements AnalysisEngine<SidecarSignals> {
           // PROVISIONED size, and the idle tail before sleepAfter is charged
           // too. Neither is visible from inside the Worker, so this number is a
           // floor on the true cost, not the invoice.
-          costBasis: "estimate: cpuMs x $0.000020/vCPU-s (Cloudflare Containers active CPU); excludes provisioned memory/disk seconds and the idle tail",
+          costBasis:
+            "estimate: cpuMs x $0.000020/vCPU-s (Cloudflare Containers active CPU); excludes provisioned memory/disk seconds and the idle tail",
           cpuMs: data.cpuMs,
           stageCpuMs: data.stageCpuMs,
           instance: slot,
@@ -94,7 +103,10 @@ export class ContainerSidecarEngine implements AnalysisEngine<SidecarSignals> {
     } catch (e) {
       const msg = String(e);
       const timedOut = msg.includes("TimeoutError") || msg.includes("aborted");
-      return this.failed(`sidecar: ${timedOut ? `timed out after ${this.timeoutMs}ms` : msg.slice(0, 200)}`, started);
+      return this.failed(
+        `sidecar: ${timedOut ? `timed out after ${this.timeoutMs}ms` : msg.slice(0, 200)}`,
+        started,
+      );
     }
   }
 

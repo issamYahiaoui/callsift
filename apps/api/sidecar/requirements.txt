@@ -1,4 +1,0 @@
-# Stage-1 sidecar runtime. Deliberately torch-free: onnxruntime + numpy only, so
-# the image stays small enough to cold-start inside a Cloudflare Container.
-numpy==2.5.3
-onnxruntime==1.30.0

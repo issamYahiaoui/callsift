@@ -13,7 +13,11 @@ export const safeEqual = (a: string, b: string) => timingSafeEqual(a, b);
 export async function mintCookie(c: Context, secret: string, maxAgeS: number): Promise<void> {
   const expiresAt = Math.floor(Date.now() / 1000) + maxAgeS;
   await setSignedCookie(c, COOKIE, String(expiresAt), secret, {
-    httpOnly: true, secure: true, sameSite: "Lax", path: "/", maxAge: maxAgeS,
+    httpOnly: true,
+    secure: true,
+    sameSite: "Lax",
+    path: "/",
+    maxAge: maxAgeS,
   });
 }
 
@@ -29,7 +33,8 @@ export async function verifySession(c: Context, secret: string): Promise<boolean
 
 export function authMiddleware(secretOf: (c: Context) => string) {
   return async (c: Context, next: Next) => {
-    if (!(await verifySession(c, secretOf(c)))) return jsonError(c, 401, "unauthorized", "Login required");
+    if (!(await verifySession(c, secretOf(c))))
+      return jsonError(c, 401, "unauthorized", "Login required");
     await next();
   };
 }

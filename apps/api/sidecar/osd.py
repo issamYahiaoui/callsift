@@ -21,7 +21,10 @@ Published OSD F1 for the predecessor model is 60-75 on AMI/DIHARD/VoxConverse
 (arxiv.org/abs/2104.04045: "overlapped speech detection remains an unsolved
 problem"), which is why the fusion rule this feeds can only nudge overlap TRUE.
 """
+
 from __future__ import annotations
+
+from typing import Any
 
 import numpy as np
 
@@ -29,13 +32,15 @@ SAMPLE_RATE = 16000
 BATCH = 4
 
 
-def analyze(session, pcm: np.ndarray) -> dict:
+def analyze(session: Any, pcm: np.ndarray) -> dict[str, Any]:
     meta = session.get_modelmeta().custom_metadata_map
     window = int(meta.get("window_size", 160000))
     num_speakers = int(meta.get("num_speakers", 3))
     max_classes = int(meta.get("powerset_max_classes", 2))
     if max_classes != 2 or num_speakers != 3:
-        return {"error": f"unexpected powerset geometry ({num_speakers} speakers, max {max_classes})"}
+        return {
+            "error": f"unexpected powerset geometry ({num_speakers} speakers, max {max_classes})"
+        }
 
     n = pcm.shape[0]
     if n < SAMPLE_RATE:
@@ -48,15 +53,17 @@ def analyze(session, pcm: np.ndarray) -> dict:
 
     in_name = session.get_inputs()[0].name
     out_name = session.get_outputs()[0].name
-    ys = [session.run([out_name], {in_name: x[i:i + BATCH]})[0] for i in range(0, chunks, BATCH)]
-    y = np.vstack(ys)                                  # [chunks, frames, 7]
+    ys = [session.run([out_name], {in_name: x[i : i + BATCH]})[0] for i in range(0, chunks, BATCH)]
+    y = np.vstack(ys)  # [chunks, frames, 7]
 
     frames_per_chunk = y.shape[1]
-    labels = np.argmax(y, axis=-1)                     # [chunks, frames]
+    labels = np.argmax(y, axis=-1)  # [chunks, frames]
 
     # A frame counts only if its centre falls inside real (non-padded) audio.
     frame_sec = window / SAMPLE_RATE / frames_per_chunk
-    centres = (np.arange(chunks)[:, None] * window / SAMPLE_RATE) + (np.arange(frames_per_chunk)[None, :] + 0.5) * frame_sec
+    centres = (np.arange(chunks)[:, None] * window / SAMPLE_RATE) + (
+        np.arange(frames_per_chunk)[None, :] + 0.5
+    ) * frame_sec
     real = centres < (n / SAMPLE_RATE)
 
     total = int(real.sum())

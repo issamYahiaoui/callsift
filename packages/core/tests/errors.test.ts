@@ -3,7 +3,8 @@ import { friendlyError, isCapacityExhausted, isPreMarked, isTransient } from "..
 
 describe("friendlyError", () => {
   it("maps gemini 5xx dumps to a decode-failure sentence", () => {
-    const raw = 'transient: both engines failed: gemini 500: { "error": { "code": 500, "message": "Internal error encountered." } }';
+    const raw =
+      'transient: both engines failed: gemini 500: { "error": { "code": 500, "message": "Internal error encountered." } }';
     expect(friendlyError(raw)).toMatch(/could not decode this audio/);
   });
 
@@ -12,12 +13,17 @@ describe("friendlyError", () => {
   });
 
   it("maps budget messages", () => {
-    expect(friendlyError("budget: daily processing budget reached (500/500 min)")).toMatch(/budget/);
+    expect(friendlyError("budget: daily processing budget reached (500/500 min)")).toMatch(
+      /budget/,
+    );
   });
 
   it("unwraps retry-plumbing prefixes and passes friendly text through", () => {
-    const wrapped = "Error: transient: The analysis engine could not decode this audio after 3 attempts — the file is likely corrupt or truncated.";
-    expect(friendlyError(wrapped)).toBe("The analysis engine could not decode this audio after 3 attempts — the file is likely corrupt or truncated.");
+    const wrapped =
+      "Error: transient: The analysis engine could not decode this audio after 3 attempts — the file is likely corrupt or truncated.";
+    expect(friendlyError(wrapped)).toBe(
+      "The analysis engine could not decode this audio after 3 attempts — the file is likely corrupt or truncated.",
+    );
   });
 
   it("collapses whitespace and truncates unknown errors", () => {
@@ -35,7 +41,8 @@ describe("isPreMarked", () => {
 });
 
 describe("capacity exhaustion is not a transient error", () => {
-  const DAILY_CAP = "whisper: AiError: 4006: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers Paid plan if you would like to continue usage.";
+  const DAILY_CAP =
+    "whisper: AiError: 4006: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers Paid plan if you would like to continue usage.";
 
   it("a daily allocation cap is NOT retried (a Workflow step cannot outwait a daily boundary)", () => {
     expect(isCapacityExhausted(DAILY_CAP)).toBe(true);

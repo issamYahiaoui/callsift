@@ -1,15 +1,29 @@
 // Composition root: the ONE place adapters are chosen and wired to services.
 // Swapping D1 for Postgres, R2 for S3, or Gemini for another vendor is an edit here
 // and nowhere else — every other layer depends on the ports, not these classes.
-import { GeminiAudioEngine, GeminiBatchAudioEngine, MODEL_PRIMARY, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE } from "./adapters/gemini";
+import {
+  GeminiAudioEngine,
+  GeminiBatchAudioEngine,
+  type GeminiAuth,
+  MODEL_PRIMARY,
+  MODEL_TIEBREAK,
+  TIEBREAK_TEMPERATURE,
+} from "./adapters/gemini";
 import { WhisperAcousticEngine } from "./adapters/whisper";
 import { LlamaTextEngine } from "./adapters/textvote";
 import { D1BatchRepository, D1FileRepository, D1UsageRepository } from "./adapters/d1";
 import { ContainerSidecarEngine } from "./adapters/sidecar";
 import { R2AudioStorage } from "./adapters/storage";
-import type { AudioStorage, BatchRepository, FileRepository, UsageRepository } from "@callsift/core";
+import type {
+  AudioStorage,
+  BatchRepository,
+  FileRepository,
+  UsageRepository,
+} from "@callsift/core";
 import { AnalysisService } from "./services/analysis.service";
 import { BatchService } from "./services/batch.service";
+import { parseConfig, type Config } from "./config";
+import { FakeAcousticEngine, FakeAudioEngine, FakeTextEngine } from "./adapters/fake";
 import type { JobQueue, RateLimiter } from "@callsift/core";
 import type { BatchId } from "@callsift/core";
 
@@ -23,7 +37,10 @@ export type Env = {
   LOGIN_RL: RateLimit;
   API_RL: RateLimit;
   ANALYZE_RL: RateLimit;
-  GEMINI_API_KEY: string;
+  GEMINI_API_KEY?: string;
+  GEMINI_BASE_URL?: string;
+  /** "fake" swaps every engine for its deterministic fake: no provider calls, no spend. */
+  ENGINE_MODE?: string;
   AUTH_USERNAME: string;
   AUTH_PASSWORD: string;
   SESSION_SECRET: string;
@@ -52,7 +69,7 @@ export const LIMITS = {
   maxFilesPerBatch: 500,
   maxFileBytes: 100 * 1024 * 1024,
   maxConcurrentBatches: 3,
-  workflowChunk: 3,          // concurrent per-file steps: D1-write and Gemini-RPM friendly
+  workflowChunk: 3, // concurrent per-file steps: D1-write and Gemini-RPM friendly
   sessionMaxAgeS: 7 * 24 * 3600,
 } as const;
 
@@ -74,26 +91,14 @@ export type Container = {
   auth: { username: string; password: string; secret: string };
 };
 
-/** Absent bindings must never degrade into a comparable value — fail closed. */
-function requireSecret(env: Env, key: "AUTH_USERNAME" | "AUTH_PASSWORD" | "SESSION_SECRET" | "GEMINI_API_KEY"): string {
-  const value = env[key];
-  if (typeof value !== "string" || value.length === 0) {
-    throw new Error(`Missing required secret: ${key}. Set it with: wrangler secret put ${key}`);
-  }
-  return value;
-}
-
 export function buildContainer(env: Env): Container {
+  const config = parseConfig(env);
   const auth = {
-    username: requireSecret(env, "AUTH_USERNAME"),
-    password: requireSecret(env, "AUTH_PASSWORD"),
-    secret: requireSecret(env, "SESSION_SECRET"),
+    username: config.AUTH_USERNAME,
+    password: config.AUTH_PASSWORD,
+    secret: config.SESSION_SECRET,
   };
-  const geminiKey = requireSecret(env, "GEMINI_API_KEY");
-  const caps = {
-    dailyMin: Number(env.DAILY_BUDGET_MIN) || 500,
-    totalMin: Number(env.TOTAL_BUDGET_MIN) || 2000,
-  };
+  const caps = { dailyMin: config.DAILY_BUDGET_MIN, totalMin: config.TOTAL_BUDGET_MIN };
 
   const repos = {
     batches: new D1BatchRepository(env.DB),
@@ -104,20 +109,26 @@ export function buildContainer(env: Env): Container {
 
   // Flag off (the default) => the engine is never constructed, the container is
   // never started, fusion receives null, and the pipeline is the one that shipped.
-  const sidecar = env.ACOUSTIC_SIDECAR === "true" && env.SIDECAR
-    ? new ContainerSidecarEngine(env.SIDECAR, LIMITS.workflowChunk, SIDECAR_TIMEOUT_MS, env.SIDECAR_SER === "true")
-    : undefined;
+  const sidecar =
+    config.ACOUSTIC_SIDECAR && env.SIDECAR
+      ? new ContainerSidecarEngine(
+          env.SIDECAR,
+          LIMITS.workflowChunk,
+          SIDECAR_TIMEOUT_MS,
+          config.SIDECAR_SER,
+        )
+      : undefined;
 
-  const analysis = new AnalysisService(
-    new GeminiAudioEngine(geminiKey, MODEL_PRIMARY),
-    new WhisperAcousticEngine(env.AI),
-    new LlamaTextEngine(env.AI),
-    new GeminiAudioEngine(geminiKey, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE),
-    repos.usage,
-    new GeminiBatchAudioEngine(geminiKey, MODEL_PRIMARY),
-    new GeminiBatchAudioEngine(geminiKey, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE),
-    sidecar,
-  );
+  const analysis =
+    config.ENGINE_MODE === "fake"
+      ? new AnalysisService(
+          new FakeAudioEngine(),
+          new FakeAcousticEngine(),
+          new FakeTextEngine(),
+          new FakeAudioEngine(),
+          repos.usage,
+        )
+      : liveAnalysis(env, config, repos.usage, sidecar);
 
   const queue: JobQueue = {
     async enqueueBatch(batchId: BatchId) {
@@ -127,13 +138,21 @@ export function buildContainer(env: Env): Container {
   };
 
   const batches = new BatchService(
-    repos.batches, repos.files, storage, repos.usage, queue,
-    LIMITS, env.PROCESSING_ENABLED === "true",
+    repos.batches,
+    repos.files,
+    storage,
+    repos.usage,
+    queue,
+    LIMITS,
+    config.PROCESSING_ENABLED,
   );
 
   return {
-    analysis, batches, repos, storage,
-    batchEngineEnabled: env.BATCH_ENGINE === "true",
+    analysis,
+    batches,
+    repos,
+    storage,
+    batchEngineEnabled: config.BATCH_ENGINE,
     limiters: {
       login: toLimiter(env.LOGIN_RL),
       api: toLimiter(env.API_RL),
@@ -141,6 +160,29 @@ export function buildContainer(env: Env): Container {
     },
     auth,
   };
+}
+
+function liveAnalysis(
+  env: Env,
+  config: Config,
+  usage: UsageRepository,
+  sidecar: ContainerSidecarEngine | undefined,
+): AnalysisService {
+  // parseConfig guarantees the key in live mode.
+  const gemini: GeminiAuth = {
+    apiKey: config.GEMINI_API_KEY ?? "",
+    baseUrl: config.GEMINI_BASE_URL,
+  };
+  return new AnalysisService(
+    new GeminiAudioEngine(gemini, MODEL_PRIMARY),
+    new WhisperAcousticEngine(env.AI),
+    new LlamaTextEngine(env.AI),
+    new GeminiAudioEngine(gemini, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE),
+    usage,
+    new GeminiBatchAudioEngine(gemini, MODEL_PRIMARY),
+    new GeminiBatchAudioEngine(gemini, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE),
+    sidecar,
+  );
 }
 
 const toLimiter = (rl: RateLimit): RateLimiter => ({

@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.wrangler/
+package-lock.json
+eval/
+apps/api/sidecar/
+apps/web/next-env.d.ts
+*.md
+.claude/
+stats/
+bench/

@@ -17,12 +17,22 @@ export type AcousticSignals = {
 
 /** An expected failure with an HTTP status; anything else is a 500. */
 export class AppError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
     super(message);
   }
 }
 
 export {
-  TONES, INTENSITIES, SEVERITIES, QUALITIES,
-  type AnalysisResult, type AudioVerdict, type TextVerdict, type Tone,
+  TONES,
+  INTENSITIES,
+  SEVERITIES,
+  QUALITIES,
+  type AnalysisResult,
+  type AudioVerdict,
+  type TextVerdict,
+  type Tone,
 } from "./contract";

@@ -3,6 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { parseVerdict } from "../src/adapters/textvote";
 import { extractSignals } from "../src/adapters/whisper";
+import { ContainerSidecarEngine } from "../src/adapters/sidecar";
+import { FakeAcousticEngine, FakeAudioEngine, FakeTextEngine } from "../src/adapters/fake";
 
 describe("parseVerdict — normalizes three model response shapes", () => {
   const verdict = { tone: "frustrated", intensity: "high", confidence: 0.8 };
@@ -16,7 +18,9 @@ describe("parseVerdict — normalizes three model response shapes", () => {
   });
 
   it("accepts OpenAI-style choices", () => {
-    expect(parseVerdict({ choices: [{ message: { content: `sure: ${JSON.stringify(verdict)}` } }] })).toEqual(verdict);
+    expect(
+      parseVerdict({ choices: [{ message: { content: `sure: ${JSON.stringify(verdict)}` } }] }),
+    ).toEqual(verdict);
   });
 
   it("lower-cases tones the model capitalized", () => {
@@ -24,7 +28,9 @@ describe("parseVerdict — normalizes three model response shapes", () => {
   });
 
   it("defaults a bad intensity rather than failing the clip", () => {
-    expect(parseVerdict({ response: { ...verdict, intensity: "extreme" } })?.intensity).toBe("medium");
+    expect(parseVerdict({ response: { ...verdict, intensity: "extreme" } })?.intensity).toBe(
+      "medium",
+    );
   });
 
   it("rejects an unknown tone and prose without JSON", () => {
@@ -34,8 +40,14 @@ describe("parseVerdict — normalizes three model response shapes", () => {
 });
 
 describe("extractSignals — deterministic measurements from ASR segments", () => {
-  const seg = (start: number, end: number, text = "hi", avg_logprob = -0.2) =>
-    ({ start, end, text, avg_logprob, no_speech_prob: 0.1, compression_ratio: 1.2 });
+  const seg = (start: number, end: number, text = "hi", avg_logprob = -0.2) => ({
+    start,
+    end,
+    text,
+    avg_logprob,
+    no_speech_prob: 0.1,
+    compression_ratio: 1.2,
+  });
 
   it("measures the longest gap between speech regions", () => {
     const s = extractSignals({
@@ -47,7 +59,11 @@ describe("extractSignals — deterministic measurements from ASR segments", () =
   });
 
   it("counts trailing silence as a gap", () => {
-    const s = extractSignals({ text: "hi", segments: [seg(0, 2)], transcription_info: { duration: 30 } });
+    const s = extractSignals({
+      text: "hi",
+      segments: [seg(0, 2)],
+      transcription_info: { duration: 30 },
+    });
     expect(s.longestGapSec).toBe(28);
   });
 
@@ -74,5 +90,75 @@ describe("extractSignals — deterministic measurements from ASR segments", () =
     expect(s.wordCount).toBe(0);
     expect(s.durationSec).toBe(0);
     expect(s.meanLogprob).toBe(-10); // sentinel: nothing heard
+  });
+});
+
+describe("ContainerSidecarEngine — validates the container response", () => {
+  const signals = {
+    schema: 1,
+    decode: {
+      durationSec: 2,
+      sampleRate: 16000,
+      samples: 32000,
+      sourceSampleRate: 48000,
+      sourceChannels: 1,
+      sourceCodec: "opus",
+      sourceFormat: "ogg",
+    },
+    truncated: false,
+    dnsmos: null,
+    yamnet: null,
+    overlap: null,
+    ser: null,
+    cpuMs: 1000,
+    wallMs: 1200,
+  };
+  const ns = (body: unknown) =>
+    ({
+      idFromName: () => "id",
+      get: () => ({ fetch: async () => new Response(JSON.stringify(body)) }),
+    }) as unknown as DurableObjectNamespace;
+
+  it("accepts a well-formed response and prices its CPU time", async () => {
+    const out = await new ContainerSidecarEngine(ns(signals), 1, 1000).run({
+      bytes: new Uint8Array([1]),
+      mimeType: "audio/ogg",
+    });
+    expect(out.ok).toBe(true);
+    expect(out.costUsd).toBeCloseTo(0.00002);
+  });
+
+  it("degrades to a failed outcome when the response does not match the schema", async () => {
+    const out = await new ContainerSidecarEngine(ns({ ...signals, cpuMs: "x" }), 1, 1000).run({
+      bytes: new Uint8Array([1]),
+      mimeType: "audio/ogg",
+    });
+    expect(out.ok).toBe(false);
+    if (!out.ok) expect(out.error).toMatch(/cpuMs/);
+  });
+});
+
+describe("fake engines — deterministic stand-ins for every provider", () => {
+  it("return the same verdict for the same bytes and agree with each other", async () => {
+    const bytes = new Uint8Array([7, 7, 7, 1, 2, 3]);
+    const a = await new FakeAudioEngine().run({ bytes, mimeType: "audio/ogg" });
+    const b = await new FakeAudioEngine().run({ bytes, mimeType: "audio/ogg" });
+    expect(a).toMatchObject({ ok: true, costUsd: 0 });
+    if (!a.ok || !b.ok) throw new Error("fake failed");
+    expect(a.data).toEqual(b.data);
+
+    const asr = await new FakeAcousticEngine().run({ bytes, mimeType: "audio/ogg" });
+    if (!asr.ok) throw new Error("fake failed");
+    const vote = await new FakeTextEngine().run({
+      bytes,
+      mimeType: "audio/ogg",
+      transcript: asr.data.transcript,
+    });
+    expect(vote.ok && vote.data.tone).toBe(a.data.emotional_tone);
+  });
+
+  it("wait the configured delay, so benchmarks can subtract it", async () => {
+    const out = await new FakeTextEngine(25).run({ bytes: new Uint8Array(), mimeType: "" });
+    expect(out.ms).toBeGreaterThanOrEqual(20);
   });
 });
