@@ -29,6 +29,8 @@ make dev            # builds the dashboard, migrates a local D1, serves http://l
 make check          # lint, typecheck and tests (TypeScript and Python)
 ```
 
+Or with Docker: `docker compose up` serves the same stack on http://localhost:8787.
+
 To classify real audio, set `ENGINE_MODE=live` and `GEMINI_API_KEY` in `apps/api/.dev.vars` and run `npm run dev:live --workspace @callsift/api` (needs `npx wrangler login` for Workers AI).
 
 ## Headline number
