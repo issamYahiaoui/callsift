@@ -1,10 +1,11 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 
 // h44, 12px radius, 1px #E5E6EB. Focus turns the border ink and adds an ink
 // hairline — there is no coloured focus ring anywhere in the system.
-export function Input({ className, type, ...props }) {
+export function Input({ className, type, ...props }: ComponentProps<"input">) {
   return (
     <input
       type={type}
