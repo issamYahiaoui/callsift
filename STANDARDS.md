@@ -32,14 +32,16 @@ inside and error mapping at the boundary.
 ### 4.2 Python
 
 - Python 3.12+, `uv`, `src/<package>/` layout.
-- FastAPI, Pydantic v2, `pydantic-settings`, SQLAlchemy 2 + Alembic when a database is needed.
+- FastAPI. Pydantic v2 for every validation and data model at a boundary: requests, config, files, tool arguments, LLM outputs. `pydantic-settings` for config. SQLAlchemy 2 + Alembic when a database is needed. No hand-rolled validation.
 - `ruff` (lint + format), `pyright` strict, `pytest`.
 
 ### 4.3 Node
 
 - Node 22 LTS, `pnpm`, TypeScript `strict: true`, no `any` without a comment explaining why.
 - NestJS with one module per bounded context; controllers thin, logic in providers, ports as abstract classes or injection tokens. Use the official `@nestjs/ai` and `@nestjs/mcp` modules for agent tools and MCP; do not hand-roll them.
-- Prisma for Postgres, `@nestjs/config` with schema validation, `eslint` + `prettier`, Jest and Supertest.
+- Drizzle ORM with drizzle-kit migrations for every SQL database. Never Prisma.
+- Zod for every validation at a boundary: request bodies, config and environment, files, tool arguments, LLM outputs. NestJS pipes validate with Zod schemas. No class-validator, no hand-rolled checks.
+- `eslint` + `prettier`, Vitest or Jest, Supertest.
 
 ### 4.4 Web, and a feedback layer in every repo
 
@@ -82,7 +84,8 @@ observability pack.
 - Section order: banner (logo, display name, one-line pitch), badge row (CI, license, language version, at most five), demo (GIF or terminal recording, or a screenshot placeholder), quickstart in three commands or fewer, the headline number and how to reproduce it, the "By the numbers" table (4.13), how it works (Mermaid diagram), design decisions and tradeoffs, comparison with the closest existing tools (honest, with links), "Part of a series" table linking sibling repos, roadmap, license.
 - Add a "When not to use this" section. Stating the limits is the strongest seniority signal a README has.
 - Badges: at most three (CI, version or language, license). No badge walls, no stats cards, no visitor counters.
-- Demo: a terminal recording generated from a committed script (VHS `.tape`), or a screenshot for UIs. The script lives in the repo so the demo can be regenerated; never a hand-recorded GIF.
+- Demo: right under the banner, per 4.15.
+- Live link: the Cloudflare URL from 4.12, beside the demo.
 - Benchmarks: a table with the exact command, the hardware and the commit beside it (see 4.13).
 - Callouts: GitHub alerts (`> [!NOTE]`, `> [!WARNING]`), at most two per README, never consecutive.
 - Diagram: Mermaid, or an SVG with light and dark variants.
@@ -102,7 +105,8 @@ observability pack.
 
 ### 4.10 Working rules for the implementing agent
 
-- The repo is private. Do not change its visibility. Do not publish to npm, PyPI, crates.io or any registry. Do not deploy. Do not create cloud resources.
+- The repo is private. Do not change its visibility. Do not publish to npm, PyPI, crates.io or any registry. Never deploy or create cloud resources from the session itself; deployment happens only in CI (4.12).
+- Standards change over time. At the start of every run, check the existing code against this file. If it breaks a rule (for example an ORM or validation library that is no longer allowed, or a missing release or deploy workflow), bring it in line first, in this run, then continue with the milestone.
 - Work on one milestone per run: the first unchecked item in `ROADMAP.md`. Do not start the next one.
 - Branch: if `build` exists on the remote, check it out and merge `origin/main` into it; otherwise create `build` from `origin/main`. Commit there in small conventional commits, tick the milestone in `ROADMAP.md`, push, and open a pull request from `build` to `main` if none is open.
 - Before pushing: run lint, typecheck and tests. If something fails and cannot be fixed in this run, push anyway with the failure described at the top of the pull request.
@@ -116,12 +120,20 @@ observability pack.
 3. Each acceptance criterion is covered by a test or shown in the README.
 4. README complete per 4.8; ADRs written; dashboard provisioned where 4.7 applies.
 5. `make stats` and `make bench` run in CI and the README's "By the numbers" table matches their output (4.13).
+6. Merging to `main` cuts a release with a changelog entry (4.14).
+7. The README demo exists and is regenerated from its script on release (4.15).
+8. The deploy job exists, deploys and smoke-tests when the Cloudflare secrets are set, and skips with a notice when they are not (4.12).
 
-### 4.12 Hosting (phase 2, not in this pass)
+### 4.12 Deployment on Cloudflare (every repo)
 
-- Next.js on Cloudflare through the OpenNext adapter. FastAPI and NestJS as Docker containers (target Cloudflare Containers; verify availability and pricing first).
-- Postgres on Neon through Cloudflare Hyperdrive. Files in R2. Qdrant Cloud free tier.
-- Every public demo that spends LLM tokens needs a rate limit and a hard budget cap first.
+Every repo has a live surface on Cloudflare, deployed by CI after each release:
+
+- Apps: the Next.js UI on Cloudflare Workers through the OpenNext adapter; FastAPI and NestJS services in Cloudflare Containers. Read the current Cloudflare docs for limits and pricing first.
+- Libraries, CLIs and benchmarks: a small static site on Cloudflare (Workers static assets or Pages) with the docs, the demo, and the latest report or results.
+- Data: Postgres on Neon through Cloudflare Hyperdrive, files in R2, Qdrant Cloud free tier where needed.
+- `wrangler` config is committed. The deploy job runs after a release, uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets, and is skipped with a notice when they are absent. After deploying it smoke-tests the live URL and fails loudly if it is broken.
+- The live URL goes in the README. Issam sets it as the repo's website.
+- A deployed demo that spends LLM tokens runs on fakes by default. Real providers only behind a rate limit and a hard monthly budget cap.
 
 Cloudflare is the deploy target only. Except for `callsift`, which was written for Workers, no
 app code depends on the Workers runtime.
@@ -163,6 +175,20 @@ if the README table is out of date.
 | `prompt-cache-lint` | Requests linted per second; binary size |
 | `llm-decide` | Calibration error; cost per decision, log-probabilities against sampling |
 | `ai-crawl-readiness` | Time per site; binary size |
+
+### 4.14 Releases, changelog, and a `main` that always works
+
+- Conventional commits, enforced in CI (commitlint for TypeScript repos, a commit-message check for the others).
+- `semantic-release` runs on every push to `main`: it derives the next version from the commits, writes `CHANGELOG.md`, tags, and publishes a GitHub Release with notes. Python, Rust and Go repos bump their own version files through semantic-release plugins or `exec` steps. Registry publishing (npm, PyPI, crates.io) is configured but disabled until the repo is public.
+- `main` is always releasable. CI (lint, typecheck, tests, build, docker build) must pass on the pull request, and the release job runs only after CI passes on `main`.
+- Every release is deployed and smoke-tested (4.12). A failed smoke test is reported on the release.
+- Versions stay below `1.0.0` until the public API is stable.
+
+### 4.15 A demo in every README
+
+- Right under the banner: an animated GIF or short MP4 in `assets/` that shows the thing working in under 30 seconds and under 5 MB, with alt text and a still fallback image.
+- Generated from a committed script, never recorded by hand: VHS `.tape` files for CLIs and libraries, Playwright recordings for UIs, and for a richer launch video a Remotion or Hyperframes composition in `demo/`.
+- CI regenerates the demo on release, so it always shows the latest version.
 
 ## 5. The chain and its contracts
 
