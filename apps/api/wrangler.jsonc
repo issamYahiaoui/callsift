@@ -91,4 +91,7 @@
     "TOTAL_BUDGET_MIN": "2000",
   },
   "observability": { "enabled": true },
+  // Local dev never builds the sidecar image: it is off by default, and building
+  // it needs Docker plus network access for the model weights.
+  "dev": { "enable_containers": false },
 }

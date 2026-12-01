@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --local",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "db:apply": "wrangler d1 migrations apply callsift-db --remote",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:apply:local": "wrangler d1 migrations apply callsift-db --local"
+    "db:apply:local": "wrangler d1 migrations apply callsift-db --local",
+    "dev:live": "wrangler dev"
   },
   "dependencies": {
     "@callsift/core": "*",
