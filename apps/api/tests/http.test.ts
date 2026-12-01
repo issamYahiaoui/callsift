@@ -92,6 +92,12 @@ describe("parseConfig", () => {
     );
   });
 
+  it("needs no provider key in fake mode", () => {
+    const { GEMINI_API_KEY: _key, ...noKey } = secrets;
+    expect(parseConfig({ ...noKey, ENGINE_MODE: "fake" }).ENGINE_MODE).toBe("fake");
+    expect(() => parseConfig(noKey)).toThrow(/GEMINI_API_KEY/);
+  });
+
   it("parses flags and budgets with safe defaults", () => {
     const c = parseConfig({ ...secrets, PROCESSING_ENABLED: "true", DAILY_BUDGET_MIN: "oops" });
     expect(c.PROCESSING_ENABLED).toBe(true);

@@ -7,3 +7,4 @@ eval/
 apps/api/sidecar/
 apps/web/next-env.d.ts
 *.md
+.claude/

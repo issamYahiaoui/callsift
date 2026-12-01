@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parseVerdict } from "../src/adapters/textvote";
 import { extractSignals } from "../src/adapters/whisper";
 import { ContainerSidecarEngine } from "../src/adapters/sidecar";
+import { FakeAcousticEngine, FakeAudioEngine, FakeTextEngine } from "../src/adapters/fake";
 
 describe("parseVerdict — normalizes three model response shapes", () => {
   const verdict = { tone: "frustrated", intensity: "high", confidence: 0.8 };
@@ -134,5 +135,30 @@ describe("ContainerSidecarEngine — validates the container response", () => {
     });
     expect(out.ok).toBe(false);
     if (!out.ok) expect(out.error).toMatch(/cpuMs/);
+  });
+});
+
+describe("fake engines — deterministic stand-ins for every provider", () => {
+  it("return the same verdict for the same bytes and agree with each other", async () => {
+    const bytes = new Uint8Array([7, 7, 7, 1, 2, 3]);
+    const a = await new FakeAudioEngine().run({ bytes, mimeType: "audio/ogg" });
+    const b = await new FakeAudioEngine().run({ bytes, mimeType: "audio/ogg" });
+    expect(a).toMatchObject({ ok: true, costUsd: 0 });
+    if (!a.ok || !b.ok) throw new Error("fake failed");
+    expect(a.data).toEqual(b.data);
+
+    const asr = await new FakeAcousticEngine().run({ bytes, mimeType: "audio/ogg" });
+    if (!asr.ok) throw new Error("fake failed");
+    const vote = await new FakeTextEngine().run({
+      bytes,
+      mimeType: "audio/ogg",
+      transcript: asr.data.transcript,
+    });
+    expect(vote.ok && vote.data.tone).toBe(a.data.emotional_tone);
+  });
+
+  it("wait the configured delay, so benchmarks can subtract it", async () => {
+    const out = await new FakeTextEngine(25).run({ bytes: new Uint8Array(), mimeType: "" });
+    expect(out.ms).toBeGreaterThanOrEqual(20);
   });
 });

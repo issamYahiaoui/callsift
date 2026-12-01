@@ -5,6 +5,11 @@ import { geminiResponseSchema } from "./gemini-schema";
 import type { AnalysisEngine, EngineInput, EngineOutcome } from "@callsift/core";
 import { AudioVerdictSchema, type AudioVerdict } from "@callsift/core";
 
+/** Contract C4: every provider call takes a key and a base URL, so pointing the
+ *  engine at a replay proxy or gateway is configuration, not code. */
+export type GeminiAuth = { apiKey: string; baseUrl: string };
+export const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com";
+
 /** Generated from the Zod contract — the schema can never drift from the type. */
 const RESPONSE_SCHEMA = geminiResponseSchema(AudioVerdictSchema, [
   "background_sounds_heard",
@@ -104,12 +109,12 @@ Return only JSON matching the schema.`;
 
 const INLINE_LIMIT_BYTES = 13 * 1024 * 1024; // base64 of 13MB ≈ 17.3MB, under the 20MB total-request cap
 
-async function filesApiUpload(apiKey: string, bytes: Uint8Array, mime: string): Promise<string> {
-  const start = await fetch("https://generativelanguage.googleapis.com/upload/v1beta/files", {
+async function filesApiUpload(auth: GeminiAuth, bytes: Uint8Array, mime: string): Promise<string> {
+  const start = await fetch(`${auth.baseUrl}/upload/v1beta/files`, {
     signal: AbortSignal.timeout(60_000),
     method: "POST",
     headers: {
-      "x-goog-api-key": apiKey,
+      "x-goog-api-key": auth.apiKey,
       "X-Goog-Upload-Protocol": "resumable",
       "X-Goog-Upload-Command": "start",
       "X-Goog-Upload-Header-Content-Length": String(bytes.length),
@@ -130,8 +135,8 @@ async function filesApiUpload(apiKey: string, bytes: Uint8Array, mime: string): 
   let fmeta = ((await up.json()) as { file: { name: string; uri: string; state: string } }).file;
   for (let i = 0; i < 15 && fmeta.state === "PROCESSING"; i++) {
     await new Promise((r) => setTimeout(r, 2000));
-    const poll = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fmeta.name}`, {
-      headers: { "x-goog-api-key": apiKey },
+    const poll = await fetch(`${auth.baseUrl}/v1beta/${fmeta.name}`, {
+      headers: { "x-goog-api-key": auth.apiKey },
     });
     fmeta = (await poll.json()) as typeof fmeta;
   }
@@ -151,25 +156,25 @@ export type ClassifyOpts = {
 };
 
 async function classifyAudio(
-  apiKey: string,
+  auth: GeminiAuth,
   bytes: Uint8Array,
   mime: string,
   opts: ClassifyOpts = {},
 ): Promise<EngineOutcome<AudioVerdict>> {
-  const first = await classifyAudioOnce(apiKey, bytes, mime, opts);
+  const first = await classifyAudioOnce(auth, bytes, mime, opts);
   if (first.ok || !/gemini (429|5\d\d)|gemini empty|timeout|aborted/i.test(first.error))
     return first;
   // One in-call retry for transient upstream blips (backoff keeps 429s honest).
   await new Promise((r) => setTimeout(r, 2500));
-  const second = await classifyAudioOnce(apiKey, bytes, mime, opts);
+  const second = await classifyAudioOnce(auth, bytes, mime, opts);
   return second.ok ? second : { ...second, ms: first.ms + second.ms };
 }
 
 /** The GenerateContentRequest shared verbatim by the sync and batch paths. */
-async function buildRequest(apiKey: string, bytes: Uint8Array, mime: string, opts: ClassifyOpts) {
+async function buildRequest(auth: GeminiAuth, bytes: Uint8Array, mime: string, opts: ClassifyOpts) {
   const audioPart =
     bytes.length > INLINE_LIMIT_BYTES
-      ? { fileData: { fileUri: await filesApiUpload(apiKey, bytes, mime), mimeType: mime } }
+      ? { fileData: { fileUri: await filesApiUpload(auth, bytes, mime), mimeType: mime } }
       : { inlineData: { mimeType: mime, data: toBase64(bytes) } };
 
   let userText = "Analyze this call and return the JSON.";
@@ -205,12 +210,12 @@ async function buildRequest(apiKey: string, bytes: Uint8Array, mime: string, opt
  * temperature and exclude-notes behaviour rather than a lookalike. No shipped path
  * calls this — they all go through `buildRequest` on their way to `fetch`. */
 export function buildRequestForModel(
-  apiKey: string,
+  auth: GeminiAuth,
   bytes: Uint8Array,
   mime: string,
   opts: ClassifyOpts = {},
 ) {
-  return buildRequest(apiKey, bytes, mime, opts);
+  return buildRequest(auth, bytes, mime, opts);
 }
 
 type GenerateContentResponse = {
@@ -257,7 +262,7 @@ function parseResponse(
 }
 
 async function classifyAudioOnce(
-  apiKey: string,
+  auth: GeminiAuth,
   bytes: Uint8Array,
   mime: string,
   opts: ClassifyOpts = {},
@@ -265,16 +270,13 @@ async function classifyAudioOnce(
   const model = opts.model ?? MODEL_PRIMARY;
   const t0 = Date.now();
   try {
-    const body = await buildRequest(apiKey, bytes, mime, opts);
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120_000),
-      },
-    );
+    const body = await buildRequest(auth, bytes, mime, opts);
+    const res = await fetch(`${auth.baseUrl}/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": auth.apiKey },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(120_000),
+    });
     if (!res.ok) {
       const errText = (await res.text()).slice(0, 300);
       return {
@@ -312,7 +314,7 @@ const TERMINAL_FAILURE = /(JOB|BATCH)_STATE_(FAILED|CANCELLED|EXPIRED)/;
  * durable Workflow absorbs and a sync fallback caps.
  */
 async function classifyAudioBatch(
-  apiKey: string,
+  auth: GeminiAuth,
   bytes: Uint8Array,
   mime: string,
   opts: ClassifyOpts = {},
@@ -320,21 +322,18 @@ async function classifyAudioBatch(
   const model = opts.model ?? MODEL_PRIMARY;
   const t0 = Date.now();
   try {
-    const request = await buildRequest(apiKey, bytes, mime, opts);
-    const create = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:batchGenerateContent`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({
-          batch: {
-            display_name: "clip",
-            input_config: { requests: { requests: [{ request, metadata: { key: "0" } }] } },
-          },
-        }),
-        signal: AbortSignal.timeout(120_000),
-      },
-    );
+    const request = await buildRequest(auth, bytes, mime, opts);
+    const create = await fetch(`${auth.baseUrl}/v1beta/models/${model}:batchGenerateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": auth.apiKey },
+      body: JSON.stringify({
+        batch: {
+          display_name: "clip",
+          input_config: { requests: { requests: [{ request, metadata: { key: "0" } }] } },
+        },
+      }),
+      signal: AbortSignal.timeout(120_000),
+    });
     if (!create.ok) {
       const errText = (await create.text()).slice(0, 300);
       return {
@@ -355,8 +354,8 @@ async function classifyAudioBatch(
 
     while (Date.now() - t0 < BATCH_POLL_BUDGET_MS) {
       await new Promise((r) => setTimeout(r, BATCH_POLL_INTERVAL_MS));
-      const poll = await fetch(`https://generativelanguage.googleapis.com/v1beta/${op.name}`, {
-        headers: { "x-goog-api-key": apiKey },
+      const poll = await fetch(`${auth.baseUrl}/v1beta/${op.name}`, {
+        headers: { "x-goog-api-key": auth.apiKey },
         signal: AbortSignal.timeout(30_000),
       });
       if (!poll.ok) continue; // transient poll blips just cost one interval
@@ -404,9 +403,9 @@ async function classifyAudioBatch(
       }
     }
     // Best-effort cancel so an abandoned job cannot bill later.
-    await fetch(`https://generativelanguage.googleapis.com/v1beta/${op.name}:cancel`, {
+    await fetch(`${auth.baseUrl}/v1beta/${op.name}:cancel`, {
       method: "POST",
-      headers: { "x-goog-api-key": apiKey },
+      headers: { "x-goog-api-key": auth.apiKey },
       signal: AbortSignal.timeout(15_000),
     }).catch(() => {
       /* the job expires on its own; the fallback result is already sync */
@@ -432,13 +431,13 @@ type InlinedResponse = { response?: GenerateContentResponse; error?: { message?:
 /** The shipped audio engine. `temperature`/`model` differ for the tiebreak instance. */
 export class GeminiAudioEngine implements AnalysisEngine<AudioVerdict> {
   constructor(
-    private readonly apiKey: string,
+    private readonly auth: GeminiAuth,
     private readonly model: string = MODEL_PRIMARY,
     private readonly temperature?: number,
   ) {}
 
   run(input: EngineInput): Promise<EngineOutcome<AudioVerdict>> {
-    return classifyAudio(this.apiKey, input.bytes, input.mimeType, {
+    return classifyAudio(this.auth, input.bytes, input.mimeType, {
       model: this.model,
       temperature: this.temperature,
       excludeNotes: input.excludeNotes,
@@ -450,13 +449,13 @@ export class GeminiAudioEngine implements AnalysisEngine<AudioVerdict> {
 /** Same prompt, schema and model — half the token rates, asynchronous turnaround. */
 export class GeminiBatchAudioEngine implements AnalysisEngine<AudioVerdict> {
   constructor(
-    private readonly apiKey: string,
+    private readonly auth: GeminiAuth,
     private readonly model: string = MODEL_PRIMARY,
     private readonly temperature?: number,
   ) {}
 
   run(input: EngineInput): Promise<EngineOutcome<AudioVerdict>> {
-    return classifyAudioBatch(this.apiKey, input.bytes, input.mimeType, {
+    return classifyAudioBatch(this.auth, input.bytes, input.mimeType, {
       model: this.model,
       temperature: this.temperature,
       excludeNotes: input.excludeNotes,

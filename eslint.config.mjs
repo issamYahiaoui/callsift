@@ -14,6 +14,7 @@ export default defineConfig([
     "**/.wrangler/**",
     "**/next-env.d.ts",
     "eval/**",
+    ".claude/**",
   ]),
 
   // Domain package and Worker: TypeScript, no framework.

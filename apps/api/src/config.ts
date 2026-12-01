@@ -15,7 +15,10 @@ const flag = z
 const minutes = (fallback: number) => z.coerce.number().positive().catch(fallback);
 
 export const ConfigSchema = z.object({
-  GEMINI_API_KEY: secret("GEMINI_API_KEY"),
+  /** "fake" runs the deterministic engines: no provider calls, no spend (demo, CI). */
+  ENGINE_MODE: z.enum(["live", "fake"]).default("live"),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_BASE_URL: z.url().default("https://generativelanguage.googleapis.com"),
   AUTH_USERNAME: secret("AUTH_USERNAME"),
   AUTH_PASSWORD: secret("AUTH_PASSWORD"),
   SESSION_SECRET: secret("SESSION_SECRET"),
@@ -29,12 +32,18 @@ export const ConfigSchema = z.object({
 
 export type Config = z.infer<typeof ConfigSchema>;
 
+const LiveSecrets = z.object({ GEMINI_API_KEY: secret("GEMINI_API_KEY") });
+
 export class ConfigError extends Error {}
 
 export function parseConfig(env: Record<string, unknown>): Config {
   const parsed = ConfigSchema.safeParse(env);
   if (!parsed.success) {
     throw new ConfigError(parsed.error.issues.map((i) => i.message).join("; "));
+  }
+  if (parsed.data.ENGINE_MODE === "live") {
+    const live = LiveSecrets.safeParse(env);
+    if (!live.success) throw new ConfigError(live.error.issues.map((i) => i.message).join("; "));
   }
   return parsed.data;
 }

@@ -5,6 +5,7 @@ node_modules/
 !.dev.vars.example
 .env
 .env.*
+!.env.example
 .next/
 out/
 eval/data/
@@ -14,3 +15,4 @@ eval/.venv/
 *.log
 *.tsbuildinfo
 .leak-denylist
+.claude/

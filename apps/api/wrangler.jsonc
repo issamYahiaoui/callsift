@@ -73,6 +73,10 @@
     { "name": "ANALYZE_RL", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } },
   ],
   "vars": {
+    // "fake" (the default) runs deterministic engines: the deployed demo never
+    // spends provider tokens. Set "live" and the GEMINI_API_KEY secret to classify
+    // real audio with Gemini + Workers AI.
+    "ENGINE_MODE": "fake",
     "PROCESSING_ENABLED": "true",
     "BATCH_ENGINE": "false",
     // OFF until the sidecar's provisional thresholds are calibrated on the probe
