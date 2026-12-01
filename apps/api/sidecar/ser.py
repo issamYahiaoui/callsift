@@ -24,21 +24,23 @@ downloaded at build time, and never re-fetched at runtime.
 
 from __future__ import annotations
 
-import os
 import pathlib
 import time
+from typing import Any
 
 import numpy as np
 
 SAMPLE_RATE = 16000
 
 
-def load(model_dir: pathlib.Path):
+def load(model_dir: pathlib.Path, threads: int) -> Any:
     """Import torch lazily — it only exists in a WITH_SER=1 image."""
-    import torch
-    from transformers import AutoModelForAudioClassification
+    import torch  # pyright: ignore[reportMissingImports]
+    from transformers import (  # pyright: ignore[reportMissingImports]
+        AutoModelForAudioClassification,
+    )
 
-    torch.set_num_threads(int(os.environ.get("SIDECAR_THREADS", "2")))
+    torch.set_num_threads(threads)
     # local_files_only: the weights are baked into the image; a runtime download
     # would be both a cold-start cost and a change to a deployed classifier.
     model = AutoModelForAudioClassification.from_pretrained(
@@ -50,9 +52,9 @@ def load(model_dir: pathlib.Path):
     return model
 
 
-def predict(model, pcm: np.ndarray) -> dict:
+def predict(model: Any, pcm: np.ndarray) -> dict[str, Any]:
     """arousal / dominance / valence for one clip, each clamped to [0, 1]."""
-    import torch
+    import torch  # pyright: ignore[reportMissingImports]
 
     cpu0 = time.process_time()
     mean = float(model.config.mean)

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import csv
 import pathlib
+from typing import Any
 
 import numpy as np
 
@@ -50,7 +51,7 @@ def _frame_rms(pcm: np.ndarray, frames: int) -> np.ndarray:
     return out
 
 
-def analyze(session, pcm: np.ndarray, class_names: list[str]) -> dict:
+def analyze(session: Any, pcm: np.ndarray, class_names: list[str]) -> dict[str, Any]:
     if pcm.shape[0] < PATCH_SAMPLES:
         return {
             "frames": 0,
@@ -89,7 +90,7 @@ def analyze(session, pcm: np.ndarray, class_names: list[str]) -> dict:
     }
 
 
-def _top(mean_scores: np.ndarray, class_names: list[str]) -> list[dict]:
+def _top(mean_scores: np.ndarray, class_names: list[str]) -> list[dict[str, Any]]:
     idx = np.argsort(mean_scores)[::-1][:TOP_K]
     return [
         {
