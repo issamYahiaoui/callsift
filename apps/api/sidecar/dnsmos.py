@@ -19,6 +19,8 @@ Model: CC BY 4.0 (microsoft/DNS-Challenge). Paper: arxiv.org/abs/2110.01763.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 
 SAMPLE_RATE = 16000
@@ -52,7 +54,7 @@ def _windows(pcm: np.ndarray) -> tuple[np.ndarray, list[float], int]:
     return batch, starts, num_hops
 
 
-def score(session, pcm: np.ndarray) -> dict:
+def score(session: Any, pcm: np.ndarray) -> dict[str, Any]:
     """Return per-window and mean SIG/BAK/OVRL for one clip."""
     batch, starts, num_hops = _windows(pcm)
     raw = session.run(None, {"input_1": batch})[0]  # [K, 3] = sig, bak, ovr (raw)

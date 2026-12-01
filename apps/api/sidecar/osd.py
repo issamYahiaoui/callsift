@@ -24,13 +24,15 @@ problem"), which is why the fusion rule this feeds can only nudge overlap TRUE.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 
 SAMPLE_RATE = 16000
 BATCH = 4
 
 
-def analyze(session, pcm: np.ndarray) -> dict:
+def analyze(session: Any, pcm: np.ndarray) -> dict[str, Any]:
     meta = session.get_modelmeta().custom_metadata_map
     window = int(meta.get("window_size", 160000))
     num_speakers = int(meta.get("num_speakers", 3))

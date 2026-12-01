@@ -16,6 +16,7 @@ import json
 import subprocess
 import tempfile
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -35,7 +36,7 @@ class Decoded:
     source_codec: str
     source_format: str
 
-    def facts(self) -> dict:
+    def facts(self) -> dict[str, Any]:
         return {
             "durationSec": round(self.duration_sec, 3),
             "sampleRate": SAMPLE_RATE,
@@ -47,7 +48,7 @@ class Decoded:
         }
 
 
-def _probe(path: str) -> dict:
+def _probe(path: str) -> dict[str, Any]:
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", path],
         capture_output=True,
