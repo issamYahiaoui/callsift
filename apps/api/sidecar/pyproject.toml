@@ -1,0 +1,45 @@
+[project]
+name = "callsift-sidecar"
+version = "1.0.0"
+description = "The acoustic sidecar: DNSMOS, YAMNet and overlap signals over raw call audio."
+requires-python = ">=3.12"
+# Stage-1 runtime. Deliberately torch-free: onnxruntime + numpy for the models,
+# FastAPI + uvicorn for the HTTP edge, so the image stays small enough to
+# cold-start inside a Cloudflare Container. Stage 2 (SER) is requirements-ser.txt.
+dependencies = [
+  "fastapi==0.165.0",
+  "uvicorn==0.55.0",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.3",
+  "numpy==2.5.3",
+  "onnxruntime==1.30.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+  # starlette.testclient now targets httpx2 and warns on httpx (read in its source).
+  "httpx2==2.17.0",
+  "pyright==1.1.414",
+]
+
+[tool.uv]
+# Not a distributable package: the modules sit flat next to the Dockerfile.
+package = false
+
+[tool.pytest.ini_options]
+# The modules sit flat in this directory (that is how the image runs them).
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+include = ["."]
+exclude = [".venv", "**/__pycache__"]
+# Strict for the HTTP edge, its config, its wire models, the engine and the tests;
+# the numeric model wrappers pass ONNX sessions and numpy arrays whose upstream
+# types are partly unknown, so they get the standard checks.
+typeCheckingMode = "standard"
+strict = ["server.py", "settings.py", "schemas.py", "engine.py", "tests"]
