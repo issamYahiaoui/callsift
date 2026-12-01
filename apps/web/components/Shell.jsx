@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AudioLines, LogOut, Monitor, Moon, Sun } from "lucide-react";
-import { api } from "../lib/api";
+import { logout } from "../lib/api";
 import { readTheme, writeTheme, THEME_ORDER } from "../lib/theme";
 import { Button } from "./ui/button";
 
@@ -35,7 +35,7 @@ function ThemeToggle() {
 
 export function Shell({ children, onSignOut }) {
   const signOut = async () => {
-    await api("POST", "/api/logout").catch(() => {});
+    await logout().catch(() => {});
     onSignOut?.();
   };
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AudioLines, Gauge, ShieldCheck, Waves } from "lucide-react";
-import { api } from "../lib/api";
+import { login } from "../lib/api";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 
@@ -29,7 +29,7 @@ export function Login({ onSignedIn }) {
     setBusy(true);
     setError(null);
     try {
-      await api("POST", "/api/login", { username, password });
+      await login(username, password);
       await onSignedIn();
     } catch (err) {
       setError(err.message);

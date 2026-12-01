@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Check, FileAudio, FolderOpen, UploadCloud } from "lucide-react";
-import { api } from "../lib/api";
+import { createBatch, startBatch } from "../lib/api";
 import {
   ingestZip,
   ingestFolder,
@@ -111,21 +111,19 @@ export function NewBatch() {
       }
       setEntries(offered);
       setNote(n);
-      const rows = manifestName ? await parseManifest(entry) : [];
-      const res = await api("POST", "/api/batches", {
-        manifest_name: manifestName,
-        manifest_rows: rows,
+      const rows = entry ? await parseManifest(entry) : [];
+      // createBatch normalizes { batch_id, validation } to { batchId, validation }
+      // and throws if the id is missing.
+      const created = await createBatch({
+        manifestName,
+        manifestRows: rows,
         files: offered.map((e) => ({
           name: e.name,
           size: e.bytes ? e.bytes.length : e.fileObj.size,
         })),
-        process_unmatched: true,
+        processUnmatched: true,
       });
-      // The API answers { batch_id, validation }; everything downstream reads
-      // batch.batchId. Normalize here so a missing id fails loudly, not as a
-      // PUT to /api/batches/undefined/... ("No such batch" on every file).
-      if (!res.batch_id) throw new Error("Server did not return a batch id");
-      setBatch({ batchId: res.batch_id, validation: res.validation });
+      setBatch(created);
       setStep(1);
     } catch (err) {
       setError(err.message);
@@ -148,7 +146,7 @@ export function NewBatch() {
   async function start() {
     setBusy(true);
     try {
-      await api("POST", `/api/batches/${batch.batchId}/start`);
+      await startBatch(batch.batchId);
       location.hash = `#/b/${batch.batchId}`;
     } catch (err) {
       setError(err.message);

@@ -11,7 +11,7 @@ import {
   Download,
   Trash2,
 } from "lucide-react";
-import { api } from "../lib/api";
+import { deleteBatch, exportUrls, getBatch, getFileDiagnostics } from "../lib/api";
 import { usePolling } from "../hooks/usePolling";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -79,10 +79,7 @@ function StatTiles({ values }) {
 }
 
 function Diagnostics({ batchId, name }) {
-  const fetcher = useCallback(
-    () => api("GET", `/api/batches/${batchId}/files/${encodeURIComponent(name)}/detail`),
-    [batchId, name],
-  );
+  const fetcher = useCallback(() => getFileDiagnostics(batchId, name), [batchId, name]);
   const { data, error } = usePolling(fetcher);
 
   if (error)
@@ -240,7 +237,7 @@ export function BatchDetail({ id }) {
   const [filter, setFilter] = useState("all");
   const [expanded, setExpanded] = useState(null);
 
-  const fetcher = useCallback(() => api("GET", `/api/batches/${id}`), [id]);
+  const fetcher = useCallback(() => getBatch(id), [id]);
   const isDone = useCallback(
     (d) => d.batch.status !== "processing" && d.batch.status !== "created",
     [],
@@ -249,7 +246,7 @@ export function BatchDetail({ id }) {
 
   async function remove() {
     try {
-      await api("DELETE", `/api/batches/${id}`);
+      await deleteBatch(id);
       location.hash = "#/";
     } catch (err) {
       alert(err.message);
@@ -269,7 +266,8 @@ export function BatchDetail({ id }) {
   }
   if (!data) return null;
 
-  const { batch: b, files, usage_today: usage } = data;
+  const { batch: b, files, usageToday: usage } = data;
+  const exports = exportUrls(id);
   const done = files.filter((f) => f.status === "done").length;
   const issues = files.filter((f) => f.status === "error" || f.status === "skipped").length;
   const total = Math.max(1, b.totalFiles);
@@ -381,17 +379,17 @@ export function BatchDetail({ id }) {
         </div>
         <div className="flex gap-2">
           <Button asChild size="sm">
-            <a href={`/api/batches/${id}/download.csv`} download>
+            <a href={exports.resultsCsv} download>
               <Download /> Results CSV
             </a>
           </Button>
           <Button asChild size="sm" variant="outline">
-            <a href={`/api/batches/${id}/download.json`} download>
+            <a href={exports.resultsJson} download>
               JSON
             </a>
           </Button>
           <Button asChild size="sm" variant="outline">
-            <a href={`/api/batches/${id}/diagnostics.csv`} download>
+            <a href={exports.diagnosticsCsv} download>
               Diagnostics
             </a>
           </Button>

@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { FolderUp, Inbox, Plus } from "lucide-react";
-import { api } from "../lib/api";
+import { listBatches } from "../lib/api";
 import { usePolling } from "../hooks/usePolling";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -45,7 +45,7 @@ const LoadingRows = () =>
   ));
 
 export function BatchList() {
-  const fetcher = useCallback(() => api("GET", "/api/batches"), []);
+  const fetcher = useCallback(() => listBatches(), []);
   const isDone = useCallback(
     (rows) => !rows.some((b) => b.status === "processing" || b.status === "created"),
     [],
