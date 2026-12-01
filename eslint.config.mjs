@@ -1,0 +1,44 @@
+// @ts-check
+import js from "@eslint/js";
+import eslintConfigPrettier from "eslint-config-prettier/flat";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import { defineConfig, globalIgnores } from "eslint/config";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+export default defineConfig([
+  globalIgnores([
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/out/**",
+    "**/.wrangler/**",
+    "**/next-env.d.ts",
+    "eval/**",
+  ]),
+
+  // Domain package and Worker: TypeScript, no framework.
+  {
+    files: ["packages/**/*.ts", "apps/api/**/*.ts"],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    rules: {
+      // `const { dropped, ...kept } = obj` is how contract fields are stripped.
+      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
+    },
+  },
+
+  // Dashboard: Next.js rules (React, hooks, Core Web Vitals).
+  {
+    files: ["apps/web/**/*.{js,jsx,mjs,ts,tsx}"],
+    extends: [nextVitals],
+    settings: { next: { rootDir: "apps/web/" } },
+  },
+
+  // Node scripts and config files.
+  {
+    files: ["**/*.mjs", "apps/web/scripts/**"],
+    languageOptions: { globals: globals.node },
+  },
+
+  // Formatting belongs to Prettier; turn off rules that would fight it. Keep last.
+  eslintConfigPrettier,
+]);

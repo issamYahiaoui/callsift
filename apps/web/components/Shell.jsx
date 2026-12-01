@@ -14,6 +14,9 @@ const THEME_META = {
 
 function ThemeToggle() {
   const [mode, setMode] = useState("auto");
+  // The page is a static export: the stored theme is only readable after hydration,
+  // so it is read in an effect rather than as initial state (avoids a hydration mismatch).
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMode(readTheme()), []);
 
   const { icon: ThemeIcon, label } = THEME_META[mode];

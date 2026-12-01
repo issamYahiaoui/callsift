@@ -30,6 +30,8 @@ function useSession() {
     }
   }, []);
 
+  // `check` sets state only after the /api/me request resolves, not synchronously.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { initTheme(); check(); }, [check]);
   return { authed, fatal, check, signOut: () => setAuthed(false) };
 }

@@ -19,6 +19,9 @@ export function usePolling(fetcher, { intervalMs = 2000, isDone = () => true, ma
   const failures = useRef(0);
   const lastGood = useRef(null);
 
+  // `tick` reschedules itself through setTimeout; the self-reference is read when the
+  // timer fires, long after the declaration, so the compiler's ordering check does not apply.
+  /* eslint-disable react-hooks/immutability */
   const tick = useCallback(async () => {
     try {
       const next = await fetcher();
@@ -39,6 +42,7 @@ export function usePolling(fetcher, { intervalMs = 2000, isDone = () => true, ma
       }
     }
   }, [fetcher, intervalMs, isDone, maxFailures]);
+  /* eslint-enable react-hooks/immutability */
 
   useEffect(() => {
     alive.current = true;

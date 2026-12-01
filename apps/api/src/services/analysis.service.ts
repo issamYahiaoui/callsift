@@ -88,7 +88,7 @@ export class AnalysisService {
     const audioEngine = viaBatch ? this.audioBatch! : this.audio;
     // The sidecar joins the same fan-out: it is pure measurement, depends on
     // nothing the other engines produce, and its wall time hides behind theirs.
-    let [acoustic, audio, sidecar] = await Promise.all([
+    const [acoustic, audio, sidecar] = await Promise.all([
       bytes.length <= ACOUSTIC_MAX_BYTES
         ? this.acoustic.run(input)
         : Promise.resolve(failed<AcousticSignals>("skipped: file too large for ASR (audio-only path)")),
