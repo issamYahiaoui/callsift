@@ -14,4 +14,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check   # typecheck + tests in every workspace
+      - run: npm run check # typecheck + tests in every workspace

@@ -9,7 +9,11 @@ export async function api(method, path, body, { timeoutMs = 120000 } = {}) {
   }
   // API responses are per-session state; a cached body outlives its schema.
   // A stalled upload must fail rather than hang the queue forever.
-  const res = await fetch(path, { ...init, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+  const res = await fetch(path, {
+    ...init,
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+  });
   if (res.status === 204) return null;
   const ct = res.headers.get("content-type") ?? "";
   const data = ct.includes("json") ? await res.json().catch(() => null) : await res.text();

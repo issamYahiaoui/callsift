@@ -49,7 +49,8 @@ export function Shell({ children, onSignOut }) {
             <span className="grid size-8 place-items-center rounded-[10px] bg-ink text-background">
               <AudioLines className="size-4" />
             </span>
-            CallSift <span className="hidden font-normal text-ink-meta sm:inline">Call Audio QA</span>
+            CallSift{" "}
+            <span className="hidden font-normal text-ink-meta sm:inline">Call Audio QA</span>
           </a>
           <div className="flex-1" />
           <ThemeToggle />

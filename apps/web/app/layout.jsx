@@ -18,7 +18,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body><div id="app">{children}</div></body>
+      <body>
+        <div id="app">{children}</div>
+      </body>
     </html>
   );
 }

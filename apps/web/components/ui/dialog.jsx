@@ -5,7 +5,9 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { cn } from "../../lib/utils";
 
 export const Dialog = (props) => <DialogPrimitive.Root data-slot="dialog" {...props} />;
-export const DialogTrigger = (props) => <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+export const DialogTrigger = (props) => (
+  <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
+);
 export const DialogClose = (props) => <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 
 export function DialogContent({ className, children, ...props }) {
@@ -34,11 +36,21 @@ export const DialogHeader = ({ className, ...props }) => (
   <div className={cn("flex flex-col gap-2 text-center sm:text-left", className)} {...props} />
 );
 export const DialogFooter = ({ className, ...props }) => (
-  <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
+  <div
+    className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+    {...props}
+  />
 );
 export const DialogTitle = ({ className, ...props }) => (
-  <DialogPrimitive.Title data-slot="dialog-title" className={cn("text-lg leading-none font-medium", className)} {...props} />
+  <DialogPrimitive.Title
+    data-slot="dialog-title"
+    className={cn("text-lg leading-none font-medium", className)}
+    {...props}
+  />
 );
 export const DialogDescription = ({ className, ...props }) => (
-  <DialogPrimitive.Description className={cn("text-sm text-muted-foreground", className)} {...props} />
+  <DialogPrimitive.Description
+    className={cn("text-sm text-muted-foreground", className)}
+    {...props}
+  />
 );

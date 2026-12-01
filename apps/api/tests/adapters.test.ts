@@ -16,7 +16,9 @@ describe("parseVerdict — normalizes three model response shapes", () => {
   });
 
   it("accepts OpenAI-style choices", () => {
-    expect(parseVerdict({ choices: [{ message: { content: `sure: ${JSON.stringify(verdict)}` } }] })).toEqual(verdict);
+    expect(
+      parseVerdict({ choices: [{ message: { content: `sure: ${JSON.stringify(verdict)}` } }] }),
+    ).toEqual(verdict);
   });
 
   it("lower-cases tones the model capitalized", () => {
@@ -24,7 +26,9 @@ describe("parseVerdict — normalizes three model response shapes", () => {
   });
 
   it("defaults a bad intensity rather than failing the clip", () => {
-    expect(parseVerdict({ response: { ...verdict, intensity: "extreme" } })?.intensity).toBe("medium");
+    expect(parseVerdict({ response: { ...verdict, intensity: "extreme" } })?.intensity).toBe(
+      "medium",
+    );
   });
 
   it("rejects an unknown tone and prose without JSON", () => {
@@ -34,8 +38,14 @@ describe("parseVerdict — normalizes three model response shapes", () => {
 });
 
 describe("extractSignals — deterministic measurements from ASR segments", () => {
-  const seg = (start: number, end: number, text = "hi", avg_logprob = -0.2) =>
-    ({ start, end, text, avg_logprob, no_speech_prob: 0.1, compression_ratio: 1.2 });
+  const seg = (start: number, end: number, text = "hi", avg_logprob = -0.2) => ({
+    start,
+    end,
+    text,
+    avg_logprob,
+    no_speech_prob: 0.1,
+    compression_ratio: 1.2,
+  });
 
   it("measures the longest gap between speech regions", () => {
     const s = extractSignals({
@@ -47,7 +57,11 @@ describe("extractSignals — deterministic measurements from ASR segments", () =
   });
 
   it("counts trailing silence as a gap", () => {
-    const s = extractSignals({ text: "hi", segments: [seg(0, 2)], transcription_info: { duration: 30 } });
+    const s = extractSignals({
+      text: "hi",
+      segments: [seg(0, 2)],
+      transcription_info: { duration: 30 },
+    });
     expect(s.longestGapSec).toBe(28);
   });
 

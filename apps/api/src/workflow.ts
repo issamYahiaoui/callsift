@@ -39,25 +39,36 @@ export class BatchWorkflow extends WorkflowEntrypoint<Env, BatchParams> {
         chunk.map((file) => {
           const allowTiebreak = permits > 0;
           if (allowTiebreak) permits--;
-          return step.do(`process:${file.name}`, RETRY_POLICY,
-            () => processFile(di, batchId, file, allowTiebreak));
+          return step.do(`process:${file.name}`, RETRY_POLICY, () =>
+            processFile(di, batchId, file, allowTiebreak),
+          );
         }),
       );
 
-      await Promise.all(outcomes.map(async (outcome, j) => {
-        if (outcome.status === "rejected" && !isPreMarked(String(outcome.reason))) {
-          // Guarded: a D1 blip here must not abort the run and strand the batch.
-          await di.repos.files.markError(chunk[j].id, "workflow", friendlyError(String(outcome.reason)))
-            .catch(() => { /* finalize recounts from the file rows anyway */ });
-        }
-      }));
+      await Promise.all(
+        outcomes.map(async (outcome, j) => {
+          if (outcome.status === "rejected" && !isPreMarked(String(outcome.reason))) {
+            // Guarded: a D1 blip here must not abort the run and strand the batch.
+            await di.repos.files
+              .markError(chunk[j].id, "workflow", friendlyError(String(outcome.reason)))
+              .catch(() => {
+                /* finalize recounts from the file rows anyway */
+              });
+          }
+        }),
+      );
     }
 
     await step.do("finalize", () => di.repos.batches.finalize(batchId));
   }
 }
 
-async function processFile(di: Container, batchId: BatchId, file: PlannedFile, allowTiebreak: boolean): Promise<void> {
+async function processFile(
+  di: Container,
+  batchId: BatchId,
+  file: PlannedFile,
+  allowTiebreak: boolean,
+): Promise<void> {
   const attempt = await di.repos.files.markProcessing(file.id);
   const isFinalAttempt = attempt >= FINAL_ATTEMPT;
 
@@ -69,7 +80,11 @@ async function processFile(di: Container, batchId: BatchId, file: PlannedFile, a
 
   const bytes = await di.storage.get(file.storageKey);
   if (!bytes) {
-    await di.repos.files.markError(file.id, "fetch", "Audio file was not found in storage (upload may have failed).");
+    await di.repos.files.markError(
+      file.id,
+      "fetch",
+      "Audio file was not found in storage (upload may have failed).",
+    );
     return;
   }
 
@@ -77,7 +92,8 @@ async function processFile(di: Container, batchId: BatchId, file: PlannedFile, a
   // measured queue latency per job); default sync keeps evaluation batches
   // interactive. Any batch failure falls back to the full sync ensemble.
   const analysis = await di.analysis.analyze(bytes, file.name, {
-    allowTiebreak, audioVia: di.batchEngineEnabled ? "batch" : "sync",
+    allowTiebreak,
+    audioVia: di.batchEngineEnabled ? "batch" : "sync",
   });
 
   // A transient audio-engine outage still yields a degraded result (acoustic fields
@@ -87,8 +103,13 @@ async function processFile(di: Container, batchId: BatchId, file: PlannedFile, a
   }
 
   if (!analysis.ok) {
-    if (isTransient(analysis.error ?? "") && !isFinalAttempt) throw new Error(`transient: ${analysis.error}`);
-    await di.repos.files.markError(file.id, analysis.errorStage ?? "analyze", friendlyError(analysis.error ?? "analysis failed"));
+    if (isTransient(analysis.error ?? "") && !isFinalAttempt)
+      throw new Error(`transient: ${analysis.error}`);
+    await di.repos.files.markError(
+      file.id,
+      analysis.errorStage ?? "analyze",
+      friendlyError(analysis.error ?? "analysis failed"),
+    );
     return;
   }
 

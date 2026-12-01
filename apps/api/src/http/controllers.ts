@@ -37,7 +37,10 @@ export function createApi(): Hono<Ctx> {
   });
 
   // ---------- authed ----------
-  api.use("*", authMiddleware((c) => di(c).auth.secret));
+  api.use(
+    "*",
+    authMiddleware((c) => di(c).auth.secret),
+  );
   api.use("*", async (c, next) => {
     if (!(await di(c).limiters.api.allow(c.req.header("cf-connecting-ip") ?? "session"))) {
       return jsonError(c, 429, "rate_limited", "Too many requests; slow down a little.");
@@ -53,12 +56,14 @@ export function createApi(): Hono<Ctx> {
 
   // ---------- batches ----------
   api.post("/batches", async (c) => {
-    const body = await c.req.json<{
-      manifest_name?: string;
-      manifest_rows?: { name: string; result_json: string }[];
-      files?: { name: string; size: number }[];
-      process_unmatched?: boolean;
-    }>().catch(() => null);
+    const body = await c.req
+      .json<{
+        manifest_name?: string;
+        manifest_rows?: { name: string; result_json: string }[];
+        files?: { name: string; size: number }[];
+        process_unmatched?: boolean;
+      }>()
+      .catch(() => null);
     if (!body || !Array.isArray(body.files)) {
       return jsonError(c, 400, "bad_request", "Expected { manifest_rows, files }");
     }
@@ -96,7 +101,10 @@ export function createApi(): Hono<Ctx> {
   api.delete("/batches/:id", async (c) => c.json(await di(c).batches.remove(c.req.param("id"))));
 
   api.get("/batches/:id/files/:name/detail", async (c) =>
-    c.json(await di(c).batches.fileDiagnostics(c.req.param("id"), normalizeName(c.req.param("name")))));
+    c.json(
+      await di(c).batches.fileDiagnostics(c.req.param("id"), normalizeName(c.req.param("name"))),
+    ),
+  );
 
   // ---------- exports ----------
   api.get("/batches/:id/download.csv", async (c) => {

@@ -24,7 +24,10 @@ export async function ingestZip(file) {
   for (const n of names) {
     const base = normName(strip ? n.slice(strip.length) : n);
     if (!base) continue;
-    if (base.includes("/")) { nested.push(base); continue; } // reported, not silently dropped
+    if (base.includes("/")) {
+      nested.push(base);
+      continue;
+    } // reported, not silently dropped
     out.push({ name: base, bytes: entries[n] });
   }
   if (nested.length) out.nestedSkipped = nested;
@@ -84,17 +87,22 @@ export async function parseManifest(entry) {
   // files are auto-detected and parse correctly; a delimiter papaparse cannot detect
   // leaves the whole header as one field, so it is still rejected below with a clear
   // "no name column" error rather than producing phantom rows.
-  const fatal = (parsed.errors ?? []).filter((e) =>
-    (e.type === "Delimiter" && e.code !== "UndetectableDelimiter") || e.type === "Quotes");
+  const fatal = (parsed.errors ?? []).filter(
+    (e) => (e.type === "Delimiter" && e.code !== "UndetectableDelimiter") || e.type === "Quotes",
+  );
   if (fatal.length) throw new Error(`${fatal[0].message} (row ${fatal[0].row ?? "?"})`);
   const fields = (parsed.meta.fields ?? []).map((f) => f.trim().toLowerCase());
   const nameKey = parsed.meta.fields?.[fields.indexOf("name")];
   if (!nameKey) throw new Error('Manifest CSV has no "name" column');
-  const rjKey = fields.includes("result_json") ? parsed.meta.fields[fields.indexOf("result_json")] : null;
-  return parsed.data.map((row) => ({
-    name: normName(String(row[nameKey] ?? "")),
-    result_json: rjKey ? String(row[rjKey] ?? "") : "",
-  })).filter((r) => r.name !== "");
+  const rjKey = fields.includes("result_json")
+    ? parsed.meta.fields[fields.indexOf("result_json")]
+    : null;
+  return parsed.data
+    .map((row) => ({
+      name: normName(String(row[nameKey] ?? "")),
+      result_json: rjKey ? String(row[rjKey] ?? "") : "",
+    }))
+    .filter((r) => r.name !== "");
 }
 
 async function entryText(entry) {
@@ -130,7 +138,8 @@ export async function uploadAll(batchId, entries, onProgress) {
           if (err.status && err.status < 500 && err.status !== 429) break; // permanent
         }
       }
-      if (ok) done++; else failed.push({ name: e.name, reason: lastError });
+      if (ok) done++;
+      else failed.push({ name: e.name, reason: lastError });
       onProgress(done, failed, entries.length);
     }
   });

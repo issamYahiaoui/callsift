@@ -6,11 +6,11 @@ export interface BatchRepository {
   create(input: { manifestName: string | null; files: NewFile[] }): Promise<BatchId>;
   find(id: BatchId): Promise<BatchRecord | null>;
   list(limit?: number): Promise<BatchSummary[]>;
-  claimForProcessing(id: BatchId): Promise<boolean>;   // atomic created -> processing
+  claimForProcessing(id: BatchId): Promise<boolean>; // atomic created -> processing
   attachWorkflow(id: BatchId, workflowId: string): Promise<void>;
   countRunning(): Promise<number>;
   finalize(id: BatchId): Promise<BatchStatus>;
-  remove(id: BatchId): Promise<string[]>;              // returns storage keys to purge
+  remove(id: BatchId): Promise<string[]>; // returns storage keys to purge
   countTiebreaks(id: BatchId): Promise<number>;
 }
 
@@ -19,7 +19,7 @@ export interface FileRepository {
   listWithResults(batchId: BatchId): Promise<FileWithResult[]>;
   findPlanned(batchId: BatchId, name: string): Promise<PlannedFile | null>;
   markUploaded(id: FileId, sizeBytes: number): Promise<void>;
-  markProcessing(id: FileId): Promise<number>;         // returns attempt count
+  markProcessing(id: FileId): Promise<number>; // returns attempt count
   markDone(id: FileId, durationSec: number): Promise<void>;
   markError(id: FileId, stage: string, message: string): Promise<void>;
   markSkipped(id: FileId, reason: string): Promise<void>;
@@ -56,7 +56,7 @@ export interface AnalysisEngine<T> {
 }
 
 export interface JobQueue {
-  enqueueBatch(batchId: BatchId): Promise<string>;     // returns job/workflow id
+  enqueueBatch(batchId: BatchId): Promise<string>; // returns job/workflow id
 }
 
 // ---------- acoustic sidecar ----------
@@ -74,29 +74,44 @@ export interface JobQueue {
 export type SidecarSignals = {
   schema: number;
   decode: {
-    durationSec: number; sampleRate: number; samples: number;
-    sourceSampleRate: number; sourceChannels: number; sourceCodec: string; sourceFormat: string;
+    durationSec: number;
+    sampleRate: number;
+    samples: number;
+    sourceSampleRate: number;
+    sourceChannels: number;
+    sourceCodec: string;
+    sourceFormat: string;
   };
   /** The clip was longer than the sidecar's analysis window and was cut. */
   truncated: boolean;
   /** ITU-T P.835 dimensions: speech quality, background intrusiveness, overall. */
   dnsmos: {
-    sig: number; bak: number; ovrl: number;
+    sig: number;
+    bak: number;
+    ovrl: number;
     /** Worst window — intermittent damage a mean would bury. */
-    bakMin: number; ovrlMin: number;
-    windowsScored: number; windowsAvailable: number;
+    bakMin: number;
+    ovrlMin: number;
+    windowsScored: number;
+    windowsAvailable: number;
     windows: { tSec: number; sig: number; bak: number; ovrl: number }[];
   } | null;
   /** AudioSet tags over the whole clip and over the quietest frames (where noise lives). */
   yamnet: {
-    frames: number; quietFrames: number;
-    top: SidecarClassScore[]; quiet: SidecarClassScore[];
+    frames: number;
+    quietFrames: number;
+    top: SidecarClassScore[];
+    quiet: SidecarClassScore[];
     note?: string;
   } | null;
   /** Share of frames pyannote's powerset head puts at >= 2 simultaneous speakers. */
   overlap: {
-    fraction: number; seconds: number; speechFraction: number;
-    frames: number; frameSec: number; chunks: number;
+    fraction: number;
+    seconds: number;
+    speechFraction: number;
+    frames: number;
+    frameSec: number;
+    chunks: number;
   } | null;
   /** Stage 2, report-only: dimensional affect. NEVER a fusion input. */
   ser: { arousal: number; valence: number; dominance: number; cpuMs: number } | null;
@@ -126,44 +141,72 @@ export type NewFile = { name: string; sizeBytes: number; expectedJson: string | 
 export type PlannedFile = { id: FileId; name: string; storageKey: string };
 
 export type BatchRecord = {
-  id: BatchId; createdAt: string; status: BatchStatus; manifestName: string | null;
-  totalFiles: number; doneFiles: number; errorFiles: number;
-  startedAt: string | null; finishedAt: string | null;
-  totalCostUsd: number | null; totalAudioSec: number | null;
+  id: BatchId;
+  createdAt: string;
+  status: BatchStatus;
+  manifestName: string | null;
+  totalFiles: number;
+  doneFiles: number;
+  errorFiles: number;
+  startedAt: string | null;
+  finishedAt: string | null;
+  totalCostUsd: number | null;
+  totalAudioSec: number | null;
 };
 
-export type BatchSummary = Pick<BatchRecord,
-  "id" | "createdAt" | "status" | "manifestName" | "totalFiles" | "doneFiles" | "errorFiles">;
+export type BatchSummary = Pick<
+  BatchRecord,
+  "id" | "createdAt" | "status" | "manifestName" | "totalFiles" | "doneFiles" | "errorFiles"
+>;
 
 export type FileWithResult = {
-  name: string; status: FileStatus; errorStage: string | null; errorMessage: string | null;
-  durationSec: number | null; position: number;
-  result: AnalysisResult | null; expected: Record<string, unknown> | null;
-  totalMs: number | null; costUsd: number | null; tiebreakUsed: boolean;
+  name: string;
+  status: FileStatus;
+  errorStage: string | null;
+  errorMessage: string | null;
+  durationSec: number | null;
+  position: number;
+  result: AnalysisResult | null;
+  expected: Record<string, unknown> | null;
+  totalMs: number | null;
+  costUsd: number | null;
+  tiebreakUsed: boolean;
 };
 
 export type SaveResultInput = {
-  fileId: FileId; batchId: BatchId; result: AnalysisResult; resultJson: string;
-  engines: Record<string, unknown>; agreement: number | null; tiebreakUsed: boolean;
-  language: string | null; timings: Timings; costUsd: number;
+  fileId: FileId;
+  batchId: BatchId;
+  result: AnalysisResult;
+  resultJson: string;
+  engines: Record<string, unknown>;
+  agreement: number | null;
+  tiebreakUsed: boolean;
+  language: string | null;
+  timings: Timings;
+  costUsd: number;
   /** Fusion decisions (overrides, degraded paths) — without these a fabricated
    *  acoustic result is indistinguishable from a measured one. */
   notes: string[];
 };
 
 export type Timings = {
-  whisperMs: number | null; geminiAudioMs: number | null;
-  textVoteMs: number | null; tiebreakMs: number | null; totalMs: number;
+  whisperMs: number | null;
+  geminiAudioMs: number | null;
+  textVoteMs: number | null;
+  tiebreakMs: number | null;
+  totalMs: number;
 };
 
 export type BudgetVerdict = { allowed: boolean; reason?: string };
 export type UsageToday = { audioMin: number; costUsd: number; dailyCapMin: number };
 
 export type EngineInput = {
-  bytes: Uint8Array; mimeType: string;
-  transcript?: string; language?: string;                 // text engines
-  disagreement?: { a: string; b: string };                // tiebreak context
-  excludeNotes?: string[];                                // eval: drop prompt worked examples by key
+  bytes: Uint8Array;
+  mimeType: string;
+  transcript?: string;
+  language?: string; // text engines
+  disagreement?: { a: string; b: string }; // tiebreak context
+  excludeNotes?: string[]; // eval: drop prompt worked examples by key
 };
 
 export type EngineOutcome<T> =

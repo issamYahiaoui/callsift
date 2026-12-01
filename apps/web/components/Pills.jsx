@@ -1,6 +1,14 @@
 "use client";
 
-import { AlertTriangle, Check, CheckCircle2, CircleDashed, Loader2, Minus, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  CircleDashed,
+  Loader2,
+  Minus,
+  XCircle,
+} from "lucide-react";
 import { Badge } from "./ui/badge";
 
 const STATUS_META = {
@@ -47,7 +55,9 @@ const TONE_TEXT = {
 
 export function TonePill({ tone }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[13px] font-medium ${TONE_TEXT[tone] ?? ""}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 text-[13px] font-medium ${TONE_TEXT[tone] ?? ""}`}
+    >
       <span className={`size-2 rounded-full ${TONE_DOT[tone] ?? "bg-ink-meta"}`} />
       {tone}
     </span>
@@ -56,13 +66,21 @@ export function TonePill({ tone }) {
 
 /* Interface glyphs are ink or meta-grey icons in currentColor — no unicode marks. */
 export const Bool = ({ value }) =>
-  value
-    ? <Check className="size-4 text-ink" aria-label="yes" />
-    : <Minus className="size-4 text-ink-faint" aria-label="no" />;
+  value ? (
+    <Check className="size-4 text-ink" aria-label="yes" />
+  ) : (
+    <Minus className="size-4 text-ink-faint" aria-label="no" />
+  );
 
 const SCORED = [
-  "emotional_tone", "emotional_intensity", "background_noise_present", "background_noise_type",
-  "background_noise_severity", "audio_quality", "speaker_overlap_present", "long_silence_present",
+  "emotional_tone",
+  "emotional_intensity",
+  "background_noise_present",
+  "background_noise_type",
+  "background_noise_severity",
+  "audio_quality",
+  "speaker_overlap_present",
+  "long_silence_present",
 ];
 
 /** Fields matching the uploaded label (confidence excluded). */
@@ -75,5 +93,9 @@ export function LabelMatch({ result, expected }) {
     return got === want || (want && got.includes(want.split(" ").pop()));
   }).length;
   const variant = hits === SCORED.length ? "good" : hits >= 6 ? "warn" : "crit";
-  return <Badge variant={variant} title="fields matching the provided label">{hits}/{SCORED.length}</Badge>;
+  return (
+    <Badge variant={variant} title="fields matching the provided label">
+      {hits}/{SCORED.length}
+    </Badge>
+  );
 }

@@ -10,7 +10,10 @@ import type { FileWithResult } from "./ports";
  * and a defensive apostrophe would corrupt the contract.
  */
 export function toCsv(files: FileWithResult[]): string {
-  const rows = files.map((f) => ({ name: f.name, result_json: f.result ? JSON.stringify(f.result) : "" }));
+  const rows = files.map((f) => ({
+    name: f.name,
+    result_json: f.result ? JSON.stringify(f.result) : "",
+  }));
   return Papa.unparse(rows, { columns: ["name", "result_json"], newline: "\r\n" }) + "\r\n";
 }
 
@@ -30,7 +33,13 @@ export function toDiagnosticsCsv(files: FileWithResult[]): string {
 }
 
 export function toResultsJson(files: FileWithResult[]) {
-  return files.map((f) => f.result
-    ? { name: f.name, result: f.result }
-    : { name: f.name, error: f.errorMessage ?? `status: ${f.status}`, error_stage: f.errorStage ?? undefined });
+  return files.map((f) =>
+    f.result
+      ? { name: f.name, result: f.result }
+      : {
+          name: f.name,
+          error: f.errorMessage ?? `status: ${f.status}`,
+          error_stage: f.errorStage ?? undefined,
+        },
+  );
 }

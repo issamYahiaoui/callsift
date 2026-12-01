@@ -18,7 +18,7 @@
    ============================================================================ */
 
 :root {
-  --radius: 0.75rem;              /* 12px — inputs and inner cards */
+  --radius: 0.75rem; /* 12px — inputs and inner cards */
 
   /* Ink on white */
   --background: #ffffff;
@@ -31,19 +31,19 @@
   /* Primary fill IS ink; it carries white text. */
   --primary: #181e25;
   --primary-foreground: #ffffff;
-  --primary-hover: #000000;       /* ink → pure black on hover */
+  --primary-hover: #000000; /* ink → pure black on hover */
   --secondary: #f2f3f5;
   --secondary-foreground: #181e25;
 
   /* #F7F8FA is the universal card/hover fill; #F2F3F5 the hairline fill. */
   --muted: #f7f8fa;
-  --muted-foreground: #45515e;    /* secondary copy (the meta rung is --ink-meta) */
-  --accent: #f7f8fa;              /* the hover fill — never a tint */
+  --muted-foreground: #45515e; /* secondary copy (the meta rung is --ink-meta) */
+  --accent: #f7f8fa; /* the hover fill — never a tint */
   --accent-foreground: #181e25;
 
   --border: #e5e6eb;
   --input: #e5e6eb;
-  --ring: #181e25;                /* focus is ink, never coloured */
+  --ring: #181e25; /* focus is ink, never coloured */
 
   /* Text ramp */
   --ink: #181e25;
@@ -207,7 +207,13 @@ body {
   font-family: var(--font-sans);
 }
 
-h1, h2, h3, .font-display, [data-slot="button"], [data-slot="card-title"], [data-slot="dialog-title"] {
+h1,
+h2,
+h3,
+.font-display,
+[data-slot="button"],
+[data-slot="card-title"],
+[data-slot="dialog-title"] {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
@@ -230,10 +236,18 @@ h1, h2, h3, .font-display, [data-slot="button"], [data-slot="card-title"], [data
    diamond lattice: a 130x130 white diamond outline at 13% opacity. A bare
    gradient is a bug.
    --------------------------------------------------------------------------- */
-.bg-wash-blue { background: var(--wash-blue); }
-.bg-wash-purple { background: var(--wash-purple); }
-.bg-wash-red { background: var(--wash-red); }
-.bg-wash-orange { background: var(--wash-orange); }
+.bg-wash-blue {
+  background: var(--wash-blue);
+}
+.bg-wash-purple {
+  background: var(--wash-purple);
+}
+.bg-wash-red {
+  background: var(--wash-red);
+}
+.bg-wash-orange {
+  background: var(--wash-orange);
+}
 
 .wash-diamonds {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cpath d='M65 0L130 65L65 130L0 65Z' fill='none' stroke='white'/%3E%3C/svg%3E");
@@ -248,6 +262,12 @@ h1, h2, h3, .font-display, [data-slot="button"], [data-slot="card-title"], [data
   background-clip: text;
   color: transparent;
 }
-.text-gradient-blue { background-image: var(--grad-blue); }
-.text-gradient-purple { background-image: var(--grad-purple); }
-.text-gradient-red { background-image: var(--grad-red); }
+.text-gradient-blue {
+  background-image: var(--grad-blue);
+}
+.text-gradient-purple {
+  background-image: var(--grad-purple);
+}
+.text-gradient-red {
+  background-image: var(--grad-red);
+}

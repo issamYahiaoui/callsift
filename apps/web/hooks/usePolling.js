@@ -10,9 +10,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * is cleared on unmount, so navigating away can never strand a loop polling for the
  * life of the tab.
  */
-export function usePolling(fetcher, { intervalMs = 2000, isDone = () => true, maxFailures = 10 } = {}) {
+export function usePolling(
+  fetcher,
+  { intervalMs = 2000, isDone = () => true, maxFailures = 10 } = {},
+) {
   const [data, setData] = useState(null);
-  const [error, setError] = useState(null);     // hard: nothing renderable
+  const [error, setError] = useState(null); // hard: nothing renderable
   const [warning, setWarning] = useState(null); // soft: stale data still shown
   const timer = useRef(null);
   const alive = useRef(true);

@@ -1,13 +1,24 @@
 // Composition root: the ONE place adapters are chosen and wired to services.
 // Swapping D1 for Postgres, R2 for S3, or Gemini for another vendor is an edit here
 // and nowhere else — every other layer depends on the ports, not these classes.
-import { GeminiAudioEngine, GeminiBatchAudioEngine, MODEL_PRIMARY, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE } from "./adapters/gemini";
+import {
+  GeminiAudioEngine,
+  GeminiBatchAudioEngine,
+  MODEL_PRIMARY,
+  MODEL_TIEBREAK,
+  TIEBREAK_TEMPERATURE,
+} from "./adapters/gemini";
 import { WhisperAcousticEngine } from "./adapters/whisper";
 import { LlamaTextEngine } from "./adapters/textvote";
 import { D1BatchRepository, D1FileRepository, D1UsageRepository } from "./adapters/d1";
 import { ContainerSidecarEngine } from "./adapters/sidecar";
 import { R2AudioStorage } from "./adapters/storage";
-import type { AudioStorage, BatchRepository, FileRepository, UsageRepository } from "@callsift/core";
+import type {
+  AudioStorage,
+  BatchRepository,
+  FileRepository,
+  UsageRepository,
+} from "@callsift/core";
 import { AnalysisService } from "./services/analysis.service";
 import { BatchService } from "./services/batch.service";
 import type { JobQueue, RateLimiter } from "@callsift/core";
@@ -52,7 +63,7 @@ export const LIMITS = {
   maxFilesPerBatch: 500,
   maxFileBytes: 100 * 1024 * 1024,
   maxConcurrentBatches: 3,
-  workflowChunk: 3,          // concurrent per-file steps: D1-write and Gemini-RPM friendly
+  workflowChunk: 3, // concurrent per-file steps: D1-write and Gemini-RPM friendly
   sessionMaxAgeS: 7 * 24 * 3600,
 } as const;
 
@@ -75,7 +86,10 @@ export type Container = {
 };
 
 /** Absent bindings must never degrade into a comparable value — fail closed. */
-function requireSecret(env: Env, key: "AUTH_USERNAME" | "AUTH_PASSWORD" | "SESSION_SECRET" | "GEMINI_API_KEY"): string {
+function requireSecret(
+  env: Env,
+  key: "AUTH_USERNAME" | "AUTH_PASSWORD" | "SESSION_SECRET" | "GEMINI_API_KEY",
+): string {
   const value = env[key];
   if (typeof value !== "string" || value.length === 0) {
     throw new Error(`Missing required secret: ${key}. Set it with: wrangler secret put ${key}`);
@@ -104,9 +118,15 @@ export function buildContainer(env: Env): Container {
 
   // Flag off (the default) => the engine is never constructed, the container is
   // never started, fusion receives null, and the pipeline is the one that shipped.
-  const sidecar = env.ACOUSTIC_SIDECAR === "true" && env.SIDECAR
-    ? new ContainerSidecarEngine(env.SIDECAR, LIMITS.workflowChunk, SIDECAR_TIMEOUT_MS, env.SIDECAR_SER === "true")
-    : undefined;
+  const sidecar =
+    env.ACOUSTIC_SIDECAR === "true" && env.SIDECAR
+      ? new ContainerSidecarEngine(
+          env.SIDECAR,
+          LIMITS.workflowChunk,
+          SIDECAR_TIMEOUT_MS,
+          env.SIDECAR_SER === "true",
+        )
+      : undefined;
 
   const analysis = new AnalysisService(
     new GeminiAudioEngine(geminiKey, MODEL_PRIMARY),
@@ -127,12 +147,20 @@ export function buildContainer(env: Env): Container {
   };
 
   const batches = new BatchService(
-    repos.batches, repos.files, storage, repos.usage, queue,
-    LIMITS, env.PROCESSING_ENABLED === "true",
+    repos.batches,
+    repos.files,
+    storage,
+    repos.usage,
+    queue,
+    LIMITS,
+    env.PROCESSING_ENABLED === "true",
   );
 
   return {
-    analysis, batches, repos, storage,
+    analysis,
+    batches,
+    repos,
+    storage,
     batchEngineEnabled: env.BATCH_ENGINE === "true",
     limiters: {
       login: toLimiter(env.LOGIN_RL),

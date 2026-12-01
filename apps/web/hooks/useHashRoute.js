@@ -13,7 +13,7 @@ export function useHashRoute() {
   const [route, setRoute] = useState({ name: "list" });
   useEffect(() => {
     const sync = () => setRoute(parseHash(location.hash || "#/"));
-    sync();                                    // after mount: no server/client mismatch
+    sync(); // after mount: no server/client mismatch
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);

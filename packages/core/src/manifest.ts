@@ -5,8 +5,8 @@ export type FileEntry = { name: string; size: number };
 
 export type ValidationReport = {
   accepted: string[];
-  missing: string[];        // manifest row with no uploaded file
-  unmatched: string[];      // audio file with no manifest row
+  missing: string[]; // manifest row with no uploaded file
+  unmatched: string[]; // audio file with no manifest row
   invalid_rows: { line: number; name: string; reason: string }[];
   warnings: { name: string; reason: string }[];
 };
@@ -31,11 +31,19 @@ export function validateManifest(
     const name = normalizeName(row.name ?? "");
     if (!name) return void invalid_rows.push({ line, name: "", reason: "blank name" });
     if (manifest.has(name)) {
-      return void invalid_rows.push({ line, name, reason: "duplicate name (first occurrence kept)" });
+      return void invalid_rows.push({
+        line,
+        name,
+        reason: "duplicate name (first occurrence kept)",
+      });
     }
     const label = (row.result_json ?? "").trim();
     if (label !== "" && !isJson(label)) {
-      invalid_rows.push({ line, name, reason: "result_json is not valid JSON (label ignored; file still processed)" });
+      invalid_rows.push({
+        line,
+        name,
+        reason: "result_json is not valid JSON (label ignored; file still processed)",
+      });
       return void manifest.set(name, "");
     }
     manifest.set(name, label);
@@ -50,7 +58,10 @@ export function validateManifest(
   for (const f of files) {
     const name = normalizeName(f.name);
     if (seenFiles.has(name)) {
-      warnings.push({ name, reason: "duplicate file name in upload — only the first copy is processed" });
+      warnings.push({
+        name,
+        reason: "duplicate file name in upload — only the first copy is processed",
+      });
       continue;
     }
     seenFiles.add(name);
@@ -61,10 +72,20 @@ export function validateManifest(
 
   for (const f of offered) {
     const ext = f.name.toLowerCase().split(".").pop() ?? "";
-    if (f.size === 0) { warnings.push({ name: f.name, reason: "zero-byte file — rejected" }); continue; }
-    if (f.size > opts.maxFileBytes) { warnings.push({ name: f.name, reason: "over 100MB — rejected" }); continue; }
+    if (f.size === 0) {
+      warnings.push({ name: f.name, reason: "zero-byte file — rejected" });
+      continue;
+    }
+    if (f.size > opts.maxFileBytes) {
+      warnings.push({ name: f.name, reason: "over 100MB — rejected" });
+      continue;
+    }
     // Unknown extensions are still attempted: the container sniff is the real gate.
-    if (!SUPPORTED_EXT.has(ext)) warnings.push({ name: f.name, reason: `unrecognized extension .${ext} — will attempt processing` });
+    if (!SUPPORTED_EXT.has(ext))
+      warnings.push({
+        name: f.name,
+        reason: `unrecognized extension .${ext} — will attempt processing`,
+      });
     if (!manifest.has(f.name) && !opts.processUnmatched) continue;
     accepted.push({ name: f.name, size: f.size, expectedJson: manifest.get(f.name) || null });
   }
@@ -82,5 +103,10 @@ export function validateManifest(
 }
 
 function isJson(s: string): boolean {
-  try { JSON.parse(s); return true; } catch { return false; }
+  try {
+    JSON.parse(s);
+    return true;
+  } catch {
+    return false;
+  }
 }

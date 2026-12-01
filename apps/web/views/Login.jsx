@@ -12,7 +12,11 @@ const FEATURES = [
   { icon: ShieldCheck, text: "Per-file failure isolation: one bad file never sinks a batch" },
 ];
 
-const STATS = [["<$0.003", "per audio-min"], ["9", "fields per clip"], ["100%", "failure isolated"]];
+const STATS = [
+  ["<$0.003", "per audio-min"],
+  ["9", "fields per clip"],
+  ["100%", "failure isolated"],
+];
 
 export function Login({ onSignedIn }) {
   const [username, setUsername] = useState("");
@@ -59,18 +63,36 @@ export function Login({ onSignedIn }) {
 
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-3">
-              <Input type="text" aria-label="Username" placeholder="Username" autoComplete="username"
-                     value={username} onChange={(e) => setUsername(e.target.value)} />
-              <Input type="password" aria-label="Password" placeholder="Password" autoComplete="current-password"
-                     value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input
+                type="text"
+                aria-label="Username"
+                placeholder="Username"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+              <Input
+                type="password"
+                aria-label="Password"
+                placeholder="Password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
             <Button type="submit" className="w-full" size="lg" disabled={busy}>
               {busy ? "Signing in…" : "Sign in"}
             </Button>
-            {error && <p className="text-sm font-medium text-destructive" role="alert">{error}</p>}
+            {error && (
+              <p className="text-sm font-medium text-destructive" role="alert">
+                {error}
+              </p>
+            )}
           </form>
 
-          <p className="text-sm text-ink-meta">Sign in with the username and password configured for this deployment.</p>
+          <p className="text-sm text-ink-meta">
+            Sign in with the username and password configured for this deployment.
+          </p>
         </div>
       </div>
 
@@ -79,10 +101,18 @@ export function Login({ onSignedIn }) {
       <div className="bg-wash-blue relative hidden overflow-hidden lg:block">
         <div className="wash-diamonds absolute inset-0" aria-hidden="true" />
 
-        <svg className="pointer-events-none absolute -right-20 -bottom-28 size-[30rem] text-white opacity-15"
-             viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M3 12h2m2-4v8m2-11v14m2-9v4m2-7v10m2-6v2m2-5v8m2-4v0"
-                stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+        <svg
+          className="pointer-events-none absolute -right-20 -bottom-28 size-[30rem] text-white opacity-15"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 12h2m2-4v8m2-11v14m2-9v4m2-7v10m2-6v2m2-5v8m2-4v0"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
         </svg>
 
         <div className="relative flex h-full flex-col justify-between gap-10 p-10 text-white">
@@ -105,7 +135,9 @@ export function Login({ onSignedIn }) {
             <div className="flex flex-wrap gap-3">
               {STATS.map(([n, label]) => (
                 <div key={label} className="rounded-2xl bg-white/12 px-4 py-3">
-                  <div className="font-display text-xl font-semibold tracking-[-0.02em] tabular-nums">{n}</div>
+                  <div className="font-display text-xl font-semibold tracking-[-0.02em] tabular-nums">
+                    {n}
+                  </div>
                   <div className="font-meta text-xs opacity-75">{label}</div>
                 </div>
               ))}

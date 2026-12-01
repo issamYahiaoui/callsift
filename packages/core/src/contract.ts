@@ -9,29 +9,32 @@ export const SEVERITIES = ["none", "low", "medium", "high"] as const;
 export const QUALITIES = ["clear", "slightly_impaired", "severely_impaired"] as const;
 
 /** Key order matters: it is the key order of the labels.csv (name,result_json) interchange format. */
-export const AnalysisResultSchema = z.object({
-  emotional_tone: z.enum(TONES),
-  emotional_intensity: z.enum(INTENSITIES),
-  background_noise_present: z.boolean(),
-  background_noise_type: z.string(),
-  background_noise_severity: z.enum(SEVERITIES),
-  audio_quality: z.enum(QUALITIES),
-  speaker_overlap_present: z.boolean(),
-  long_silence_present: z.boolean(),
-  confidence: z.number().min(0).max(1),
-}).strict();
+export const AnalysisResultSchema = z
+  .object({
+    emotional_tone: z.enum(TONES),
+    emotional_intensity: z.enum(INTENSITIES),
+    background_noise_present: z.boolean(),
+    background_noise_type: z.string(),
+    background_noise_severity: z.enum(SEVERITIES),
+    audio_quality: z.enum(QUALITIES),
+    speaker_overlap_present: z.boolean(),
+    long_silence_present: z.boolean(),
+    confidence: z.number().min(0).max(1),
+  })
+  .strict();
 
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
 export type Tone = AnalysisResult["emotional_tone"];
 
 /** The audio engine also returns reasoning scaffolding, stripped before output. */
 export const AudioVerdictSchema = AnalysisResultSchema.extend({
-  background_sounds_heard: z.string()
+  background_sounds_heard: z
+    .string()
     .describe("Every distinct non-speech sound audible behind the speech, or 'none'"),
-  customer_evidence: z.string()
+  customer_evidence: z
+    .string()
     .describe("The customer's most emotionally revealing words or delivery, max 20 words"),
-  secondary_tone: z.enum([...TONES, "none"])
-    .describe("The next most plausible tone, or 'none'"),
+  secondary_tone: z.enum([...TONES, "none"]).describe("The next most plausible tone, or 'none'"),
   language: z.string().describe("Primary language(s) the customer speaks"),
 });
 export type AudioVerdict = z.infer<typeof AudioVerdictSchema>;
@@ -48,7 +51,10 @@ export function validate(input: unknown) {
   const parsed = AnalysisResultSchema.safeParse(input);
   return parsed.success
     ? { ok: true as const, value: parsed.data }
-    : { ok: false as const, error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
+    : {
+        ok: false as const,
+        error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "),
+      };
 }
 
 /**
@@ -75,7 +81,10 @@ export function repair(input: Record<string, unknown>): Record<string, unknown> 
     if (out.background_noise_type === "") out.background_noise_type = "unidentified noise";
   }
   // Strong negative emotion is never "low" intensity.
-  if ((out.emotional_tone === "upset" || out.emotional_tone === "distressed") && out.emotional_intensity === "low") {
+  if (
+    (out.emotional_tone === "upset" || out.emotional_tone === "distressed") &&
+    out.emotional_intensity === "low"
+  ) {
     out.emotional_intensity = "medium";
   }
   if (typeof out.confidence === "number") {
