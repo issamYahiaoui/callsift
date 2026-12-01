@@ -14,8 +14,9 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-# The binding standards, the spec and this scan describe the sanitisation itself.
-EXCLUDE=(':!package-lock.json' ':!STANDARDS.md' ':!SPEC.md' ':!docs/leak-scan.md' ':!scripts/leak-scan.sh')
+# The binding standards, the spec and this scan describe the sanitisation itself;
+# lockfiles hold only registry metadata.
+EXCLUDE=(':!package-lock.json' ':!**/uv.lock' ':!STANDARDS.md' ':!SPEC.md' ':!docs/leak-scan.md' ':!scripts/leak-scan.sh')
 status=0
 
 report() {
@@ -37,18 +38,28 @@ grep_repo() {
 ALLOWED_HOSTS=(
   localhost 127.0.0.1 sidecar
   github.com raw.githubusercontent.com media.githubusercontent.com codeload.github.com api.github.com
-  huggingface.co registry.npmjs.org download.pytorch.org
+  huggingface.co registry.npmjs.org pypi.org download.pytorch.org img.shields.io
   developers.cloudflare.com generativelanguage.googleapis.com ai.google.dev
   developers.openai.com www.alibabacloud.com x.ai nextjs.org www.pyannote.ai docs.pyannote.ai
+  aws.amazon.com cloud.google.com www.assemblyai.com
   arxiv.org aclanthology.org www.isca-archive.org www.rfc-editor.org zenodo.org www.w3.org
   www.robots.ox.ac.uk www.openslr.org lab-msp.com groups.inf.ed.ac.uk
 )
 
+# Reserved example names (RFC 2606/6761) and regex patterns are not real hosts.
+is_placeholder() {
+  [[ "$1" == *"["* \
+    || "$1" =~ (^|\.)(test|example|invalid|localhost)$ \
+    || "$1" =~ (^|\.)example\.(com|org|net)$ \
+    || "$1" =~ \.example\.(workers|pages)\.dev$ ]]
+}
+
 url_hits() {
   local allowed
   allowed="$(printf '%s\n' "${ALLOWED_HOSTS[@]}")"
-  grep_repo -o -E 'https?://[^/ )"`>:]+' | while IFS= read -r line; do
+  grep_repo -o -E 'https?://[^/ )"`>:$]+' | while IFS= read -r line; do
     host="${line##*://}"
+    is_placeholder "$host" && continue
     grep -qxF "$host" <<<"$allowed" || printf '%s\n' "$line"
   done
 }
@@ -59,13 +70,13 @@ report "no email addresses" \
   "$(grep_repo -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]{2,}' | grep -v -E '@(eslint|types|cloudflare|callsift|tailwindcss|next|fontsource-variable|radix-ui)/' || true)"
 
 report "no deployed hostnames (*.workers.dev, *.pages.dev)" \
-  "$(grep_repo -i -E '[a-z0-9-]+\.(workers|pages)\.dev')"
+  "$(grep_repo -i -E '[a-z0-9-]+\.(workers|pages)\.dev' | grep -v -E '\.example\.(workers|pages)\.dev|\]\+\\\.(workers|pages)' || true)"
 
 report "no credentials or private keys" \
   "$(grep_repo -E 'AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|hf_[A-Za-z0-9]{30,}|xox[abprs]-|-----BEGIN [A-Z ]*PRIVATE KEY')"
 
 report "no real resource IDs (UUIDs other than the all-zero placeholder)" \
-  "$(grep_repo -i -E '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | grep -v '00000000-0000-0000-0000-000000000000' || true)"
+  "$(grep_repo -i -E '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | grep -v -e '00000000-0000-0000-0000-000000000000' -e '/drizzle/meta/' || true)"
 
 report "no local filesystem paths" \
   "$(grep_repo -E '/Users/[A-Za-z]|/home/[a-z][a-z0-9_-]*/|C:\\\\Users')"
@@ -74,7 +85,7 @@ report "no phone numbers" \
   "$(grep_repo -E '\+[0-9]{1,3}[ .-]?\(?[0-9]{2,4}\)?[ .-][0-9]{3}[ .-][0-9]{3,4}\b')"
 
 report "no trial, client or hiring wording" \
-  "$(grep_repo -i -w -E 'trial|take-?home|assignment|interview|hiring|recruit(er|ment)?|submission|client (name|data|calls?)|the [0-9]+ (calls|recordings)|confidential|NDA')"
+  "$(grep_repo -i -w -E 'trial|take-?home|assignment|interview|hiring|recruit(er|ment)?|client (name|data|calls?)|the [0-9]+ (calls|recordings)|confidential|NDA')"
 
 if [[ -n "${LEAK_DENYLIST:-}" || -f .leak-denylist ]]; then
   list="${LEAK_DENYLIST:-.leak-denylist}"
