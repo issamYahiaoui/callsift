@@ -4,14 +4,41 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  check:
+  node:
+    name: lint, typecheck, test (TypeScript)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check # typecheck + tests in every workspace
+      - run: npm run lint # ESLint + Prettier check
+      - run: npm run typecheck
+      - run: npm run test
+
+  python:
+    name: lint (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.16.9
+      - run: ruff check .
+      - run: ruff format --check .
+
+  sidecar:
+    name: sidecar image and tests (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t callsift-sidecar:test --target test apps/api/sidecar
+      - run: docker run --rm callsift-sidecar:test
+      - run: docker build -t callsift-sidecar apps/api/sidecar
