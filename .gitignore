@@ -13,3 +13,4 @@ eval/.venv/
 .DS_Store
 *.log
 *.tsbuildinfo
+.leak-denylist
