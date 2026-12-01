@@ -17,7 +17,7 @@ cp apps/api/.dev.vars.example apps/api/.dev.vars     # fill in the four values
 npm run check                                        # lint + typecheck + unit tests
 
 # local D1 schema, then the Worker (http://localhost:8787) and the dashboard
-(cd apps/api && npx wrangler d1 execute callsift-db --local --file=./schema.sql)
+npm run db:apply:local --workspace @callsift/api
 npm run dev:api
 npm run dev:web
 ```
@@ -30,7 +30,7 @@ Workers AI and the Gemini API are remote even in local dev, so analysing audio n
 npx wrangler login
 npx wrangler d1 create callsift-db                   # paste the id into apps/api/wrangler.jsonc
 npx wrangler r2 bucket create callsift-audio
-npm run db:apply                                     # schema.sql -> remote D1
+npm run db:apply                                     # drizzle migrations -> remote D1
 npx wrangler secret put GEMINI_API_KEY               # paid tier: free tier may train on content
 npx wrangler secret put AUTH_USERNAME
 npx wrangler secret put AUTH_PASSWORD
@@ -115,7 +115,7 @@ flowchart TB
 ```
 
 - `packages/core` holds the contract, fusion, manifest and export logic as pure TypeScript. The output contract is one Zod schema; the TS type, the runtime validator and Gemini's `responseSchema` are all generated from it.
-- `apps/api` is the only platform-aware code: a single composition root (`src/container.ts`) picks adapters, every SQL statement lives in `src/adapters/d1.ts`, and controllers stay thin.
+- `apps/api` is the only platform-aware code: a single composition root (`src/container.ts`) picks adapters, every query lives in `src/adapters/d1.ts` (Drizzle; schema in `src/adapters/db/schema.ts`, migrations in `apps/api/drizzle/`), and controllers stay thin.
 - `apps/api/sidecar` is an optional Cloudflare Container (ffmpeg + onnxruntime) measuring perceptual noise, sound events and overlapped speech. Audio stays inside the Cloudflare account.
 - `apps/web` is a static export served by the same Worker: one origin, no CORS, and a strict CSP whose inline-script hashes are pinned at build time (`apps/web/scripts/csp.mjs`).
 
