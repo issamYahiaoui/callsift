@@ -1,0 +1,9 @@
+# Python here is the acoustic sidecar (apps/api/sidecar) and the evals (eval/).
+target-version = "py312"
+line-length = 100
+extend-exclude = ["eval/data", "eval/.venv"]
+
+[lint]
+# Explicit list so new ruff releases do not change what CI enforces:
+# pyflakes + pycodestyle errors, import order, bugbear, pyupgrade.
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
