@@ -1,6 +1,7 @@
 // Ports: the contracts every layer depends on. No implementation, no platform types.
 // Adapters implement these; services consume them; the composition root wires them.
 import type { AnalysisResult, BatchId, FileId } from "./types";
+import type { SidecarSignals } from "./sidecar";
 
 export interface BatchRepository {
   create(input: { manifestName: string | null; files: NewFile[] }): Promise<BatchId>;
@@ -71,60 +72,7 @@ export interface JobQueue {
  * gated behind the ACOUSTIC_SIDECAR flag and fusion treats its absence as "no
  * evidence", never as evidence of absence.
  */
-export type SidecarSignals = {
-  schema: number;
-  decode: {
-    durationSec: number;
-    sampleRate: number;
-    samples: number;
-    sourceSampleRate: number;
-    sourceChannels: number;
-    sourceCodec: string;
-    sourceFormat: string;
-  };
-  /** The clip was longer than the sidecar's analysis window and was cut. */
-  truncated: boolean;
-  /** ITU-T P.835 dimensions: speech quality, background intrusiveness, overall. */
-  dnsmos: {
-    sig: number;
-    bak: number;
-    ovrl: number;
-    /** Worst window — intermittent damage a mean would bury. */
-    bakMin: number;
-    ovrlMin: number;
-    windowsScored: number;
-    windowsAvailable: number;
-    windows: { tSec: number; sig: number; bak: number; ovrl: number }[];
-  } | null;
-  /** AudioSet tags over the whole clip and over the quietest frames (where noise lives). */
-  yamnet: {
-    frames: number;
-    quietFrames: number;
-    top: SidecarClassScore[];
-    quiet: SidecarClassScore[];
-    note?: string;
-  } | null;
-  /** Share of frames pyannote's powerset head puts at >= 2 simultaneous speakers. */
-  overlap: {
-    fraction: number;
-    seconds: number;
-    speechFraction: number;
-    frames: number;
-    frameSec: number;
-    chunks: number;
-  } | null;
-  /** Stage 2, report-only: dimensional affect. NEVER a fusion input. */
-  ser: { arousal: number; valence: number; dominance: number; cpuMs: number } | null;
-  cpuMs: number;
-  wallMs: number;
-  stageCpuMs?: Record<string, number>;
-  dnsmosError?: string;
-  yamnetError?: string;
-  overlapError?: string;
-  serError?: string;
-};
-
-export type SidecarClassScore = { label: string; score: number };
+export type { SidecarClassScore, SidecarSignals } from "./sidecar";
 
 /** The sidecar is an engine like any other — same port, same failure contract. */
 export type SidecarEngine = AnalysisEngine<SidecarSignals>;

@@ -21,6 +21,7 @@ import type {
 } from "@callsift/core";
 import { AnalysisService } from "./services/analysis.service";
 import { BatchService } from "./services/batch.service";
+import { parseConfig } from "./config";
 import type { JobQueue, RateLimiter } from "@callsift/core";
 import type { BatchId } from "@callsift/core";
 
@@ -85,29 +86,15 @@ export type Container = {
   auth: { username: string; password: string; secret: string };
 };
 
-/** Absent bindings must never degrade into a comparable value — fail closed. */
-function requireSecret(
-  env: Env,
-  key: "AUTH_USERNAME" | "AUTH_PASSWORD" | "SESSION_SECRET" | "GEMINI_API_KEY",
-): string {
-  const value = env[key];
-  if (typeof value !== "string" || value.length === 0) {
-    throw new Error(`Missing required secret: ${key}. Set it with: wrangler secret put ${key}`);
-  }
-  return value;
-}
-
 export function buildContainer(env: Env): Container {
+  const config = parseConfig(env);
   const auth = {
-    username: requireSecret(env, "AUTH_USERNAME"),
-    password: requireSecret(env, "AUTH_PASSWORD"),
-    secret: requireSecret(env, "SESSION_SECRET"),
+    username: config.AUTH_USERNAME,
+    password: config.AUTH_PASSWORD,
+    secret: config.SESSION_SECRET,
   };
-  const geminiKey = requireSecret(env, "GEMINI_API_KEY");
-  const caps = {
-    dailyMin: Number(env.DAILY_BUDGET_MIN) || 500,
-    totalMin: Number(env.TOTAL_BUDGET_MIN) || 2000,
-  };
+  const geminiKey = config.GEMINI_API_KEY;
+  const caps = { dailyMin: config.DAILY_BUDGET_MIN, totalMin: config.TOTAL_BUDGET_MIN };
 
   const repos = {
     batches: new D1BatchRepository(env.DB),
@@ -119,12 +106,12 @@ export function buildContainer(env: Env): Container {
   // Flag off (the default) => the engine is never constructed, the container is
   // never started, fusion receives null, and the pipeline is the one that shipped.
   const sidecar =
-    env.ACOUSTIC_SIDECAR === "true" && env.SIDECAR
+    config.ACOUSTIC_SIDECAR && env.SIDECAR
       ? new ContainerSidecarEngine(
           env.SIDECAR,
           LIMITS.workflowChunk,
           SIDECAR_TIMEOUT_MS,
-          env.SIDECAR_SER === "true",
+          config.SIDECAR_SER,
         )
       : undefined;
 
@@ -153,7 +140,7 @@ export function buildContainer(env: Env): Container {
     repos.usage,
     queue,
     LIMITS,
-    env.PROCESSING_ENABLED === "true",
+    config.PROCESSING_ENABLED,
   );
 
   return {
@@ -161,7 +148,7 @@ export function buildContainer(env: Env): Container {
     batches,
     repos,
     storage,
-    batchEngineEnabled: env.BATCH_ENGINE === "true",
+    batchEngineEnabled: config.BATCH_ENGINE,
     limiters: {
       login: toLimiter(env.LOGIN_RL),
       api: toLimiter(env.API_RL),

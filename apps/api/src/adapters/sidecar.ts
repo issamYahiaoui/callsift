@@ -12,6 +12,7 @@
 // cold-start failure, timeout, 4xx, malformed JSON — returns ok:false, and the
 // clip completes on Whisper + Gemini exactly as it does today.
 import type { AnalysisEngine, EngineInput, EngineOutcome, SidecarSignals } from "@callsift/core";
+import { SidecarSignalsSchema } from "@callsift/core";
 
 /**
  * Cloudflare Containers vCPU rate, $0.000020 per vCPU-second.
@@ -70,9 +71,15 @@ export class ContainerSidecarEngine implements AnalysisEngine<SidecarSignals> {
         return this.failed(`sidecar ${res.status}: ${detail}`, started);
       }
 
-      const data = JSON.parse(text) as SidecarSignals;
-      if (typeof data?.cpuMs !== "number")
-        return this.failed("sidecar: response missing cpuMs", started);
+      const parsed = SidecarSignalsSchema.safeParse(JSON.parse(text));
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0];
+        return this.failed(
+          `sidecar: invalid response at ${issue?.path.join(".") || "root"}: ${issue?.message}`,
+          started,
+        );
+      }
+      const data = parsed.data;
 
       const costUsd = (data.cpuMs / 1000) * USD_PER_VCPU_SEC;
       return {

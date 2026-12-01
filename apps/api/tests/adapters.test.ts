@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { parseVerdict } from "../src/adapters/textvote";
 import { extractSignals } from "../src/adapters/whisper";
+import { ContainerSidecarEngine } from "../src/adapters/sidecar";
 
 describe("parseVerdict — normalizes three model response shapes", () => {
   const verdict = { tone: "frustrated", intensity: "high", confidence: 0.8 };
@@ -88,5 +89,50 @@ describe("extractSignals — deterministic measurements from ASR segments", () =
     expect(s.wordCount).toBe(0);
     expect(s.durationSec).toBe(0);
     expect(s.meanLogprob).toBe(-10); // sentinel: nothing heard
+  });
+});
+
+describe("ContainerSidecarEngine — validates the container response", () => {
+  const signals = {
+    schema: 1,
+    decode: {
+      durationSec: 2,
+      sampleRate: 16000,
+      samples: 32000,
+      sourceSampleRate: 48000,
+      sourceChannels: 1,
+      sourceCodec: "opus",
+      sourceFormat: "ogg",
+    },
+    truncated: false,
+    dnsmos: null,
+    yamnet: null,
+    overlap: null,
+    ser: null,
+    cpuMs: 1000,
+    wallMs: 1200,
+  };
+  const ns = (body: unknown) =>
+    ({
+      idFromName: () => "id",
+      get: () => ({ fetch: async () => new Response(JSON.stringify(body)) }),
+    }) as unknown as DurableObjectNamespace;
+
+  it("accepts a well-formed response and prices its CPU time", async () => {
+    const out = await new ContainerSidecarEngine(ns(signals), 1, 1000).run({
+      bytes: new Uint8Array([1]),
+      mimeType: "audio/ogg",
+    });
+    expect(out.ok).toBe(true);
+    expect(out.costUsd).toBeCloseTo(0.00002);
+  });
+
+  it("degrades to a failed outcome when the response does not match the schema", async () => {
+    const out = await new ContainerSidecarEngine(ns({ ...signals, cpuMs: "x" }), 1, 1000).run({
+      bytes: new Uint8Array([1]),
+      mimeType: "audio/ogg",
+    });
+    expect(out.ok).toBe(false);
+    if (!out.ok) expect(out.error).toMatch(/cpuMs/);
   });
 });

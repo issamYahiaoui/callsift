@@ -10,3 +10,4 @@ export * from "./errors";
 export * from "./audio";
 export * from "./opus";
 export * from "./bytes";
+export { SidecarSignalsSchema } from "./sidecar";

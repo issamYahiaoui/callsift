@@ -8,6 +8,8 @@ import { jsonError } from "./http-errors";
 import { normalizeName } from "@callsift/core";
 import { toCsv, toDiagnosticsCsv, toResultsJson } from "@callsift/core";
 import { authMiddleware, clearCookie, mintCookie, safeEqual } from "./session";
+import { AnalyzeQuery, CreateBatchBody, LoginBody } from "./schemas";
+import { validate } from "./validate";
 
 type Ctx = { Bindings: Env; Variables: { di: Container } };
 
@@ -18,15 +20,20 @@ export function createApi(): Hono<Ctx> {
   // ---------- public ----------
   api.get("/health", (c) => c.json({ ok: true, version: "2.0.0" }));
 
-  api.post("/login", async (c) => {
-    const { auth, limiters } = di(c);
+  api.post("/login", async (c, next) => {
+    const { limiters } = di(c);
     if (!(await limiters.login.allow(c.req.header("cf-connecting-ip") ?? "unknown"))) {
       return jsonError(c, 429, "rate_limited", "Too many attempts. Try again in a minute.");
     }
-    const body = await c.req.json<{ username?: string; password?: string }>().catch(() => null);
+    await next();
+  });
+
+  api.post("/login", validate("json", LoginBody), async (c) => {
+    const { auth } = di(c);
+    const body = c.req.valid("json");
     const [userOk, passOk] = await Promise.all([
-      safeEqual(body?.username ?? "", auth.username),
-      safeEqual(body?.password ?? "", auth.password),
+      safeEqual(body.username, auth.username),
+      safeEqual(body.password, auth.password),
     ]);
     if (!userOk || !passOk) {
       await new Promise((r) => setTimeout(r, 500)); // flat delay on failure
@@ -55,23 +62,13 @@ export function createApi(): Hono<Ctx> {
   });
 
   // ---------- batches ----------
-  api.post("/batches", async (c) => {
-    const body = await c.req
-      .json<{
-        manifest_name?: string;
-        manifest_rows?: { name: string; result_json: string }[];
-        files?: { name: string; size: number }[];
-        process_unmatched?: boolean;
-      }>()
-      .catch(() => null);
-    if (!body || !Array.isArray(body.files)) {
-      return jsonError(c, 400, "bad_request", "Expected { manifest_rows, files }");
-    }
+  api.post("/batches", validate("json", CreateBatchBody), async (c) => {
+    const body = c.req.valid("json");
     const { batchId, validation } = await di(c).batches.createFromManifest({
       manifestName: body.manifest_name ?? null,
-      rows: body.manifest_rows ?? [],
+      rows: body.manifest_rows,
       files: body.files,
-      processUnmatched: body.process_unmatched !== false,
+      processUnmatched: body.process_unmatched,
     });
     return c.json({ batch_id: batchId, validation });
   });
@@ -127,7 +124,7 @@ export function createApi(): Hono<Ctx> {
 
   // ---------- single-clip analysis ----------
   // The eval harness drives THIS path, so published numbers describe the shipped system.
-  api.post("/analyze-one", async (c) => {
+  api.post("/analyze-one", validate("query", AnalyzeQuery), async (c) => {
     const { analysis, repos, limiters } = di(c);
     if (!(await limiters.analyze.allow("analyze"))) {
       return jsonError(c, 429, "rate_limited", "Analyze rate limit hit; retry shortly");
@@ -139,11 +136,12 @@ export function createApi(): Hono<Ctx> {
     const budget = await repos.usage.check(Math.max(30, bytes.length / 16000));
     if (!budget.allowed) return jsonError(c, 429, "budget", budget.reason ?? "budget reached");
 
-    const result = await analysis.analyze(bytes, c.req.query("name") ?? "clip.ogg", {
-      allowTiebreak: c.req.query("no_tiebreak") !== "1",
-      excludeNotes: (c.req.query("exclude_notes") ?? "").split(",").filter(Boolean),
-      baseline: c.req.query("baseline") === "1",
-      audioVia: c.req.query("batch_engine") === "1" ? "batch" : "sync",
+    const q = c.req.valid("query");
+    const result = await analysis.analyze(bytes, q.name, {
+      allowTiebreak: !q.no_tiebreak,
+      excludeNotes: q.exclude_notes,
+      baseline: q.baseline,
+      audioVia: q.batch_engine ? "batch" : "sync",
     });
     return c.json(result, result.ok ? 200 : 422);
   });
