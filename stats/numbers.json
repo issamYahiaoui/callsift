@@ -15,13 +15,13 @@
       "Python": 353
     },
     "evals": {
-      "Python": 2615,
+      "Python": 2743,
       "JSONL": 185
     }
   },
   "tsTests": 167,
   "tsLineCoverage": 74,
-  "testWallSec": 5.8,
+  "testWallSec": 6.7,
   "sidecarTests": 35,
   "dependencies": {
     "npm": 23,
@@ -33,6 +33,7 @@
   },
   "probe": {
     "clips": 182,
+    "commit": null,
     "fields": {
       "audio_quality": {
         "correct": 4,

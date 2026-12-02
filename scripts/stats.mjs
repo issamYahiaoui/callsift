@@ -163,8 +163,11 @@ function probeRun() {
   const okRows = rows.filter((r) => r.ok);
   const cost = okRows.map((r) => r.cost);
   const wall = okRows.map((r) => r.wall_ms);
+  const commits = [...new Set(rows.map((r) => r.commit).filter(Boolean))];
   return {
     clips: rows.length,
+    // Rows from eval/run_eval.py record the commit they ran at; older rows do not.
+    commit: commits.length === 1 ? commits[0].slice(0, 12) : null,
     fields: Object.fromEntries(Object.entries(fields).sort(([a], [b]) => a.localeCompare(b))),
     costUsd: { p50: pct(cost, 50), p95: pct(cost, 95) },
     wallMs: { p50: pct(wall, 50), p95: pct(wall, 95) },
@@ -216,7 +219,7 @@ function render(n, bench) {
     [
       "Accuracy per field (public data)",
       acc,
-      `committed probe run, ${n.probe.clips} clips from public corpora, prompt before generalisation ([report](eval/report-probe.md))`,
+      `committed probe run, ${n.probe.clips} clips from public corpora, ${n.probe.commit ? `run at commit \`${n.probe.commit}\`` : "prompt before generalisation"} ([report](eval/report-probe.md))`,
     ],
     [
       "Cost per call",
