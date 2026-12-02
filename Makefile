@@ -1,39 +1,39 @@
-# Thin wrapper over the npm scripts, uv and ruff. Needs Node 22, npm and uv.
+# Thin wrapper over the pnpm scripts, uv and ruff. Needs Node 22, pnpm (corepack enable) and uv.
 .PHONY: install dev dev-web lint format typecheck test check stats stats-check bench demo leak-scan
 
 RUFF := uvx ruff@0.16.9
 SIDECAR := cd apps/api/sidecar &&
 
 install:
-	npm ci
+	pnpm install --frozen-lockfile
 	$(SIDECAR) uv sync --locked
 
 # The Worker on the fake engines with the built dashboard: http://localhost:8787
 dev:
-	npm run build
-	npm run db:apply:local --workspace @callsift/api
-	npm run dev:api
+	pnpm build
+	pnpm --filter @callsift/api db:apply:local
+	pnpm dev:api
 
 # Next.js dev server for UI work (run `make dev` alongside for the API).
 dev-web:
-	npm run dev:web
+	pnpm dev:web
 
 lint:
-	npm run lint
+	pnpm lint
 	$(RUFF) check .
 	$(RUFF) format --check .
 
 format:
-	npm run format
+	pnpm format
 	$(RUFF) format .
 	$(RUFF) check --fix .
 
 typecheck:
-	npm run typecheck
+	pnpm typecheck
 	$(SIDECAR) uv run --locked pyright
 
 test:
-	npm run test
+	pnpm test
 	$(SIDECAR) uv run --locked pytest -q
 
 check: lint typecheck test
@@ -47,11 +47,11 @@ stats-check:
 
 # Processing overhead per call against fakes with a fixed delay -> bench/results.json
 bench:
-	npx tsx apps/api/bench/overhead.ts
+	pnpm exec tsx apps/api/bench/overhead.ts
 	node scripts/stats.mjs
 
 demo:
-	npm run demo
+	pnpm demo
 
 leak-scan:
 	scripts/leak-scan.sh

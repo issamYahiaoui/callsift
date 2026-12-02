@@ -5,7 +5,7 @@
 // fusion, validation and accounting. Warm-up first, monotonic clock, raw samples
 // written beside the summary.
 //
-//   npx tsx apps/api/bench/overhead.ts [out.json]
+//   pnpm exec tsx apps/api/bench/overhead.ts [out.json]
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";

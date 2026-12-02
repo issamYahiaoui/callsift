@@ -34,14 +34,14 @@ from contextlib import asynccontextmanager
 from importlib.metadata import version
 from typing import Annotated
 
-import decode
-import engine
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
-from schemas import SCHEMA_VERSION, ErrorBody, Health, HealthModels, SidecarSignals
-from settings import Settings
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from callsift_sidecar import decode, engine
+from callsift_sidecar.schemas import SCHEMA_VERSION, ErrorBody, Health, HealthModels, SidecarSignals
+from callsift_sidecar.settings import Settings
 
 # SCHEMA_VERSION is re-exported for callers and tests that pin the wire version.
 __all__ = ["SCHEMA_VERSION", "app", "create_app", "main"]

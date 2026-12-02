@@ -16,7 +16,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 # The binding standards, the spec and this scan describe the sanitisation itself;
 # lockfiles hold only registry metadata.
-EXCLUDE=(':!package-lock.json' ':!**/uv.lock' ':!STANDARDS.md' ':!SPEC.md' ':!docs/leak-scan.md' ':!scripts/leak-scan.sh')
+EXCLUDE=(':!pnpm-lock.yaml' ':!**/uv.lock' ':!STANDARDS.md' ':!SPEC.md' ':!docs/leak-scan.md' ':!scripts/leak-scan.sh')
 status=0
 
 report() {

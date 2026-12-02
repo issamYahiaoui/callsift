@@ -3,7 +3,7 @@
 # walkthrough video (docs/walkthrough.mp4) from scratch: builds the dashboard,
 # starts the Worker locally on the fake engines with an empty database, drives the
 # real UI with Playwright (demo/record.mjs), and encodes the recordings with ffmpeg.
-# Needs Node, ffmpeg and a Playwright Chromium. No API keys, no network calls.
+# Needs Node, ffmpeg and a Playwright Chromium (or DEMO_CHROMIUM=/path/to/chrome). No API keys, no network calls.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
@@ -11,11 +11,11 @@ PORT="${DEMO_PORT:-8799}"
 trap 'kill "${WRANGLER_PID:-0}" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 
 "$ROOT/demo/make-clips.sh" "$WORK/in" >/dev/null
-[[ -f "$ROOT/apps/web/out/index.html" && -z "${DEMO_REBUILD:-}" ]] || npm run build --prefix "$ROOT" >/dev/null
+[[ -f "$ROOT/apps/web/out/index.html" && -z "${DEMO_REBUILD:-}" ]] || pnpm -C "$ROOT" build >/dev/null
 
 cd "$ROOT/apps/api"
-npx wrangler d1 migrations apply callsift-db --local --persist-to "$WORK/state" >/dev/null
-npx wrangler dev --local --port "$PORT" --persist-to "$WORK/state" \
+pnpm exec wrangler d1 migrations apply callsift-db --local --persist-to "$WORK/state" >/dev/null
+pnpm exec wrangler dev --local --port "$PORT" --persist-to "$WORK/state" \
   --var ENGINE_MODE:fake --var AUTH_USERNAME:demo --var AUTH_PASSWORD:demo-password \
   --var SESSION_SECRET:demo-only-session-secret-not-for-production \
   > "$WORK/wrangler.log" 2>&1 &

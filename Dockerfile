@@ -7,18 +7,24 @@
 FROM node:22-bookworm-slim
 WORKDIR /app
 ENV WRANGLER_SEND_METRICS=false CI=true
-COPY package.json package-lock.json ./
+# workerd refuses to start without system CA certificates, which the slim image lacks.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+# pnpm comes from the npm registry at the version package.json pins.
+RUN npm install -g pnpm@11.29.0 --no-audit --no-fund
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/core/package.json packages/core/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
-RUN npm ci --no-audit --no-fund
+RUN pnpm install --frozen-lockfile
 COPY tsconfig.json ./
 COPY packages packages
 COPY apps/web apps/web
 COPY apps/api apps/api
-RUN npm run build
+RUN pnpm build
 WORKDIR /app/apps/api
-RUN npx wrangler d1 migrations apply callsift-db --local
+RUN pnpm exec wrangler d1 migrations apply callsift-db --local
 EXPOSE 8787
 # Credentials come from the environment (docker-compose.yml); .dev.vars is not copied.
-CMD ["sh", "-c", "exec npx wrangler dev --local --ip 0.0.0.0 --port 8787 --var ENGINE_MODE:${ENGINE_MODE:-fake} --var AUTH_USERNAME:${AUTH_USERNAME:-demo} --var AUTH_PASSWORD:${AUTH_PASSWORD:-change-me} --var SESSION_SECRET:${SESSION_SECRET:-change-me-to-a-long-random-string}"]
+CMD ["sh", "-c", "exec pnpm exec wrangler dev --local --ip 0.0.0.0 --port 8787 --var ENGINE_MODE:${ENGINE_MODE:-fake} --var AUTH_USERNAME:${AUTH_USERNAME:-demo} --var AUTH_PASSWORD:${AUTH_PASSWORD:-change-me} --var SESSION_SECRET:${SESSION_SECRET:-change-me-to-a-long-random-string}"]

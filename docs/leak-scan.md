@@ -14,7 +14,7 @@ LEAK_DENYLIST=~/private/denylist scripts/leak-scan.sh  # plus the original names
 
 The script scans every tracked file with `git grep` and exits non-zero on any finding.
 `STANDARDS.md`, `SPEC.md`, this page and the script itself are excluded, because they
-describe the sanitisation. Lockfiles (`package-lock.json`, `uv.lock`) are excluded because
+describe the sanitisation. Lockfiles (`pnpm-lock.yaml`, `uv.lock`) are excluded because
 they contain only registry metadata.
 
 The original project name and client identifiers cannot be committed as a denylist

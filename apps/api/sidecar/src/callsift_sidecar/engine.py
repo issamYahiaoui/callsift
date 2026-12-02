@@ -12,13 +12,9 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-import decode
-import dnsmos
-import osd
-import sessions
-import yamnet
-from schemas import DecodeFacts, Dnsmos, Overlap, Ser, SidecarSignals, Yamnet
-from settings import Settings
+from callsift_sidecar import decode, dnsmos, osd, sessions, yamnet
+from callsift_sidecar.schemas import DecodeFacts, Dnsmos, Overlap, Ser, SidecarSignals, Yamnet
+from callsift_sidecar.settings import Settings
 
 SER_DISABLED = "disabled (SIDECAR_SER != 1)"
 
@@ -67,7 +63,7 @@ class Models:
             return None
         if self.ser is None and self.ser_error is None:
             try:
-                import ser  # local module
+                from callsift_sidecar import ser
 
                 self.ser = ser.load(
                     self.settings.models_dir / "ser-odyssey-wavlm", self.settings.threads
@@ -136,7 +132,7 @@ def analyze(models: Models, raw: bytes, want_ser: bool) -> SidecarSignals:
             if head is None:
                 out.ser_error = models.ser_error or "not loaded"
             else:
-                import ser  # local module
+                from callsift_sidecar import ser
 
                 out.ser = Ser.model_validate(ser.predict(head, pcm))
     elif want_ser:

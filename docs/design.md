@@ -34,7 +34,7 @@ Browser (Next.js static export, React, strict CSP with build-time script hashes)
         └── Container (optional, off): acoustic sidecar — DNSMOS, YAMNet, pyannote OSD
 ```
 
-npm-workspaces monorepo. Layering: a pure core (`packages/core`: contract, fusion, manifest, export, errors; no platform imports), adapters with narrow dependencies (`gemini` takes an API key, `whisper`/`textvote` take an inference binding), repositories that own all SQL, thin controllers, thin orchestration, one composition root. The output contract is a single Zod schema from which the TypeScript type, the runtime validator and the model's `responseSchema` are generated, so the three cannot disagree.
+pnpm-workspaces monorepo. Layering: a pure core (`packages/core`: contract, fusion, manifest, export, errors; no platform imports), adapters with narrow dependencies (`gemini` takes an API key, `whisper`/`textvote` take an inference binding), repositories that own all SQL, thin controllers, thin orchestration, one composition root. The output contract is a single Zod schema from which the TypeScript type, the runtime validator and the model's `responseSchema` are generated, so the three cannot disagree.
 
 **Per-clip flow:** magic-byte container sniff (PDFs and text fail cleanly) → Whisper and Gemini-audio in parallel, with Opus container statistics read from the bytes alongside (bitrate, bandwidth mix, no decode) → Llama text vote on the transcript → rule fusion → optional tiebreak (hard tone disagreement only, clips ≥ 45 s, ≤ 15% of a batch) → strict schema validation and consistency repairs → canonical 9-field JSON.
 

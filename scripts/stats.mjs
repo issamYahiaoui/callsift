@@ -62,8 +62,9 @@ function typescriptTests() {
       const report = join(dir, `${ws.replace("/", "-")}.json`);
       const cov = join(dir, `${ws.replace("/", "-")}-cov`);
       run(
-        "npx",
+        "pnpm",
         [
+          "exec",
           "vitest",
           "run",
           "--reporter=json",
@@ -124,10 +125,14 @@ function workerBundle() {
   const madeAssets = !existsSync(assets);
   if (madeAssets) mkdirSync(assets, { recursive: true });
   try {
-    run("npx", ["wrangler", "deploy", "--dry-run", "--containers-rollout=none", "--outdir", dir], {
-      cwd: join(ROOT, "apps/api"),
-      stdio: ["ignore", "ignore", "ignore"],
-    });
+    run(
+      "pnpm",
+      ["exec", "wrangler", "deploy", "--dry-run", "--containers-rollout=none", "--outdir", dir],
+      {
+        cwd: join(ROOT, "apps/api"),
+        stdio: ["ignore", "ignore", "ignore"],
+      },
+    );
     const js = readFileSync(join(dir, "index.js"));
     return { bytes: js.length, gzipBytes: gzipSync(js, { level: 9 }).length };
   } finally {
