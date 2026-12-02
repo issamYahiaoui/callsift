@@ -1,5 +1,5 @@
 # Thin wrapper over the pnpm scripts, uv and ruff. Needs Node 22, pnpm (corepack enable) and uv.
-.PHONY: install dev dev-web lint format typecheck test check stats stats-check bench demo leak-scan
+.PHONY: install dev dev-web obs lint format typecheck test check stats stats-check bench demo leak-scan
 
 RUFF := uvx ruff@0.16.9
 SIDECAR := cd apps/api/sidecar &&
@@ -17,6 +17,11 @@ dev:
 # Next.js dev server for UI work (run `make dev` alongside for the API).
 dev-web:
 	pnpm dev:web
+
+# The compose stack plus Grafana/Tempo/Loki (grafana/otel-lgtm) on http://localhost:3000,
+# with the Worker exporting traces to it. Telemetry is off in every other target.
+obs:
+	OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318 docker compose --profile obs up --build
 
 lint:
 	pnpm lint

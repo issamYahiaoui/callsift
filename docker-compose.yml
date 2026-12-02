@@ -2,6 +2,11 @@
 # running the real Worker code in workerd with local D1, R2 and Workflows and the
 # deterministic fake engines (no API keys).
 #
+# `make obs` (OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318 docker compose
+# --profile obs up) also starts Grafana with Tempo, Loki and Prometheus on
+# http://localhost:3000 (admin/admin) and points the Worker's traces at it. Without
+# that variable the Worker exports nothing (STANDARDS 4.7).
+#
 # `docker compose --profile sidecar up` also starts the acoustic sidecar image on
 # :8080 for working on it directly. The Worker reaches it through a Cloudflare
 # Container binding, which wrangler's local mode does not run, so ACOUSTIC_SIDECAR
@@ -16,6 +21,7 @@ services:
       AUTH_USERNAME: ${AUTH_USERNAME:-demo}
       AUTH_PASSWORD: ${AUTH_PASSWORD:-change-me}
       SESSION_SECRET: ${SESSION_SECRET:-change-me-to-a-long-random-string}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     healthcheck:
       test:
         [
@@ -34,3 +40,10 @@ services:
     build: apps/api/sidecar
     ports:
       - "8080:8080"
+
+  otel-lgtm:
+    profiles: [obs]
+    image: grafana/otel-lgtm:0.41.2
+    ports:
+      - "3000:3000" # Grafana
+      - "4318:4318" # OTLP/HTTP
