@@ -193,7 +193,7 @@ Without Docker, the sidecar is a uv project (FastAPI, Python 3.12). ffmpeg must 
 cd apps/api/sidecar
 uv sync
 uv run pyright && uv run pytest -q
-SIDECAR_MODELS=/path/to/models uv run uvicorn server:app --port 8080
+SIDECAR_MODELS=/path/to/models uv run uvicorn callsift_sidecar.server:app --port 8080
 ```
 
 ## Roadmap

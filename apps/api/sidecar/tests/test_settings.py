@@ -5,8 +5,8 @@ from __future__ import annotations
 import pathlib
 
 import pytest
+from callsift_sidecar.settings import Settings
 from pydantic import ValidationError
-from settings import Settings
 
 ENV_VARS = (
     "SIDECAR_MODELS",

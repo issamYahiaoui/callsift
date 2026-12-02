@@ -5,7 +5,7 @@ import { Container } from "@cloudflare/containers";
 import type { Env } from "./container";
 
 export class AcousticSidecar extends Container<Env> {
-  /** The port server.py listens on. */
+  /** The port the sidecar (callsift_sidecar/server.py) listens on. */
   override defaultPort = 8080;
 
   /**

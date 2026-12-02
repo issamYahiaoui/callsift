@@ -23,23 +23,29 @@ dev = [
   "pyright==1.1.414",
 ]
 
-[tool.uv]
-# Not a distributable package: the modules sit flat next to the Dockerfile.
-package = false
+[build-system]
+# uv's own backend; its upper bound follows uv's versioning policy.
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
 
 [tool.pytest.ini_options]
-# The modules sit flat in this directory (that is how the image runs them).
-pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.pyright]
 pythonVersion = "3.12"
 venvPath = "."
 venv = ".venv"
-include = ["."]
+include = ["src", "tests", "fetch_models.py"]
 exclude = [".venv", "**/__pycache__"]
 # Strict for the HTTP edge, its config, its wire models, the engine and the tests;
 # the numeric model wrappers pass ONNX sessions and numpy arrays whose upstream
 # types are partly unknown, so they get the standard checks.
 typeCheckingMode = "standard"
-strict = ["server.py", "settings.py", "schemas.py", "engine.py", "tests"]
+strict = [
+  "src/callsift_sidecar/__init__.py",
+  "src/callsift_sidecar/server.py",
+  "src/callsift_sidecar/settings.py",
+  "src/callsift_sidecar/schemas.py",
+  "src/callsift_sidecar/engine.py",
+  "tests",
+]

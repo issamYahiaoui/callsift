@@ -35,8 +35,9 @@ RUN apt-get update \
 # uv itself is pinned and comes from PyPI, the same registry as every dependency.
 RUN pip install --no-cache-dir "uv==0.13.10"
 COPY pyproject.toml uv.lock .python-version ./
-# --locked: fail the build if uv.lock is out of date with pyproject.toml.
-RUN uv sync --locked --no-dev --no-cache
+# Dependencies first, in their own layer; the package itself is installed below
+# once its sources are copied. --locked: fail if uv.lock is out of date.
+RUN uv sync --locked --no-dev --no-cache --no-install-project
 
 # ---------- models: pinned weights, verified, no runtime downloads ----------
 FROM base AS models
@@ -47,9 +48,9 @@ RUN SIDECAR_MODELS=/models python fetch_models.py $( [ "$WITH_SER" = "1" ] && ec
 
 # ---------- test: the same runtime plus the dev group (never shipped) ----------
 FROM base AS test
+COPY src ./src
 RUN uv sync --locked --no-cache
 COPY --from=models /models /models
-COPY *.py ./
 COPY tests ./tests
 ENV SIDECAR_MODELS=/models
 # Fixtures are bind-mounted at /fixtures; tests skip cleanly when they are absent.
@@ -69,10 +70,13 @@ RUN if [ "$WITH_SER" = "1" ]; then \
       uv pip install --no-cache --index-strategy unsafe-best-match -r requirements-ser.txt; \
     fi
 COPY --from=models /models /models
-COPY *.py ./
+# The package goes into the venv as a regular (non-editable) install; --inexact
+# keeps the stage-2 packages installed above.
+COPY src ./src
+RUN uv sync --locked --no-dev --no-cache --no-editable --inexact && rm -rf src
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=4).status==200 else 1)"
 # One worker: the app serialises analysis anyway (one clip at a time, see server.py).
-CMD ["sh", "-c", "exec uvicorn server:app --host 0.0.0.0 --port \"$PORT\""]
+CMD ["sh", "-c", "exec uvicorn callsift_sidecar.server:app --host 0.0.0.0 --port \"$PORT\""]

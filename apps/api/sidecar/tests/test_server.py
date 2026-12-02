@@ -32,9 +32,9 @@ from collections.abc import Iterator
 from typing import Any
 
 import pytest
-import server
+from callsift_sidecar import server
+from callsift_sidecar.settings import Settings
 from fastapi.testclient import TestClient
-from settings import Settings
 
 FIXTURES = pathlib.Path(os.environ.get("SIDECAR_FIXTURES", "/fixtures"))
 MODEL_FILES = (

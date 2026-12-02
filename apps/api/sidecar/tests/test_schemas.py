@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from schemas import DecodeFacts, Ser, SidecarSignals, Yamnet
+from callsift_sidecar.schemas import DecodeFacts, Ser, SidecarSignals, Yamnet
 
 DECODE: dict[str, Any] = {
     "durationSec": 3.0,
