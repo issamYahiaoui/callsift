@@ -5,7 +5,7 @@ import { toBase64 } from "@callsift/core";
 import type { AnalysisEngine, EngineInput, EngineOutcome } from "@callsift/core";
 import type { AcousticSignals } from "@callsift/core";
 
-const MODEL = "@cf/openai/whisper-large-v3-turbo";
+export const WHISPER_MODEL = "@cf/openai/whisper-large-v3-turbo";
 const COST_PER_MIN = 0.00051; // developers.cloudflare.com/workers-ai/platform/pricing
 const INTERRUPTION_SEC = 0.15; // segment starting this soon after the last = talk-over
 
@@ -33,7 +33,7 @@ export class WhisperAcousticEngine implements AnalysisEngine<AcousticSignals> {
     const started = Date.now();
     try {
       // vad_filter is a first-party parameter — Whisper hallucinates on silence without it.
-      const out = (await this.ai.run(MODEL, {
+      const out = (await this.ai.run(WHISPER_MODEL, {
         audio: toBase64(bytes),
         vad_filter: true,
       })) as WhisperResponse;

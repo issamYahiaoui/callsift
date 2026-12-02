@@ -2,7 +2,7 @@
 // the service layer never learns which vendor is behind it.
 import { toBase64 } from "@callsift/core";
 import { geminiResponseSchema } from "./gemini-schema";
-import type { AnalysisEngine, EngineInput, EngineOutcome } from "@callsift/core";
+import type { AnalysisEngine, EngineInput, EngineOutcome, TokenUsage } from "@callsift/core";
 import { AudioVerdictSchema, type AudioVerdict } from "@callsift/core";
 
 /** Contract C4: every provider call takes a key and a base URL, so pointing the
@@ -223,6 +223,17 @@ type GenerateContentResponse = {
   usageMetadata?: Usage;
 };
 
+/** Gemini bills reasoning tokens as output, so they count towards outputTokens. */
+export function tokenUsage(u: Usage, audioTokens: number): TokenUsage {
+  const reasoning = u.thoughtsTokenCount ?? 0;
+  return {
+    inputTokens: u.promptTokenCount ?? 0,
+    outputTokens: (u.candidatesTokenCount ?? 0) + reasoning,
+    ...(audioTokens ? { audioInputTokens: audioTokens } : {}),
+    ...(reasoning ? { reasoningOutputTokens: reasoning } : {}),
+  };
+}
+
 /** Validate one model response into an outcome; identical for sync and batch. */
 function parseResponse(
   resp: GenerateContentResponse,
@@ -257,6 +268,7 @@ function parseResponse(
     data: parsed.data,
     ms: Date.now() - t0,
     costUsd: costUsdFor(model, u, via),
+    usage: tokenUsage(u, audioTokens),
     meta: { model, audioTokens, via },
   };
 }

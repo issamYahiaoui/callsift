@@ -157,6 +157,23 @@ export type EngineInput = {
   excludeNotes?: string[]; // eval: drop prompt worked examples by key
 };
 
+/** Token counts as the provider reports them; absent when it reports none. */
+export type TokenUsage = {
+  inputTokens: number;
+  outputTokens: number;
+  /** Included in inputTokens. */
+  audioInputTokens?: number;
+  /** Included in outputTokens (billed at the output rate). */
+  reasoningOutputTokens?: number;
+};
+
 export type EngineOutcome<T> =
-  | { ok: true; data: T; ms: number; costUsd: number; meta?: Record<string, unknown> }
+  | {
+      ok: true;
+      data: T;
+      ms: number;
+      costUsd: number;
+      usage?: TokenUsage;
+      meta?: Record<string, unknown>;
+    }
   | { ok: false; error: string; ms: number; costUsd: number };

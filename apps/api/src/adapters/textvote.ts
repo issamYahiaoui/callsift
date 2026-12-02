@@ -1,12 +1,13 @@
 // Independent tone vote from the transcript alone (Meta Llama on Workers AI).
 // Deliberately a different model lineage from the audio engine: de-correlated
 // failure modes are what make the cross-check meaningful.
-import type { AnalysisEngine, EngineInput, EngineOutcome } from "@callsift/core";
+import { z } from "zod";
+import type { AnalysisEngine, EngineInput, EngineOutcome, TokenUsage } from "@callsift/core";
 import { TextVerdictSchema, type TextVerdict } from "@callsift/core";
 
 // 3.3-70b replaced scout-17b after scout produced unstable votes (bogus
 // "frustrated" on a satisfied call, 0.4-confidence on an obvious neutral).
-const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+export const LLAMA_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const COST_PER_CALL = 0.00031; // ~600 in @ $0.29/M + 60 out @ $2.25/M (Workers AI)
 const MAX_TRANSCRIPT_CHARS = 6000;
 
@@ -38,7 +39,7 @@ export class LlamaTextEngine implements AnalysisEngine<TextVerdict> {
       costUsd: 0,
     });
     try {
-      const out = await this.ai.run(MODEL, {
+      const out = await this.ai.run(LLAMA_MODEL, {
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           {
@@ -51,7 +52,13 @@ export class LlamaTextEngine implements AnalysisEngine<TextVerdict> {
       });
       const parsed = parseVerdict(out);
       return parsed
-        ? { ok: true, data: parsed, ms: Date.now() - started, costUsd: COST_PER_CALL }
+        ? {
+            ok: true,
+            data: parsed,
+            ms: Date.now() - started,
+            costUsd: COST_PER_CALL,
+            usage: parseUsage(out),
+          }
         : fail("no valid JSON verdict in model response");
     } catch (e) {
       return fail(`llama: ${String(e).slice(0, 200)}`);
@@ -94,4 +101,16 @@ function normalizeTone(v: unknown): unknown {
     tone: String(o?.tone ?? "").toLowerCase(),
     intensity: String(o?.intensity ?? "").toLowerCase(),
   };
+}
+
+/** Workers AI text models report OpenAI-style usage; older responses omit it. */
+const WorkersAiUsage = z.object({
+  usage: z.object({ prompt_tokens: z.number(), completion_tokens: z.number() }),
+});
+
+export function parseUsage(out: unknown): TokenUsage | undefined {
+  const parsed = WorkersAiUsage.safeParse(out);
+  if (!parsed.success) return undefined;
+  const { prompt_tokens, completion_tokens } = parsed.data.usage;
+  return { inputTokens: prompt_tokens, outputTokens: completion_tokens };
 }
