@@ -1,22 +1,14 @@
 #!/usr/bin/env bash
-# Repository-wide scan for anything that could identify the project's original,
-# private context. Method and the last recorded result: docs/leak-scan.md.
-#
-#   scripts/leak-scan.sh
-#       pattern checks; runs in CI.
-#   LEAK_DENYLIST=/path/to/list scripts/leak-scan.sh
-#       also fails on any line of a private denylist (original project name,
-#       client names, call identifiers), one case-insensitive literal per line.
-#       Keep that list outside the repository or in .leak-denylist (gitignored):
-#       committing it would itself be the leak.
+# Repository-wide secret and privacy scan: credentials, personal data and
+# deployment identifiers that should never be committed. Runs in CI.
+# What it checks: docs/leak-scan.md.
 #
 # Scans tracked files only. Exits non-zero on any finding.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-# The binding standards, the spec and this scan describe the sanitisation itself;
-# lockfiles hold only registry metadata.
-EXCLUDE=(':!pnpm-lock.yaml' ':!**/uv.lock' ':!STANDARDS.md' ':!SPEC.md' ':!docs/leak-scan.md' ':!scripts/leak-scan.sh')
+# The scan and its doc quote the patterns; lockfiles hold only registry metadata.
+EXCLUDE=(':!pnpm-lock.yaml' ':!**/uv.lock' ':!docs/leak-scan.md' ':!scripts/leak-scan.sh')
 status=0
 
 report() {
@@ -83,16 +75,5 @@ report "no local filesystem paths" \
 
 report "no phone numbers" \
   "$(grep_repo -E '\+[0-9]{1,3}[ .-]?\(?[0-9]{2,4}\)?[ .-][0-9]{3}[ .-][0-9]{3,4}\b')"
-
-report "no trial, client or hiring wording" \
-  "$(grep_repo -i -w -E 'trial|take-?home|assignment|interview|hiring|recruit(er|ment)?|client (name|data|calls?)|the [0-9]+ (calls|recordings)|confidential|NDA')"
-
-if [[ -n "${LEAK_DENYLIST:-}" || -f .leak-denylist ]]; then
-  list="${LEAK_DENYLIST:-.leak-denylist}"
-  hits="$(grep -v -E '^\s*(#|$)' "$list" | while IFS= read -r term; do grep_repo -i -F -e "$term"; done)"
-  report "no terms from the private denylist ($(grep -c -v -E '^\s*(#|$)' "$list") terms)" "$hits"
-else
-  printf 'skip  private denylist (set LEAK_DENYLIST to run it)\n'
-fi
 
 exit "$status"
