@@ -6,8 +6,8 @@ Read `STANDARDS.md` first; it applies to everything here.
 
 **Pitch.** Classify call recordings into a strict QA schema using several engines fused by deterministic rules, with reproducible evals.
 
-**Why it exists.** Issam's working audio-pipeline project, and the portfolio's audio-pipeline
-and evals piece.
+**Why it exists.** A working audio pipeline with evals: several engines, deterministic fusion,
+and numbers anyone can reproduce from public data.
 
 **Stack.** TypeScript monorepo: pure domain package, Hono API on Cloudflare Workers, Next.js web, Python sidecar and Python evals. It keeps this stack.
 
