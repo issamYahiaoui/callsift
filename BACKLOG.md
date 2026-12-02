@@ -12,10 +12,10 @@ ticked. New ideas go at the bottom.
 - [ ] **`docker compose --profile obs` with `grafana/otel-lgtm` and a dashboard in `ops/grafana/` (STANDARDS 4.7).**
   Why: the standard asks for a provisioned dashboard per backend, linked from the README.
   Check: `docker compose --profile obs up` shows latency, time to first token, tokens, cost and tool error rate for a demo batch; eval runs emit `gen_ai.evaluation.result` events with the git commit.
-- [ ] **Move the workspaces from npm to pnpm (STANDARDS 4.3).**
+- [x] **Move the workspaces from npm to pnpm (STANDARDS 4.3).**
   Why: the series standard is pnpm; this repo still uses npm workspaces.
   Check: `pnpm-workspace.yaml` and `pnpm-lock.yaml` replace `package-lock.json`, internal packages use `workspace:*`, CI, the Dockerfile, the release job and the Makefile use pnpm, and `make check`, `make demo` and `make stats-check` pass.
-- [ ] **Sidecar to a `src/callsift_sidecar/` package layout (STANDARDS 4.2).**
+- [x] **Sidecar to a `src/callsift_sidecar/` package layout (STANDARDS 4.2).**
   Why: the sidecar is a flat module directory, which the standard does not allow.
   Check: `uv run pytest`, `uv run pyright` and the Docker test target pass with the package layout, and the image runs `uvicorn callsift_sidecar.server:app`.
 - [ ] **Report the sidecar image size in the numbers table (STANDARDS 4.13).**
