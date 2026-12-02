@@ -36,9 +36,9 @@ grep_repo() {
 # Hosts a URL may point at: public datasets, model hubs, vendor docs, papers,
 # and the series' own repositories. A new host is added here deliberately.
 ALLOWED_HOSTS=(
-  localhost 127.0.0.1 sidecar
+  localhost 127.0.0.1 sidecar otel-lgtm
   github.com raw.githubusercontent.com media.githubusercontent.com codeload.github.com api.github.com
-  huggingface.co registry.npmjs.org pypi.org download.pytorch.org img.shields.io
+  huggingface.co registry.npmjs.org www.npmjs.com pypi.org download.pytorch.org img.shields.io
   developers.cloudflare.com generativelanguage.googleapis.com ai.google.dev
   developers.openai.com www.alibabacloud.com x.ai nextjs.org www.pyannote.ai docs.pyannote.ai
   aws.amazon.com cloud.google.com www.assemblyai.com
