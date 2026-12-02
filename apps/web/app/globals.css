@@ -8,9 +8,8 @@
 /* ============================================================================
    "INK & WASH" (v2) — monochrome ink-on-white chrome; colour arrives ONLY
    through the four wash gradients and gradient-clipped accent text.
-   Token values are lifted from the design system's reference implementation
-   (qalyb apps/app globals.css); the structure is mapped onto this repo's
-   shadcn token set so components keep their existing APIs.
+   The tokens are mapped onto this repo's shadcn token set so components
+   keep their existing APIs.
 
    The one rule: the chrome is never tinted. Every button fill, border, ring
    and icon tile is ink #181E25. Semantic colour is admitted only where it
