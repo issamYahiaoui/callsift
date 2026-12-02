@@ -13,14 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version from packageManager in package.json
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint # ESLint + Prettier check
-      - run: npm run typecheck
-      - run: npm run test
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint # ESLint + Prettier check
+      - run: pnpm typecheck
+      - run: pnpm test
 
   python:
     name: lint (Python)
@@ -75,10 +76,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version from packageManager in package.json
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
       - uses: actions/setup-go@v7
         with:
           go-version: stable
@@ -87,12 +89,12 @@ jobs:
           version: "0.13.10"
           python-version: "3.12"
           working-directory: apps/api/sidecar
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
       - run: go install github.com/boyter/scc/v3@v3.6.0
       # Fails when the README's "By the numbers" table no longer matches a fresh measurement.
       - run: PATH="$PATH:$(go env GOPATH)/bin" make stats-check
       # The overhead benchmark runs on every build; its raw samples are kept as an artifact.
-      - run: npx tsx apps/api/bench/overhead.ts "$RUNNER_TEMP/bench.json"
+      - run: pnpm exec tsx apps/api/bench/overhead.ts "$RUNNER_TEMP/bench.json"
       - uses: actions/upload-artifact@v7
         with:
           name: bench
