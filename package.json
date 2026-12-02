@@ -1,21 +1,17 @@
 {
   "name": "callsift",
   "private": true,
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
   "scripts": {
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write . && eslint . --fix",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
-    "check": "npm run lint && npm run typecheck && npm run test",
-    "build": "npm run build --workspace @callsift/web",
-    "deploy": "npm run check && npm run build && npm run deploy --workspace @callsift/api",
-    "dev:api": "npm run dev --workspace @callsift/api",
-    "dev:web": "npm run dev --workspace @callsift/web",
-    "db:apply": "npm run db:apply --workspace @callsift/api",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "build": "pnpm --filter @callsift/web build",
+    "deploy": "pnpm check && pnpm build && pnpm --filter @callsift/api deploy",
+    "dev:api": "pnpm --filter @callsift/api dev",
+    "dev:web": "pnpm --filter @callsift/web dev",
+    "db:apply": "pnpm --filter @callsift/api db:apply",
     "demo": "demo/run.sh"
   },
   "devDependencies": {
@@ -36,5 +32,9 @@
     "tsx": "^4.23.15",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.74.0"
+  },
+  "packageManager": "pnpm@11.29.0",
+  "engines": {
+    "node": ">=22"
   }
 }

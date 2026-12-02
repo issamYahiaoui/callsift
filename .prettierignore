@@ -2,7 +2,7 @@ node_modules/
 .next/
 out/
 .wrangler/
-package-lock.json
+pnpm-lock.yaml
 eval/
 apps/api/sidecar/
 apps/web/next-env.d.ts

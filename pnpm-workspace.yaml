@@ -1,0 +1,11 @@
+packages:
+  - packages/*
+  - apps/*
+
+# pnpm runs no dependency install scripts unless listed here (strictDepBuilds).
+# These ship native binaries through postinstall.
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: true
+  unrs-resolver: true

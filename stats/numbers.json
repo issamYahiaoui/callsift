@@ -21,15 +21,15 @@
   },
   "tsTests": 158,
   "tsLineCoverage": 73.6,
-  "testWallSec": 3.9,
+  "testWallSec": 5,
   "sidecarTests": 35,
   "dependencies": {
     "npm": 21,
     "python": 6
   },
   "workerBundle": {
-    "bytes": 1239057,
-    "gzipBytes": 226847
+    "bytes": 1244674,
+    "gzipBytes": 227426
   },
   "probe": {
     "clips": 182,

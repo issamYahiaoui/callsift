@@ -14,7 +14,7 @@
     "dev:live": "wrangler dev"
   },
   "dependencies": {
-    "@callsift/core": "*",
+    "@callsift/core": "workspace:*",
     "@cloudflare/containers": "^0.3.7",
     "@hono/zod-validator": "^0.9.1",
     "drizzle-orm": "^0.45.4",
