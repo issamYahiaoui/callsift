@@ -105,7 +105,7 @@ observability pack.
 
 ### 4.10 Working rules for the implementing agent
 
-- The repo is private. Do not change its visibility. Do not publish to npm, PyPI, crates.io or any registry. Never deploy or create cloud resources from the session itself; deployment happens only in CI (4.12).
+- Do not change the repo's visibility or settings. Do not publish to npm, PyPI, crates.io or any registry. Never deploy or create cloud resources from the session itself; deployment happens only in CI (4.12).
 - Standards change over time. At the start of every run, check the existing code against this file. If it breaks a rule (for example an ORM or validation library that is no longer allowed, or a missing release or deploy workflow), bring it in line first, in this run, then continue with the milestone.
 - How much to do in a run is set by the two phases in 4.16: while the repo is not yet deliverable, finish as many milestones as the run allows; after that, one backlog item per run. The note at the top of `ROADMAP.md` about one milestone per session no longer applies.
 - Branch: if `build` exists on the remote, check it out and merge `origin/main` into it; otherwise create `build` from `origin/main`. Commit there in small conventional commits, tick the milestone in `ROADMAP.md`, push, and open a pull request from `build` to `main` if none is open.
