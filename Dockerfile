@@ -7,6 +7,10 @@
 FROM node:22-bookworm-slim
 WORKDIR /app
 ENV WRANGLER_SEND_METRICS=false CI=true
+# workerd refuses to start without system CA certificates, which the slim image lacks.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 # pnpm comes from the npm registry at the version package.json pins.
 RUN npm install -g pnpm@11.29.0 --no-audit --no-fund
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
