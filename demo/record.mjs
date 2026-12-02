@@ -88,7 +88,9 @@ async function run(page, { pace, captions }) {
 }
 
 async function record(name, opts) {
-  const browser = await chromium.launch();
+  // DEMO_CHROMIUM points at an already installed Chromium when Playwright's own build is absent.
+  const executablePath = process.env.DEMO_CHROMIUM || undefined;
+  const browser = await chromium.launch({ executablePath });
   const context = await browser.newContext({
     viewport: SIZE,
     recordVideo: { dir: join(out, name), size: SIZE },
