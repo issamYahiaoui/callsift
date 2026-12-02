@@ -10,6 +10,7 @@ import { toCsv, toDiagnosticsCsv, toResultsJson } from "@callsift/core";
 import { authMiddleware, clearCookie, mintCookie, safeEqual } from "./session";
 import { AnalyzeQuery, CreateBatchBody, LoginBody } from "./schemas";
 import { validate } from "./validate";
+import { errorFields, log } from "../log";
 
 type Ctx = { Bindings: Env; Variables: { di: Container } };
 
@@ -143,6 +144,7 @@ export function createApi(): Hono<Ctx> {
       baseline: q.baseline,
       audioVia: q.batch_engine ? "batch" : "sync",
     });
+    log("info", "analyze-one finished", { ok: result.ok, bytes: bytes.length });
     return c.json(result, result.ok ? 200 : 422);
   });
 
@@ -151,7 +153,7 @@ export function createApi(): Hono<Ctx> {
   // Domain errors carry their own status; everything else is a 500.
   api.onError((err, c) => {
     if (err instanceof AppError) return jsonError(c, err.status as 400, err.code, err.message);
-    console.error("unhandled", err);
+    log("error", "unhandled error", { path: c.req.path, ...errorFields(err) });
     return jsonError(c, 500, "internal", "Unexpected server error");
   });
 

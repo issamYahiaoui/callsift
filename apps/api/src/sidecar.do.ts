@@ -3,6 +3,7 @@
 // the Python service) and no fusion logic (that is packages/core/src/fusion.ts).
 import { Container } from "@cloudflare/containers";
 import type { Env } from "./container";
+import { errorFields, log } from "./log";
 
 export class AcousticSidecar extends Container<Env> {
   /** The port the sidecar (callsift_sidecar/server.py) listens on. */
@@ -23,7 +24,7 @@ export class AcousticSidecar extends Container<Env> {
   override onError(error: unknown): unknown {
     // Never rethrow into the Worker: a container that will not start must
     // degrade to null signals, not fail the clip.
-    console.error("acoustic sidecar container error:", error);
+    log("error", "acoustic sidecar container error", errorFields(error));
     return new Response(JSON.stringify({ error: `container: ${String(error).slice(0, 200)}` }), {
       status: 503,
       headers: { "Content-Type": "application/json" },

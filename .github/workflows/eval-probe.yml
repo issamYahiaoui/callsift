@@ -1,0 +1,121 @@
+name: Probe evaluation
+
+# The public-data probe evaluation with the live engines (BACKLOG item 1, M2).
+# Manual only: it sends ~180 public clips to Gemini and Workers AI and spends real
+# tokens. The Worker runs inside this job (`wrangler dev --local`, ENGINE_MODE=live);
+# the deployed demo keeps its fake engines (STANDARDS 4.12). Workers AI is always
+# remote, so the Cloudflare token is needed even in local dev. The results, the
+# report (with the commit it ran at) and the regenerated README table are
+# committed back to the branch the run was started on.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-eval
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: probe evaluation (live engines)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write # commit the regenerated results to the dispatching branch
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Skip without provider secrets
+        id: gate
+        run: |
+          if [ -z "$GEMINI_API_KEY" ] || [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice title=Probe evaluation skipped::GEMINI_API_KEY, CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must all be set; nothing was run."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.gate.outputs.skip != 'true'
+      - uses: pnpm/action-setup@v6 # version from packageManager in package.json
+        if: steps.gate.outputs.skip != 'true'
+      - uses: actions/setup-node@v7
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v7
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v7
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          go-version: stable
+      - name: Install tools
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          pnpm install --frozen-lockfile
+          python3 -m venv eval/.venv && eval/.venv/bin/pip install numpy remotezip
+          go install github.com/boyter/scc/v3@v3.6.0
+      - name: Build the probe set from public corpora (~2.5 GB of downloads)
+        if: steps.gate.outputs.skip != 'true'
+        run: eval/.venv/bin/python eval/probe/build_probe.py
+      - name: Start the Worker with the live engines
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          pnpm build
+          pnpm --filter @callsift/api db:apply:local
+          umask 077
+          pass="$(openssl rand -hex 16)"
+          echo "::add-mask::$pass"
+          echo "CALLSIFT_PASS=$pass" >> "$GITHUB_ENV"
+          {
+            echo "ENGINE_MODE=live"
+            echo "GEMINI_API_KEY=$GEMINI_API_KEY"
+            echo "AUTH_USERNAME=probe"
+            echo "AUTH_PASSWORD=$pass"
+            echo "SESSION_SECRET=$(openssl rand -hex 32)"
+          } > apps/api/.dev.vars
+          (cd apps/api && nohup pnpm exec wrangler dev --local --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/wrangler.log" 2>&1 &)
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8787/api/health && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/wrangler.log"; exit 1
+      - name: Run the probe evaluation
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          CALLSIFT_URL: http://127.0.0.1:8787
+          CALLSIFT_USER: probe
+          PROBE_COMMIT: ${{ github.sha }}
+          PROBE_ENGINE_MODE: live
+        run: python3 eval/run_eval.py --probe
+      - name: Regenerate the numbers table
+        if: steps.gate.outputs.skip != 'true'
+        run: PATH="$PATH:$(go env GOPATH)/bin" make stats
+      - name: Worker log
+        if: failure() && steps.gate.outputs.skip != 'true'
+        run: tail -n 200 "$RUNNER_TEMP/wrangler.log" || true
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.gate.outputs.skip != 'true'
+        with:
+          name: probe-results
+          path: |
+            eval/results-probe.jsonl
+            eval/report-probe.md
+            README.md
+          if-no-files-found: ignore
+      - name: Commit the results to ${{ github.ref_name }}
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          rm -f apps/api/.dev.vars
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eval/results-probe.jsonl eval/report-probe.md README.md
+          git diff --cached --quiet || {
+            git commit -m "docs(eval): re-run the probe evaluation with the live engines at ${GITHUB_SHA::12}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          }

@@ -1,7 +1,7 @@
 {
   "loc": {
     "source": {
-      "TypeScript": 5242,
+      "TypeScript": 5441,
       "Python": 850,
       "CSS": 197,
       "JavaScript": 58,
@@ -11,28 +11,29 @@
       "Docker ignore": 5
     },
     "tests": {
-      "TypeScript": 1807,
+      "TypeScript": 2020,
       "Python": 353
     },
     "evals": {
-      "Python": 2615,
+      "Python": 2743,
       "JSONL": 185
     }
   },
-  "tsTests": 158,
-  "tsLineCoverage": 73.6,
-  "testWallSec": 5.3,
+  "tsTests": 167,
+  "tsLineCoverage": 74,
+  "testWallSec": 6.7,
   "sidecarTests": 35,
   "dependencies": {
-    "npm": 21,
+    "npm": 23,
     "python": 6
   },
   "workerBundle": {
-    "bytes": 1244705,
-    "gzipBytes": 227439
+    "bytes": 1688937,
+    "gzipBytes": 297650
   },
   "probe": {
     "clips": 182,
+    "commit": null,
     "fields": {
       "audio_quality": {
         "correct": 4,

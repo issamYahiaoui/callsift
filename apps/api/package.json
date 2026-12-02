@@ -17,6 +17,8 @@
     "@callsift/core": "workspace:*",
     "@cloudflare/containers": "^0.3.7",
     "@hono/zod-validator": "^0.9.1",
+    "@opentelemetry/api": "~1.9.1",
+    "@pydantic/otel-cf-workers": "^2.2.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.6.0",
     "ulid": "^3.0.2",
@@ -24,6 +26,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260801.1",
+    "@opentelemetry/sdk-trace-base": "^2.12.1",
     "@types/node": "^26.2.0",
     "drizzle-kit": "^0.31.11",
     "miniflare": "5.20260801.1-alpha",

@@ -9,3 +9,5 @@ GEMINI_API_KEY=
 AUTH_USERNAME=demo
 AUTH_PASSWORD=change-me
 SESSION_SECRET=change-me-to-a-long-random-string
+# Optional (STANDARDS 4.7): OTLP/HTTP collector for traces. Unset = telemetry off.
+# OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318

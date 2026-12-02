@@ -27,4 +27,4 @@ WORKDIR /app/apps/api
 RUN pnpm exec wrangler d1 migrations apply callsift-db --local
 EXPOSE 8787
 # Credentials come from the environment (docker-compose.yml); .dev.vars is not copied.
-CMD ["sh", "-c", "exec pnpm exec wrangler dev --local --ip 0.0.0.0 --port 8787 --var ENGINE_MODE:${ENGINE_MODE:-fake} --var AUTH_USERNAME:${AUTH_USERNAME:-demo} --var AUTH_PASSWORD:${AUTH_PASSWORD:-change-me} --var SESSION_SECRET:${SESSION_SECRET:-change-me-to-a-long-random-string}"]
+CMD ["sh", "-c", "exec pnpm exec wrangler dev --local --ip 0.0.0.0 --port 8787 --var ENGINE_MODE:${ENGINE_MODE:-fake} --var AUTH_USERNAME:${AUTH_USERNAME:-demo} --var AUTH_PASSWORD:${AUTH_PASSWORD:-change-me} --var SESSION_SECRET:${SESSION_SECRET:-change-me-to-a-long-random-string} --var OTEL_EXPORTER_OTLP_ENDPOINT:${OTEL_EXPORTER_OTLP_ENDPOINT:-}"]

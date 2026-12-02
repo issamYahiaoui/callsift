@@ -41,12 +41,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Versions stay below 1.0.0 (4.14): without a previous tag semantic-release
-      # starts at 1.0.0, so seed v0.0.0 on the root commit once.
-      - name: Seed v0.0.0
+      # starts at 1.0.0, so seed v0.0.0 on the root commit until the first release.
+      # The seed stays local: GitHub refuses the workflow token a tag on a commit
+      # whose workflow files differ from main, and scripts/release-seed-tag.mjs
+      # deletes it before semantic-release pushes.
+      - name: Seed v0.0.0 locally
         run: |
           if [ -z "$(git tag -l 'v*')" ]; then
             git tag v0.0.0 "$(git rev-list --max-parents=0 HEAD | tail -n1)"
-            git push origin v0.0.0
+            echo "RELEASE_LOCAL_SEED_TAG=v0.0.0" >> "$GITHUB_ENV"
           fi
       - id: release
         env:

@@ -4,10 +4,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Miniflare } from "miniflare";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { AnalysisResultSchema } from "@callsift/core";
 import app from "../src/app";
 import type { Env } from "../src/container";
+import { withTelemetry } from "../src/telemetry";
 
 const CLIP = readFileSync(join(__dirname, "../../../eval/fixtures/spoken_injection.ogg"));
 const allow = { limit: async () => ({ success: true }) } as unknown as RateLimit;
@@ -119,5 +120,101 @@ describe("end to end (fake engines)", () => {
     const detail = await call(`/api/batches/${batch_id}`, {}, cookie);
     const { batch } = (await detail.json()) as { batch: { status: string; totalFiles: number } };
     expect(batch).toMatchObject({ status: "processing", totalFiles: 1 });
+  });
+});
+
+type OtlpSpan = { name: string; traceId: string; attributes: { key: string }[] };
+type OtlpBody = { resourceSpans: { scopeSpans: { spans: OtlpSpan[] }[] }[] };
+
+describe("telemetry (STANDARDS 4.7)", () => {
+  const worker = withTelemetry<Env>({ fetch: (req, e, ctx) => app.fetch(req, e, ctx) });
+  const collector = "http://collector.test:4318";
+
+  /** Run one login + analyze-one through the Worker entry; return what reached the collector. */
+  async function analyzeOnce(workerEnv: Env) {
+    const exported: OtlpBody[] = [];
+    const realFetch = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.startsWith(collector)) return realFetch(input, init);
+      const body = input instanceof Request ? await input.text() : String(init?.body);
+      exported.push(JSON.parse(body) as OtlpBody);
+      return new Response("{}", { status: 200 });
+    });
+    // Workers runtime global the instrumentation waits on before flushing.
+    vi.stubGlobal("scheduler", {
+      wait: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
+    });
+    const logs: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: string) => logs.push(line));
+    try {
+      const pending: Promise<unknown>[] = [];
+      const ctx = {
+        waitUntil: (p: Promise<unknown>) => pending.push(p),
+        passThroughOnException: () => {},
+        props: {},
+      } as unknown as ExecutionContext;
+      const send = async (path: string, init: RequestInit = {}) => {
+        const res = await worker.fetch!(
+          new Request(`https://callsift.test${path}`, init) as Parameters<
+            NonNullable<typeof worker.fetch>
+          >[0],
+          workerEnv,
+          ctx,
+        );
+        await Promise.all(pending.splice(0));
+        return res;
+      };
+      const login = await send("/api/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username: "demo", password: "demo-password" }),
+      });
+      const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0]!;
+      const analyzed = await send("/api/analyze-one?name=clip.ogg", {
+        method: "POST",
+        body: CLIP,
+        headers: { cookie },
+      });
+      expect(analyzed.status).toBe(200);
+      return { exported, logs };
+    } finally {
+      spy.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  }
+
+  it("exports nothing when OTEL_EXPORTER_OTLP_ENDPOINT is unset", async () => {
+    const { exported, logs } = await analyzeOnce(env);
+    expect(exported).toHaveLength(0);
+    const line = logs.map((l) => JSON.parse(l) as Record<string, unknown>).find((l) => l.msg);
+    expect(line).toMatchObject({ level: "info", msg: "analyze-one finished", ok: true });
+    expect(line).not.toHaveProperty("trace_id");
+  });
+
+  it("exports a trace with one GenAI span per engine and logs carrying its trace id", async () => {
+    const { exported, logs } = await analyzeOnce({
+      ...env,
+      OTEL_EXPORTER_OTLP_ENDPOINT: collector,
+    } as Env);
+    const spans = exported.flatMap((b) =>
+      b.resourceSpans.flatMap((r) => r.scopeSpans.flatMap((s) => s.spans)),
+    );
+    const names = spans.map((s) => s.name);
+    expect(names).toEqual(
+      expect.arrayContaining(["chat fake-audio", "transcribe fake-transcribe", "chat fake-text"]),
+    );
+    const chat = spans.find((s) => s.name === "chat fake-audio")!;
+    expect(chat.attributes.map((a) => a.key)).toEqual(
+      expect.arrayContaining([
+        "gen_ai.operation.name",
+        "gen_ai.provider.name",
+        "gen_ai.request.model",
+      ]),
+    );
+    const line = logs
+      .map((l) => JSON.parse(l) as Record<string, unknown>)
+      .find((l) => l.msg === "analyze-one finished");
+    expect(line?.trace_id).toBe(chat.traceId);
   });
 });

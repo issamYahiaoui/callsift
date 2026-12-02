@@ -2,6 +2,7 @@
   "branches": ["main"],
   "tagFormat": "v${version}",
   "plugins": [
+    "./scripts/release-seed-tag.mjs",
     [
       "@semantic-release/commit-analyzer",
       {

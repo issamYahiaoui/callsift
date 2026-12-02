@@ -9,8 +9,9 @@ import {
   MODEL_TIEBREAK,
   TIEBREAK_TEMPERATURE,
 } from "./adapters/gemini";
-import { WhisperAcousticEngine } from "./adapters/whisper";
-import { LlamaTextEngine } from "./adapters/textvote";
+import { WhisperAcousticEngine, WHISPER_MODEL } from "./adapters/whisper";
+import { LlamaTextEngine, LLAMA_MODEL } from "./adapters/textvote";
+import { TracedEngine, type ModelCall } from "./adapters/traced-engine";
 import { D1BatchRepository, D1FileRepository, D1UsageRepository } from "./adapters/d1";
 import { ContainerSidecarEngine } from "./adapters/sidecar";
 import { R2AudioStorage } from "./adapters/storage";
@@ -24,7 +25,7 @@ import { AnalysisService } from "./services/analysis.service";
 import { BatchService } from "./services/batch.service";
 import { parseConfig, type Config } from "./config";
 import { FakeAcousticEngine, FakeAudioEngine, FakeTextEngine } from "./adapters/fake";
-import type { JobQueue, RateLimiter } from "@callsift/core";
+import type { AnalysisEngine, JobQueue, RateLimiter } from "@callsift/core";
 import type { BatchId } from "@callsift/core";
 
 export type Env = {
@@ -62,6 +63,9 @@ export type Env = {
   SIDECAR_SER?: string;
   DAILY_BUDGET_MIN: string;
   TOTAL_BUDGET_MIN: string;
+  /** OTLP/HTTP collector base URL; unset = telemetry off (src/telemetry.ts). */
+  OTEL_EXPORTER_OTLP_ENDPOINT?: string;
+  OTEL_SERVICE_VERSION?: string;
 };
 
 /** Deploy-time constants. Changing them is a deploy, deliberately. */
@@ -122,10 +126,10 @@ export function buildContainer(env: Env): Container {
   const analysis =
     config.ENGINE_MODE === "fake"
       ? new AnalysisService(
-          new FakeAudioEngine(),
-          new FakeAcousticEngine(),
-          new FakeTextEngine(),
-          new FakeAudioEngine(),
+          traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio"),
+          traced(new FakeAcousticEngine(), "transcribe", FAKE_PROVIDER, "fake-transcribe"),
+          traced(new FakeTextEngine(), "chat", FAKE_PROVIDER, "fake-text"),
+          traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio-tiebreak"),
           repos.usage,
         )
       : liveAnalysis(env, config, repos.usage, sidecar);
@@ -173,16 +177,48 @@ function liveAnalysis(
     apiKey: config.GEMINI_API_KEY ?? "",
     baseUrl: config.GEMINI_BASE_URL,
   };
+  // One GenAI span per model call (adapters/traced-engine.ts); a no-op without telemetry.
+  const host = new URL(config.GEMINI_BASE_URL).host;
+  const gem = <T>(engine: AnalysisEngine<T>, model: string, temperature?: number) =>
+    new TracedEngine(engine, {
+      operation: "chat",
+      provider: GEMINI_PROVIDER,
+      model,
+      temperature,
+      serverAddress: host,
+    });
   return new AnalysisService(
-    new GeminiAudioEngine(gemini, MODEL_PRIMARY),
-    new WhisperAcousticEngine(env.AI),
-    new LlamaTextEngine(env.AI),
-    new GeminiAudioEngine(gemini, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE),
+    gem(new GeminiAudioEngine(gemini, MODEL_PRIMARY), MODEL_PRIMARY),
+    traced(new WhisperAcousticEngine(env.AI), "transcribe", WORKERS_AI_PROVIDER, WHISPER_MODEL),
+    traced(new LlamaTextEngine(env.AI), "chat", WORKERS_AI_PROVIDER, LLAMA_MODEL),
+    gem(
+      new GeminiAudioEngine(gemini, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE),
+      MODEL_TIEBREAK,
+      TIEBREAK_TEMPERATURE,
+    ),
     usage,
-    new GeminiBatchAudioEngine(gemini, MODEL_PRIMARY),
-    new GeminiBatchAudioEngine(gemini, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE),
+    gem(new GeminiBatchAudioEngine(gemini, MODEL_PRIMARY), MODEL_PRIMARY),
+    gem(
+      new GeminiBatchAudioEngine(gemini, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE),
+      MODEL_TIEBREAK,
+      TIEBREAK_TEMPERATURE,
+    ),
     sidecar,
   );
+}
+
+// gen_ai.provider.name: the well-known value for the AI Studio endpoint, custom otherwise.
+const GEMINI_PROVIDER = "gcp.gemini";
+const WORKERS_AI_PROVIDER = "cloudflare.workers_ai";
+const FAKE_PROVIDER = "callsift.fake";
+
+function traced<T>(
+  engine: AnalysisEngine<T>,
+  operation: ModelCall["operation"],
+  provider: string,
+  model: string,
+): AnalysisEngine<T> {
+  return new TracedEngine(engine, { operation, provider, model });
 }
 
 const toLimiter = (rl: RateLimit): RateLimiter => ({
