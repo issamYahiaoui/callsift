@@ -28,10 +28,16 @@ function linesOfCode() {
   const sets = {
     source: {
       dirs: ["packages/core/src", "apps/api/src", "apps/web", "apps/api/sidecar"],
-      exclude: ["tests", "out", ".next", "node_modules", ".venv", "public"],
+      exclude: ["tests", "e2e", "out", ".next", "node_modules", ".venv", "public"],
     },
     tests: {
-      dirs: ["packages/core/tests", "apps/api/tests", "apps/api/sidecar/tests"],
+      dirs: [
+        "packages/core/tests",
+        "apps/api/tests",
+        "apps/web/tests",
+        "apps/web/e2e",
+        "apps/api/sidecar/tests",
+      ],
       exclude: [],
     },
     evals: { dirs: ["eval"], exclude: ["data", ".venv", "fixtures"] },
@@ -58,7 +64,7 @@ function typescriptTests() {
   let total = 0;
   const t0 = process.hrtime.bigint();
   try {
-    for (const ws of ["packages/core", "apps/api"]) {
+    for (const ws of ["packages/core", "apps/api", "apps/web"]) {
       const report = join(dir, `${ws.replace("/", "-")}.json`);
       const cov = join(dir, `${ws.replace("/", "-")}-cov`);
       run(
@@ -199,12 +205,12 @@ function render(n, bench) {
     .join(", ");
   const rows = [
     ["Source lines", langs(n.loc.source), "`scc`, code lines only, tests and evals excluded"],
-    ["Test lines", langs(n.loc.tests), "`scc` over the three test folders"],
+    ["Test lines", langs(n.loc.tests), "`scc` over the test folders, browser tests included"],
     ["Eval lines", langs(n.loc.evals), "`scc eval/`, data and fixtures excluded"],
     [
       "Tests",
       `${n.tsTests} TypeScript (${n.tsLineCoverage}% line coverage of \`src/\`, ${n.testWallSec} s) + ${n.sidecarTests ?? "?"} Python`,
-      "Vitest with V8 coverage for core and api; `pytest --collect-only` for the sidecar",
+      "Vitest for core, api and web (V8 line coverage of core and api `src/`); `pytest --collect-only` for the sidecar",
     ],
     [
       "Runtime dependencies",
