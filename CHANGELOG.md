@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.3.0](https://github.com/issamYahiaoui/callsift/compare/v0.2.0...v0.3.0) (2026-12-03)
+
+### Features
+
+* **web:** public playground that runs the fusion rules in the browser ([b60cf8e](https://github.com/issamYahiaoui/callsift/commit/b60cf8e38deee08c8003065c2c1e2da810ce2aa4))
+
 ## [0.2.0](https://github.com/issamYahiaoui/callsift/compare/v0.1.0...v0.2.0) (2026-12-02)
 
 ### Features
