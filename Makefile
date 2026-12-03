@@ -1,5 +1,5 @@
 # Thin wrapper over the pnpm scripts, uv and ruff. Needs Node 22, pnpm (corepack enable) and uv.
-.PHONY: install dev dev-web obs lint format typecheck test check stats stats-check bench demo leak-scan
+.PHONY: install dev dev-web obs lint format typecheck test e2e check stats stats-check bench demo leak-scan
 
 RUFF := uvx ruff@0.16.9
 SIDECAR := cd apps/api/sidecar &&
@@ -40,6 +40,12 @@ typecheck:
 test:
 	pnpm test
 	$(SIDECAR) uv run --locked pytest -q
+
+# The public playground in Chromium, against the static build (needs `pnpm build` and
+# `pnpm exec playwright install chromium`, or PLAYWRIGHT_CHROMIUM=/path/to/chrome).
+e2e:
+	pnpm build
+	pnpm e2e
 
 check: lint typecheck test
 
