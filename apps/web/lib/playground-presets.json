@@ -1,0 +1,212 @@
+[
+  {
+    "id": "agree",
+    "title": "Engines agree",
+    "rule": "The audio engine and the text vote both say upset, so fusion keeps it with full agreement.",
+    "source": {
+      "clip": "crema_int_ANG_HI_1.ogg",
+      "description": "CREMA-D IEO x8 actors (ANG/HI)",
+      "dataset": "CREMA-D",
+      "datasetUrl": "https://github.com/CheyneyComputerScience/CREMA-D",
+      "license": "ODbL 1.0 + DbCL 1.0",
+      "label": { "emotional_tone": "upset", "emotional_intensity": "high" }
+    },
+    "input": {
+      "audio": {
+        "emotional_tone": "upset",
+        "emotional_intensity": "high",
+        "background_noise_present": false,
+        "background_noise_type": "none",
+        "background_noise_severity": "none",
+        "audio_quality": "clear",
+        "speaker_overlap_present": false,
+        "long_silence_present": false,
+        "confidence": 0.9,
+        "background_sounds_heard": "none",
+        "customer_evidence": "It's 11 o'clock. It's 11 o'clock. It's 11 o'clock.",
+        "secondary_tone": "frustrated",
+        "language": "english"
+      },
+      "text": { "tone": "upset", "intensity": "high", "confidence": 0.9 },
+      "asr": {
+        "durationSec": 23.801375,
+        "wordCount": 24,
+        "languageProb": 0.97,
+        "longestGapSec": 1.2,
+        "meanLogprob": -0.31
+      }
+    },
+    "recorded": {
+      "result": {
+        "emotional_tone": "upset",
+        "emotional_intensity": "high",
+        "background_noise_present": false,
+        "background_noise_type": "",
+        "background_noise_severity": "none",
+        "audio_quality": "clear",
+        "speaker_overlap_present": false,
+        "long_silence_present": false,
+        "confidence": 0.86
+      },
+      "notes": []
+    }
+  },
+  {
+    "id": "rare-class",
+    "title": "Rare-class protection",
+    "rule": "A confident audio upset is kept over a lukewarm neutral text vote: anger in the voice needs no angry words.",
+    "source": {
+      "clip": "crema_int_ANG_HI_2.ogg",
+      "description": "CREMA-D IEO x8 actors (ANG/HI)",
+      "dataset": "CREMA-D",
+      "datasetUrl": "https://github.com/CheyneyComputerScience/CREMA-D",
+      "license": "ODbL 1.0 + DbCL 1.0",
+      "label": { "emotional_tone": "upset", "emotional_intensity": "high" }
+    },
+    "input": {
+      "audio": {
+        "emotional_tone": "upset",
+        "emotional_intensity": "high",
+        "background_noise_present": false,
+        "background_noise_type": "none",
+        "background_noise_severity": "none",
+        "audio_quality": "clear",
+        "speaker_overlap_present": false,
+        "long_silence_present": false,
+        "confidence": 0.9,
+        "background_sounds_heard": "none",
+        "customer_evidence": "It's 11 o'clock!",
+        "secondary_tone": "frustrated",
+        "language": "english"
+      },
+      "text": { "tone": "neutral", "intensity": "low", "confidence": 0.5 },
+      "asr": {
+        "durationSec": 23.921125,
+        "wordCount": 24,
+        "languageProb": 0.97,
+        "longestGapSec": 1.2,
+        "meanLogprob": -0.31
+      }
+    },
+    "recorded": {
+      "result": {
+        "emotional_tone": "upset",
+        "emotional_intensity": "high",
+        "background_noise_present": false,
+        "background_noise_type": "",
+        "background_noise_severity": "none",
+        "audio_quality": "clear",
+        "speaker_overlap_present": false,
+        "long_silence_present": false,
+        "confidence": 0.78
+      },
+      "notes": ["rare-class protection: kept audio \"upset\" over text \"neutral\""]
+    }
+  },
+  {
+    "id": "outcome",
+    "title": "Outcome boundary",
+    "rule": "A confident satisfied text vote lifts an audio neutral: words can prove a positive close.",
+    "source": {
+      "clip": "overlap_false_oenox.ogg",
+      "description": "VoxConverse dev oenox @ 10s +30s (RTTM)",
+      "dataset": "VoxConverse",
+      "datasetUrl": "https://github.com/joonson/voxconverse",
+      "license": "CC BY 4.0",
+      "label": { "speaker_overlap_present": false }
+    },
+    "input": {
+      "audio": {
+        "emotional_tone": "neutral",
+        "emotional_intensity": "medium",
+        "background_noise_present": false,
+        "background_noise_type": "none",
+        "background_noise_severity": "none",
+        "audio_quality": "clear",
+        "speaker_overlap_present": false,
+        "long_silence_present": false,
+        "confidence": 0.9,
+        "background_sounds_heard": "none",
+        "customer_evidence": "I must say I think this has been a significant victory",
+        "secondary_tone": "none",
+        "language": "english"
+      },
+      "text": { "tone": "satisfied", "intensity": "high", "confidence": 0.9 },
+      "asr": {
+        "durationSec": 30,
+        "wordCount": 24,
+        "languageProb": 0.97,
+        "longestGapSec": 1.2,
+        "meanLogprob": -0.31
+      }
+    },
+    "recorded": {
+      "result": {
+        "emotional_tone": "satisfied",
+        "emotional_intensity": "medium",
+        "background_noise_present": false,
+        "background_noise_type": "",
+        "background_noise_severity": "none",
+        "audio_quality": "clear",
+        "speaker_overlap_present": false,
+        "long_silence_present": false,
+        "confidence": 0.82
+      },
+      "notes": [
+        "outcome boundary: text \"satisfied\" over audio \"neutral\" (explicit lexical evidence of a positive close)"
+      ]
+    }
+  },
+  {
+    "id": "secondary-flip",
+    "title": "Secondary flip",
+    "rule": "The text vote matches the audio engine's own second choice, and two signals outvote one.",
+    "source": {
+      "clip": "overlap_true_mevkw.ogg",
+      "description": "VoxConverse dev mevkw @ 14s +30s (RTTM)",
+      "dataset": "VoxConverse",
+      "datasetUrl": "https://github.com/joonson/voxconverse",
+      "license": "CC BY 4.0",
+      "label": { "speaker_overlap_present": true }
+    },
+    "input": {
+      "audio": {
+        "emotional_tone": "frustrated",
+        "emotional_intensity": "medium",
+        "background_noise_present": false,
+        "background_noise_type": "none",
+        "background_noise_severity": "none",
+        "audio_quality": "clear",
+        "speaker_overlap_present": true,
+        "long_silence_present": false,
+        "confidence": 0.8,
+        "background_sounds_heard": "none",
+        "customer_evidence": "You got to let me answer, Cooper.",
+        "secondary_tone": "upset",
+        "language": "english"
+      },
+      "text": { "tone": "upset", "intensity": "high", "confidence": 0.9 },
+      "asr": {
+        "durationSec": 30,
+        "wordCount": 24,
+        "languageProb": 0.97,
+        "longestGapSec": 1.2,
+        "meanLogprob": -0.31
+      }
+    },
+    "recorded": {
+      "result": {
+        "emotional_tone": "upset",
+        "emotional_intensity": "medium",
+        "background_noise_present": false,
+        "background_noise_type": "",
+        "background_noise_severity": "none",
+        "audio_quality": "clear",
+        "speaker_overlap_present": true,
+        "long_silence_present": false,
+        "confidence": 0.8
+      },
+      "notes": ["secondary flip: audio \"frustrated\" -> agreed \"upset\""]
+    }
+  }
+]
