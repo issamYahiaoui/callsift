@@ -201,9 +201,9 @@ uv run pyright && uv run pytest -q
 SIDECAR_MODELS=/path/to/models uv run uvicorn callsift_sidecar.server:app --port 8080
 ```
 
-## Roadmap
+## Contributing
 
-[`ROADMAP.md`](ROADMAP.md) holds the milestones for this pass; [`BACKLOG.md`](BACKLOG.md) holds the ranked next improvements.
+Bug reports and ideas are welcome in [issues](https://github.com/issamYahiaoui/callsift/issues). Changes per release are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

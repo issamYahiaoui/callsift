@@ -43,7 +43,7 @@ test:
 
 check: lint typecheck test
 
-# "By the numbers" (STANDARDS 4.13): measure and rewrite the README table.
+# "By the numbers": measure and rewrite the README table.
 stats:
 	node scripts/stats.mjs
 

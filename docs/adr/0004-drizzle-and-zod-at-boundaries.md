@@ -6,8 +6,8 @@ Status: accepted
 
 The repository adapter held hand-written SQL strings and a `schema.sql` file;
 request bodies, the Worker environment and the sidecar's response were cast
-rather than validated. The series standards require Drizzle with drizzle-kit
-migrations for SQL and Zod for every boundary in TypeScript.
+rather than validated. The other TypeScript services use Drizzle with
+drizzle-kit migrations for SQL and Zod at every boundary.
 
 ## Decision
 

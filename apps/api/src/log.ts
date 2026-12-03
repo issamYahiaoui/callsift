@@ -1,4 +1,4 @@
-// Structured JSON logs (STANDARDS 4.7). Each line carries the active trace and
+// Structured JSON logs. Each line carries the active trace and
 // span ids, so a log line in Grafana links to its trace. Without telemetry the
 // ids are absent and the line is otherwise the same.
 import { trace } from "@opentelemetry/api";

@@ -1,9 +1,9 @@
 name: Probe evaluation
 
-# The public-data probe evaluation with the live engines (BACKLOG item 1, M2).
+# The public-data probe evaluation with the live engines.
 # Manual only: it sends ~180 public clips to Gemini and Workers AI and spends real
 # tokens. The Worker runs inside this job (`wrangler dev --local`, ENGINE_MODE=live);
-# the deployed demo keeps its fake engines (STANDARDS 4.12). Workers AI is always
+# the deployed demo keeps its fake engines. Workers AI is always
 # remote, so the Cloudflare token is needed even in local dev. The results, the
 # report (with the commit it ran at) and the regenerated README table are
 # committed back to the branch the run was started on.

@@ -19,4 +19,4 @@ always runs synchronously.
 
 Batch turnaround stays interactive by default, and turning the cheaper path on
 cannot lose a clip. Submitting one Batch job per clip pays the queue latency per
-clip; one job per dashboard batch is in `BACKLOG.md`.
+clip; one job per dashboard batch would avoid that.

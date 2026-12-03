@@ -1,4 +1,4 @@
-// Deterministic fakes for every engine port (STANDARDS 4.6). Same bytes in, same
+// Deterministic fakes for every engine port. Same bytes in, same
 // verdict out, after a fixed delay and at zero cost. They power CI, the end-to-end
 // test, the benchmark (the fixed delay separates our overhead from the provider's)
 // and the deployed demo, which must never spend tokens by default.

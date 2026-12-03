@@ -126,7 +126,7 @@ describe("end to end (fake engines)", () => {
 type OtlpSpan = { name: string; traceId: string; attributes: { key: string }[] };
 type OtlpBody = { resourceSpans: { scopeSpans: { spans: OtlpSpan[] }[] }[] };
 
-describe("telemetry (STANDARDS 4.7)", () => {
+describe("telemetry", () => {
   const worker = withTelemetry<Env>({ fetch: (req, e, ctx) => app.fetch(req, e, ctx) });
   const collector = "http://collector.test:4318";
 
