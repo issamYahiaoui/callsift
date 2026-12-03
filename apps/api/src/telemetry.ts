@@ -1,4 +1,4 @@
-// OpenTelemetry for the Worker (STANDARDS 4.7). Off unless OTEL_EXPORTER_OTLP_ENDPOINT
+// OpenTelemetry for the Worker. Off unless OTEL_EXPORTER_OTLP_ENDPOINT
 // is set, which `make obs` does for the local `obs` compose profile: without it the
 // plain handler runs, no tracer provider is registered, global fetch is not patched,
 // and nothing is exported. With it, @pydantic/otel-cf-workers traces each request,

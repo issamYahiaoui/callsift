@@ -1,4 +1,4 @@
-// Local semantic-release plugin. Versions stay below 1.0.0 (STANDARDS 4.14), but
+// Local semantic-release plugin. Versions stay below 1.0.0, but
 // without a previous tag semantic-release starts at 1.0.0, so the Release
 // workflow seeds a `v0.0.0` tag on the root commit, locally only. GitHub refuses
 // to let the workflow token push a tag whose tree holds different workflow files

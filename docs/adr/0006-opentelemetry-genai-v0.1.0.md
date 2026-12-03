@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-STANDARDS 4.7 asks for one trace per request, GenAI spans named `chat {model}`,
+The goal is one trace per request, GenAI spans named `chat {model}`,
 structured JSON logs that carry the trace id, and no telemetry unless the local
 `obs` profile is up. The GenAI semantic conventions now live in
 [`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai)

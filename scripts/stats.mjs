@@ -1,4 +1,4 @@
-// Generates the README's "By the numbers" table (STANDARDS 4.13). Every value is
+// Generates the README's "By the numbers" table. Every value is
 // measured here or read from a committed results file; nothing is typed by hand.
 //
 //   node scripts/stats.mjs          measure, write stats/numbers.json, update README

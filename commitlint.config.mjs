@@ -1,4 +1,4 @@
-// Conventional commits, enforced in CI on every pull request (STANDARDS 4.14).
+// Conventional commits, enforced in CI on every pull request.
 // subject-case is off: it rejects subjects that open with a proper noun ("OpenTelemetry ...").
 export default {
   extends: ["@commitlint/config-conventional"],

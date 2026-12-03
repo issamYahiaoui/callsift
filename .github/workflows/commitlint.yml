@@ -1,6 +1,6 @@
 name: Commitlint
 
-# Conventional commits are what semantic-release versions from (STANDARDS 4.14).
+# Conventional commits are what semantic-release versions from.
 on:
   pull_request:
   push:

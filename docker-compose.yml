@@ -5,7 +5,7 @@
 # `make obs` (OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318 docker compose
 # --profile obs up) also starts Grafana with Tempo, Loki and Prometheus on
 # http://localhost:3000 (admin/admin) and points the Worker's traces at it. Without
-# that variable the Worker exports nothing (STANDARDS 4.7).
+# that variable the Worker exports nothing.
 #
 # `docker compose --profile sidecar up` also starts the acoustic sidecar image on
 # :8080 for working on it directly. The Worker reaches it through a Cloudflare
