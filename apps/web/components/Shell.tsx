@@ -45,7 +45,10 @@ export function Shell({ children, onSignOut }: { children: ReactNode; onSignOut?
           separates it from the page by the blur alone. */}
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-[24px]">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-          <a href="#/" className="font-display flex items-center gap-2.5 text-[15px] font-medium">
+          {/* A plain anchor: the dashboard routes on `hashchange`, which a client-side
+              <Link> navigation (history.pushState) never fires. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/#/" className="font-display flex items-center gap-2.5 text-[15px] font-medium">
             <span className="grid size-8 place-items-center rounded-[10px] bg-ink text-background">
               <AudioLines className="size-4" />
             </span>

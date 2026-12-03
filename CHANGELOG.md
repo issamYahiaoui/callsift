@@ -8,7 +8,7 @@ conventional commits on `main`; versions stay below 1.0.0 until the public API i
 
 ### Features
 
-* **api:** OpenTelemetry GenAI traces and JSON logs with trace ids (STANDARDS 4.7) ([6cd2de6](https://github.com/issamYahiaoui/callsift/commit/6cd2de6944022597d7806772af6d3268d76966b4))
+* **api:** OpenTelemetry GenAI traces and JSON logs with trace ids ([6cd2de6](https://github.com/issamYahiaoui/callsift/commit/6cd2de6944022597d7806772af6d3268d76966b4))
 * **core:** report provider token usage on engine outcomes ([d332ce0](https://github.com/issamYahiaoui/callsift/commit/d332ce0ced3aed5dd8760b64b00bfc14ac1b6201))
 * **eval:** record the commit, engine mode and date of each probe run in its results and report ([420e549](https://github.com/issamYahiaoui/callsift/commit/420e5493e72ba08f0b0370a7d0976cb4191b975b))
 * **stats:** name the probe run's commit in the numbers table ([13aa289](https://github.com/issamYahiaoui/callsift/commit/13aa2895fdce0ae6910162c5b1570dddca12abdb))

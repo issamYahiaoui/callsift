@@ -12,7 +12,8 @@
     "dev:api": "pnpm --filter @callsift/api dev",
     "dev:web": "pnpm --filter @callsift/web dev",
     "db:apply": "pnpm --filter @callsift/api db:apply",
-    "demo": "demo/run.sh"
+    "demo": "demo/run.sh",
+    "e2e": "node --test apps/web/e2e/playground.e2e.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

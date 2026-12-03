@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { AudioLines, Gauge, ShieldCheck, Waves } from "lucide-react";
 import { login } from "../lib/api";
@@ -92,7 +93,11 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
           </form>
 
           <p className="text-sm text-ink-meta">
-            Sign in with the username and password configured for this deployment.
+            Sign in with the username and password configured for this deployment. No account?{" "}
+            <Link href="/playground" className="font-medium text-ink underline underline-offset-4">
+              Try the fusion rules in the playground
+            </Link>
+            .
           </p>
         </div>
       </div>

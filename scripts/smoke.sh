@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke test for a deployed (or local) Callsift: the dashboard loads, the API is
-# healthy and, when demo credentials are given, one clip is classified end to end
+# healthy, the public playground is served and, when demo credentials are given, one clip is classified end to end
 # into the 9-field contract. Fails loudly on the first broken check.
 #
 #   scripts/smoke.sh https://callsift.example.workers.dev
@@ -21,6 +21,14 @@ retry curl -fsS -o /dev/null "$BASE/" || fail "dashboard did not load"
 health="$(retry curl -fsS "$BASE/api/health")" || fail "/api/health unreachable"
 echo "$health" | grep -q '"ok":true' || fail "/api/health not ok: $health"
 echo "ok: dashboard and /api/health"
+
+# The public playground: static, no sign-in. The page, its script bundle and the sample clip.
+page="$(retry curl -fsS "$BASE/playground")" || fail "/playground did not load"
+echo "$page" | grep -q 'Run the fusion rules' || fail "/playground is not the playground page"
+type="$(curl -fsS -o /dev/null -w '%{content_type}' "$BASE/playground/sample-call-6kbps.ogg")" ||
+  fail "the playground sample clip is missing"
+[[ "$type" == audio/ogg* ]] || fail "the playground sample clip is served as '$type', not audio/ogg"
+echo "ok: /playground and its sample clip"
 
 if [[ -z "${SMOKE_USER:-}" || -z "${SMOKE_PASS:-}" ]]; then
   echo "skip: SMOKE_USER/SMOKE_PASS not set, not exercising /api/analyze-one"
