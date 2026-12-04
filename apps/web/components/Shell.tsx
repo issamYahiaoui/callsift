@@ -1,35 +1,33 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { AudioLines, LogOut, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { logout } from "../lib/api";
-import { readTheme, writeTheme, THEME_ORDER, type ThemeMode } from "../lib/theme";
-import { Button } from "./ui/button";
+import { currentTheme, setTheme, type Theme } from "../lib/theme";
 
-const THEME_META: Record<ThemeMode, { icon: LucideIcon; label: string }> = {
-  auto: { icon: Monitor, label: "Theme: follows your system" },
-  light: { icon: Sun, label: "Theme: light" },
-  dark: { icon: Moon, label: "Theme: dark" },
-};
+const GITHUB = "https://github.com/issamYahiaoui/callsift";
 
-function ThemeToggle() {
-  const [mode, setMode] = useState<ThemeMode>("auto");
-  // The page is a static export: the stored theme is only readable after hydration,
-  // so it is read in an effect rather than as initial state (avoids a hydration mismatch).
+/** An icon and no text: a sun in the dark theme, a moon in the light one (drawn by the stylesheet). */
+function ThemeButton() {
+  const [theme, setThemeState] = useState<Theme>("dark");
+  // The page is a static export: the theme on <html> is only readable after hydration.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setMode(readTheme()), []);
+  useEffect(() => setThemeState(currentTheme()), []);
 
-  const { icon: ThemeIcon, label } = THEME_META[mode];
-  const cycle = () => {
-    const next = THEME_ORDER[(THEME_ORDER.indexOf(mode) + 1) % THEME_ORDER.length];
-    writeTheme(next);
-    setMode(next);
+  const toggle = () => {
+    const next = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    setThemeState(next);
   };
 
   return (
-    <Button variant="ghost" size="icon" onClick={cycle} title={label} aria-label={label}>
-      <ThemeIcon />
-    </Button>
+    <button
+      className="theme"
+      type="button"
+      aria-label="Light theme"
+      title="Light theme"
+      aria-pressed={theme === "light"}
+      onClick={toggle}
+    />
   );
 }
 
@@ -40,31 +38,39 @@ export function Shell({ children, onSignOut }: { children: ReactNode; onSignOut?
   };
 
   return (
-    <div className="min-h-dvh">
-      {/* Nav is white/95 + blur(24px) with no border and no shadow — the system
-          separates it from the page by the blur alone. */}
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-[24px]">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+    <>
+      <header className="top">
+        <div className="wrap">
           {/* A plain anchor: the dashboard routes on `hashchange`, which a client-side
               <Link> navigation (history.pushState) never fires. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/#/" className="font-display flex items-center gap-2.5 text-[15px] font-medium">
-            <span className="grid size-8 place-items-center rounded-[10px] bg-ink text-background">
-              <AudioLines className="size-4" />
-            </span>
-            CallSift{" "}
-            <span className="hidden font-normal text-ink-meta sm:inline">Call Audio QA</span>
+          <a href="/#/" className="brand">
+            Callsift
           </a>
-          <div className="flex-1" />
-          <ThemeToggle />
-          {onSignOut && (
-            <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut /> <span className="hidden sm:inline">Log out</span>
-            </Button>
-          )}
+          <nav aria-label="Site">
+            {onSignOut && (
+              // eslint-disable-next-line @next/next/no-html-link-for-pages -- a button styled as a nav link
+              <a
+                href="/#/"
+                data-keep=""
+                onClick={(e) => {
+                  e.preventDefault();
+                  void signOut();
+                }}
+              >
+                Log out
+              </a>
+            )}
+            <a href={GITHUB} data-keep="">
+              GitHub
+            </a>
+          </nav>
+          <ThemeButton />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl space-y-4 px-4 pt-2 pb-10">{children}</main>
-    </div>
+      <main id="main" className="wrap page">
+        {children}
+      </main>
+    </>
   );
 }

@@ -22,9 +22,8 @@ import { Progress } from "../components/ui/progress";
 
 const STEPS = ["Select files", "Review validation", "Upload & start"];
 
-// Ink stepper: done and active circles are ink-filled (active carries a 4px
-// ink-at-12% ring), pending is the page ground with a 2px #C9CDD4 border.
-// Labels are DM Sans micro-labels.
+// Stepper: done and active circles are ink-filled (active carries a ring),
+// pending is an outlined circle. Every step also carries its word.
 function Stepper({ active }: { active: number }) {
   return (
     <ol className="flex flex-wrap items-center gap-2.5 text-sm">
@@ -56,8 +55,7 @@ function Stepper({ active }: { active: number }) {
   );
 }
 
-// The chrome stays untinted: findings sit on the #F7F8FA fill behind a
-// hairline, and severity is carried by the heading colour plus the word.
+// Findings sit on the fill behind a hairline; severity is a state shape plus the word.
 // Plain names (missing/unmatched), or { name, reason } with a line for invalid manifest rows.
 type Finding = string | { name: string; reason: string; line?: number };
 
@@ -71,11 +69,12 @@ function Findings({
   tone: "crit" | "warn";
 }) {
   if (!items.length) return null;
-  const toneClass = tone === "crit" ? "text-crit-foreground" : "text-warn-foreground";
   return (
-    <details className="rounded-xl border border-line-subtle bg-fill px-4 py-2.5 text-sm">
-      <summary className={`cursor-pointer font-medium ${toneClass}`}>
-        {title} ({items.length})
+    <details className="rounded-xl border border-line bg-fill px-4 py-2.5 text-sm">
+      <summary className="cursor-pointer font-medium">
+        <span className={`state ${tone === "crit" ? "fail" : "warn"}`}>
+          {title} ({items.length})
+        </span>
       </summary>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
         {items.map((item, i) => (
@@ -250,7 +249,7 @@ export function NewBatch() {
             />
           </div>
           {error && (
-            <p className="text-sm font-medium text-destructive" role="alert">
+            <p className="text-sm font-medium text-ink" role="alert">
               {error}
             </p>
           )}
@@ -314,15 +313,13 @@ export function NewBatch() {
                 {progress.complete && (
                   <>
                     {progress.failed.length > 0 ? (
-                      <p className="text-sm font-medium text-destructive" role="alert">
+                      <p className="text-sm font-medium text-ink" role="alert">
                         {progress.failed.length} upload(s) failed —{" "}
                         {progress.failed.map((f) => `${f.name}: ${f.reason}`).join("; ")}. They will
                         be recorded as errors if you start now.
                       </p>
                     ) : (
-                      <p className="text-sm font-medium text-good-foreground">
-                        All files uploaded.
-                      </p>
+                      <p className="text-sm font-medium text-ink">All files uploaded.</p>
                     )}
                     <Button onClick={start} disabled={busy}>
                       Start processing

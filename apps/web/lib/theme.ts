@@ -1,32 +1,18 @@
 "use client";
 
-// shadcn dark mode is class-based: `.dark` on <html>. "auto" tracks the OS setting live.
-const KEY = "callsift-theme";
-export const THEME_ORDER = ["auto", "light", "dark"] as const;
-export type ThemeMode = (typeof THEME_ORDER)[number];
+// Dark by default for everyone; `data-theme="light"` on <html> switches, and the choice is
+// remembered under the same key the shared stylesheet's script uses.
+const KEY = "theme";
+export type Theme = "dark" | "light";
 
-const isThemeMode = (v: string | null): v is ThemeMode => THEME_ORDER.some((m) => m === v);
+export const currentTheme = (): Theme =>
+  document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
-const media = () => window.matchMedia("(prefers-color-scheme: dark)");
-
-function apply(mode: ThemeMode) {
-  const dark = mode === "dark" || (mode === "auto" && media().matches);
-  document.documentElement.classList.toggle("dark", dark);
-}
-
-// Anything unrecognised in storage (hand-edited, older build) falls back to "auto".
-export const readTheme = (): ThemeMode => {
-  const stored = localStorage.getItem(KEY);
-  return isThemeMode(stored) ? stored : "auto";
-};
-
-export function writeTheme(mode: ThemeMode) {
-  if (mode === "auto") localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, mode);
-  apply(mode);
-}
-
-export function initTheme() {
-  apply(readTheme());
-  media().addEventListener("change", () => apply(readTheme()));
+export function setTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  try {
+    localStorage.setItem(KEY, theme);
+  } catch {
+    // Storage is blocked: the choice lasts until the page closes.
+  }
 }

@@ -3,14 +3,12 @@
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 
-// Transparent rows separated by #F2F3F5 hairlines; the header is a DM Sans
-// uppercase micro-label in the meta rung. Row hover fills #F7F8FA like the
-// rest of the chrome.
+// Rows separated by hairlines; the header is a small label in the meta grey.
 export const Table = ({ className, ...props }: ComponentProps<"table">) => (
   <div data-slot="table-container" className="relative w-full overflow-x-auto">
     <table
       data-slot="table"
-      className={cn("w-full caption-bottom text-sm", className)}
+      className={cn("data w-full caption-bottom text-sm", className)}
       {...props}
     />
   </div>

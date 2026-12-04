@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, getMe } from "./lib/api";
-import { initTheme } from "./lib/theme";
 import { useHashRoute } from "./hooks/useHashRoute";
 import { Shell } from "./components/Shell";
 import { Card, CardContent } from "./components/ui/card";
@@ -34,7 +33,6 @@ function useSession() {
 
   // `check` sets state only after the /api/me request resolves, not synchronously.
   useEffect(() => {
-    initTheme();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     check();
   }, [check]);
