@@ -3,7 +3,7 @@
     "source": {
       "TypeScript": 5957,
       "Python": 850,
-      "CSS": 88,
+      "CSS": 92,
       "JavaScript": 58,
       "TOML": 39,
       "Dockerfile": 38,
@@ -22,7 +22,7 @@
   },
   "tsTests": 182,
   "tsLineCoverage": 74,
-  "testWallSec": 7.5,
+  "testWallSec": 7.7,
   "sidecarTests": 35,
   "dependencies": {
     "npm": 21,
