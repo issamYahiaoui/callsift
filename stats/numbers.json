@@ -22,10 +22,10 @@
   },
   "tsTests": 182,
   "tsLineCoverage": 74,
-  "testWallSec": 8,
+  "testWallSec": 7.5,
   "sidecarTests": 35,
   "dependencies": {
-    "npm": 23,
+    "npm": 21,
     "python": 6
   },
   "workerBundle": {
