@@ -29,9 +29,10 @@ async function caption(page, text) {
         maxWidth: "80%",
         padding: "12px 20px",
         borderRadius: "10px",
-        background: "rgba(17,17,17,0.88)",
+        background: "rgba(10,10,10,0.92)",
+        border: "1px solid #757575",
         color: "#fff",
-        font: "500 20px/1.35 system-ui, sans-serif",
+        font: '500 20px/1.35 "DM Sans", system-ui, sans-serif',
         textAlign: "center",
         zIndex: "99999",
         pointerEvents: "none",
@@ -50,10 +51,10 @@ async function run(page, { pace, captions }) {
     await page.waitForTimeout(ms);
   };
   await page.goto(base);
-  await page.getByPlaceholder("Username").waitFor();
+  await page.getByLabel("Username").waitFor();
   await say("Callsift classifies call recordings into a strict 9-field QA schema.", pace * 2);
-  await page.getByPlaceholder("Username").pressSequentially("demo", { delay: 40 });
-  await page.getByPlaceholder("Password").pressSequentially("demo-password", { delay: 25 });
+  await page.getByLabel("Username").pressSequentially("demo", { delay: 40 });
+  await page.getByLabel("Password").pressSequentially("demo-password", { delay: 25 });
   await say("Sign in to the dashboard.", pace / 2);
   await page.getByRole("button", { name: /sign in/i }).click();
 
