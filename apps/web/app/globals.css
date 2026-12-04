@@ -103,3 +103,10 @@ h3,
   gap: 24px;
   padding-block: 32px 0;
 }
+
+/* Grid children may shrink below their content, so a wide table scrolls inside its block
+   instead of widening the page. */
+.stack > *,
+.play > * {
+  min-width: 0;
+}

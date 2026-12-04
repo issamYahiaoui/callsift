@@ -345,7 +345,7 @@ function ResultView(props: {
 
       <figure className="block">
         <figcaption>result.json · nine fields</figcaption>
-        <div className="scroll max-h-none">
+        <div className="scroll relative max-h-none">
           <table className="data whitespace-nowrap" data-testid="result">
             <caption className="sr">The nine output fields</caption>
             <thead>
