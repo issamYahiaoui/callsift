@@ -20,7 +20,7 @@ this page are excluded because they quote the patterns.
 |---|---|---|
 | URLs | every `http(s)://` host must be in an allowlist of public dataset, model hub, vendor-doc, paper, licence, comparison and series hosts; reserved placeholder names (`*.test`, `example.com`, `*.example.workers.dev`) and regex patterns are skipped | an unknown host can point at a private system |
 | Email addresses | any `name@domain` (npm scopes such as `@types/` excluded) | personal contacts |
-| Deployed hostnames | `*.workers.dev`, `*.pages.dev`, except `*.example.workers.dev` placeholders and the URL-extracting regex in the release workflow | deployment URLs belong in CI variables, not in code |
+| Deployed hostnames | `*.workers.dev`, `*.pages.dev`, except `*.example.workers.dev` placeholders, the project's own site and the series index (`OWN_HOSTS` in the script), and the URL-extracting regex in the release workflow | deployment URLs belong in CI variables, not in code |
 | Credentials | Google (`AIza…`), OpenAI-style (`sk-…`), GitHub, Hugging Face, Slack tokens, PEM private keys | secrets |
 | Resource IDs | any UUID other than the all-zero placeholder in `wrangler.jsonc`; drizzle-kit's generated snapshot ids under `drizzle/meta/` are skipped | D1 database, account or call identifiers |
 | Local paths | `/Users/…`, `/home/<user>/`, `C:\Users` | names of people's machines |
