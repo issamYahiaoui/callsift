@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.4.0](https://github.com/issamYahiaoui/callsift/compare/v0.3.0...v0.4.0) (2026-12-04)
+
+### Features
+
+* **web:** restyle every page in black, white and grey ([2f273ea](https://github.com/issamYahiaoui/callsift/commit/2f273eabf462e5dce1877e009fbc091464efa1c0))
+
+### Bug Fixes
+
+* **web:** keep the playground result table scrolling inside its block on phones ([b2451d4](https://github.com/issamYahiaoui/callsift/commit/b2451d45c052764a2725d19ba12144ecc1ee9d94))
+
 ## [0.3.0](https://github.com/issamYahiaoui/callsift/compare/v0.2.0...v0.3.0) (2026-12-03)
 
 ### Features
