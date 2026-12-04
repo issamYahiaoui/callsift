@@ -36,6 +36,7 @@ ALLOWED_HOSTS=(
   aws.amazon.com cloud.google.com www.assemblyai.com
   arxiv.org aclanthology.org www.isca-archive.org www.rfc-editor.org zenodo.org www.w3.org
   www.robots.ox.ac.uk www.openslr.org lab-msp.com groups.inf.ed.ac.uk
+  openfontlicense.org
 )
 
 # Reserved example names (RFC 2606/6761) and regex patterns are not real hosts.
