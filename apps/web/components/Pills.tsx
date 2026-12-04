@@ -39,23 +39,21 @@ export function StatusPill({ status }: { status: BatchStatus | FileStatus }) {
   );
 }
 
-/* Tone dots run the system's escalation ramp — meta grey, success, warning,
-   the shared #FF5C47 wash stop, error. The dot carries the vivid value (size
-   makes it readable); the label takes the darkened rung of the same hue. The
-   word always accompanies the colour, so a CVD reader never depends on it. */
+/* Tone is a word with a marker that darkens and fills as the tone escalates: an empty
+   ring for neutral, then a hairline, a half, a full and a square marker. No hue. */
 const TONE_DOT: Record<Tone, string> = {
-  neutral: "bg-ink-meta",
-  satisfied: "bg-good",
-  frustrated: "bg-warn",
-  upset: "bg-serious",
-  distressed: "bg-crit",
+  neutral: "border border-line-strong",
+  satisfied: "border-2 border-ink",
+  frustrated: "border-2 border-ink bg-[linear-gradient(90deg,var(--ink)_50%,transparent_50%)]",
+  upset: "border-2 border-ink bg-ink",
+  distressed: "rounded-none rotate-45 border-2 border-ink bg-ink",
 };
 const TONE_TEXT: Record<Tone, string> = {
   neutral: "text-ink-secondary",
-  satisfied: "text-good-foreground",
-  frustrated: "text-warn-foreground",
-  upset: "text-serious-foreground",
-  distressed: "text-crit-foreground",
+  satisfied: "text-ink",
+  frustrated: "text-ink",
+  upset: "text-ink",
+  distressed: "text-ink",
 };
 
 export function TonePill({ tone }: { tone: Tone }) {
@@ -63,7 +61,7 @@ export function TonePill({ tone }: { tone: Tone }) {
     <span
       className={`inline-flex items-center gap-1.5 text-[13px] font-medium ${TONE_TEXT[tone] ?? ""}`}
     >
-      <span className={`size-2 rounded-full ${TONE_DOT[tone] ?? "bg-ink-meta"}`} />
+      <span className={`size-2.5 rounded-full ${TONE_DOT[tone] ?? TONE_DOT.neutral}`} />
       {tone}
     </span>
   );
@@ -74,7 +72,7 @@ export const Bool = ({ value }: { value: boolean }) =>
   value ? (
     <Check className="size-4 text-ink" aria-label="yes" />
   ) : (
-    <Minus className="size-4 text-ink-faint" aria-label="no" />
+    <Minus className="size-4 text-ink-meta" aria-label="no" />
   );
 
 const SCORED = [

@@ -3,13 +3,12 @@
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
 
-// 24px desktop cards with no shadow at rest — they separate from the page by a
-// #F2F3F5 hairline, never by elevation.
+// The shared `.card`: 24px radius, a hairline border, no shadow.
 export const Card = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     data-slot="card"
     className={cn(
-      "flex flex-col gap-6 rounded-3xl border border-line-subtle bg-card py-6 text-card-foreground",
+      "flex flex-col gap-6 rounded-3xl border border-line bg-card py-6 text-card-foreground",
       className,
     )}
     {...props}

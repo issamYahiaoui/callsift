@@ -16,6 +16,8 @@ export default defineConfig([
     "eval/**",
     ".claude/**",
     "**/.venv/**",
+    // Downloaded copies of the shared stylesheet and script, kept byte for byte.
+    "apps/web/public/ink/**",
   ]),
 
   // Domain package and Worker: TypeScript, no framework.

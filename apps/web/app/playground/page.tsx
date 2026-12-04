@@ -3,7 +3,7 @@ import { Shell } from "../../components/Shell";
 import { Playground } from "../../views/Playground";
 
 export const metadata: Metadata = {
-  title: "Playground · CallSift",
+  title: "Playground · Callsift",
   description:
     "Run Callsift's fusion rules in your browser on recorded engine outputs. No sign-in, nothing uploaded.",
 };

@@ -58,7 +58,7 @@ export function BatchList() {
     return (
       <Card>
         <CardContent>
-          <p className="text-sm font-medium text-destructive" role="alert">
+          <p className="text-sm font-medium text-ink" role="alert">
             {error.message}
           </p>
         </CardContent>
@@ -78,7 +78,7 @@ export function BatchList() {
       </CardHeader>
       <CardContent>
         {warning && (
-          <p className="mb-3 text-sm text-warn-foreground" role="status">
+          <p className="mb-3 text-sm text-ink" role="status">
             {warning}
           </p>
         )}

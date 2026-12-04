@@ -64,8 +64,8 @@ const IN_FLIGHT = new Set<FileStatus>(["pending", "uploaded", "processing"]);
 type TileKey = "done" | "issues" | "audio" | "cost";
 
 const TILES: { key: TileKey; label: string; icon: LucideIcon; cls: string }[] = [
-  { key: "done", label: "analyzed", icon: CheckCircle2, cls: "bg-good/10 text-good-foreground" },
-  { key: "issues", label: "issues", icon: AlertTriangle, cls: "bg-crit/10 text-crit-foreground" },
+  { key: "done", label: "analyzed", icon: CheckCircle2, cls: "bg-fill-2 text-ink" },
+  { key: "issues", label: "issues", icon: AlertTriangle, cls: "bg-fill-2 text-ink" },
   { key: "audio", label: "audio minutes", icon: AudioLines, cls: "bg-ink text-background" },
   { key: "cost", label: "inference cost", icon: CircleDollarSign, cls: "bg-ink text-background" },
 ];
@@ -183,7 +183,7 @@ function ResultRow({ file, batchId, hasLabels, expanded, onToggle }: ResultRowPr
         </TableCell>
         <TableCell
           colSpan={span}
-          className={`whitespace-normal ${skipped ? "text-muted-foreground" : "text-crit-foreground"}`}
+          className={`whitespace-normal ${skipped ? "text-muted-foreground" : "text-ink"}`}
         >
           {file.errorMessage || file.status}
         </TableCell>
@@ -278,7 +278,7 @@ export function BatchDetail({ id }: { id: string }) {
     return (
       <Card>
         <CardContent>
-          <p className="text-sm font-medium text-destructive" role="alert">
+          <p className="text-sm font-medium text-ink" role="alert">
             {error.message}
           </p>
         </CardContent>
@@ -324,7 +324,7 @@ export function BatchDetail({ id }: { id: string }) {
         {b.status !== "processing" && (
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive">
+              <Button variant="ghost" size="sm" className="text-ink hover:text-ink">
                 <Trash2 /> Delete
               </Button>
             </DialogTrigger>
@@ -350,7 +350,7 @@ export function BatchDetail({ id }: { id: string }) {
       </div>
 
       {warning && (
-        <p className="text-sm text-warn-foreground" role="status">
+        <p className="text-sm text-ink" role="status">
           {warning}
         </p>
       )}
@@ -371,10 +371,13 @@ export function BatchDetail({ id }: { id: string }) {
           aria-label={`${done} analyzed, ${issues} issues, of ${b.totalFiles}`}
         >
           {done > 0 && (
-            <div className="rounded-sm bg-good" style={{ width: `${(done / total) * 100}%` }} />
+            <div className="rounded-sm bg-ink" style={{ width: `${(done / total) * 100}%` }} />
           )}
           {issues > 0 && (
-            <div className="rounded-sm bg-crit" style={{ width: `${(issues / total) * 100}%` }} />
+            <div
+              className="rounded-sm bg-[repeating-linear-gradient(45deg,var(--ink-meta)_0_3px,transparent_3px_6px)]"
+              style={{ width: `${(issues / total) * 100}%` }}
+            />
           )}
         </div>
         <div className="font-meta mt-1.5 flex gap-4 text-xs text-ink-meta">
@@ -392,7 +395,7 @@ export function BatchDetail({ id }: { id: string }) {
               type="button"
               aria-pressed={filter === k}
               onClick={() => setFilter(k)}
-              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors duration-200 ease-[cubic-bezier(.4,0,.2,1)] ${filter === k ? "border-ink bg-ink text-background" : "border-line bg-background text-ink-secondary hover:bg-accent"}`}
+              className="chip"
             >
               {k[0].toUpperCase() + k.slice(1)} ({counts[k]})
             </button>

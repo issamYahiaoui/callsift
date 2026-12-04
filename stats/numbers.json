@@ -1,9 +1,9 @@
 {
   "loc": {
     "source": {
-      "TypeScript": 6006,
+      "TypeScript": 5957,
       "Python": 850,
-      "CSS": 197,
+      "CSS": 92,
       "JavaScript": 58,
       "TOML": 39,
       "Dockerfile": 38,
@@ -13,7 +13,7 @@
     "tests": {
       "TypeScript": 2126,
       "Python": 353,
-      "JavaScript": 96
+      "JavaScript": 101
     },
     "evals": {
       "Python": 2743,
@@ -22,10 +22,10 @@
   },
   "tsTests": 182,
   "tsLineCoverage": 74,
-  "testWallSec": 9.5,
+  "testWallSec": 7.7,
   "sidecarTests": 35,
   "dependencies": {
-    "npm": 23,
+    "npm": 21,
     "python": 6
   },
   "workerBundle": {

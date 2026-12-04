@@ -106,11 +106,16 @@ test("presets and the 6 kbps clip work from the keyboard on a phone-sized screen
   await page.close();
 });
 
-test("dark mode follows the system setting", async () => {
-  const { page } = await open({ colorScheme: "dark" });
-  assert.equal(
-    await page.evaluate(() => document.documentElement.classList.contains("dark")),
-    true,
-  );
+test("dark by default whatever the system says; the icon button switches and remembers", async () => {
+  const { page } = await open({ colorScheme: "light" });
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme ?? "dark");
+  assert.equal(await theme(), "dark");
+  const button = page.getByRole("button", { name: "Light theme" });
+  assert.equal((await button.innerText()).trim(), "", "the theme switch is an icon, not a word");
+  await button.click();
+  assert.equal(await theme(), "light");
+  await page.reload();
+  await page.getByTestId("result").waitFor();
+  assert.equal(await theme(), "light");
   await page.close();
 });

@@ -10,3 +10,5 @@ apps/web/next-env.d.ts
 .claude/
 stats/
 bench/
+# Downloaded copies of the shared stylesheet and script: never reformatted or edited here.
+apps/web/public/ink/

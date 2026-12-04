@@ -18,7 +18,7 @@ this page are excluded because they quote the patterns.
 
 | Check | Pattern | Why |
 |---|---|---|
-| URLs | every `http(s)://` host must be in an allowlist of public dataset, model hub, vendor-doc, paper, comparison and series hosts; reserved placeholder names (`*.test`, `example.com`, `*.example.workers.dev`) and regex patterns are skipped | an unknown host can point at a private system |
+| URLs | every `http(s)://` host must be in an allowlist of public dataset, model hub, vendor-doc, paper, licence, comparison and series hosts; reserved placeholder names (`*.test`, `example.com`, `*.example.workers.dev`) and regex patterns are skipped | an unknown host can point at a private system |
 | Email addresses | any `name@domain` (npm scopes such as `@types/` excluded) | personal contacts |
 | Deployed hostnames | `*.workers.dev`, `*.pages.dev`, except `*.example.workers.dev` placeholders and the URL-extracting regex in the release workflow | deployment URLs belong in CI variables, not in code |
 | Credentials | Google (`AIza…`), OpenAI-style (`sk-…`), GitHub, Hugging Face, Slack tokens, PEM private keys | secrets |

@@ -2,16 +2,14 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { AudioLines, Gauge, ShieldCheck, Waves } from "lucide-react";
 import { login } from "../lib/api";
 import { errorMessage } from "../lib/utils";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
+import { Shell } from "../components/Shell";
 
 const FEATURES = [
-  { icon: Waves, text: "Tone, noise, quality, overlap and silences — per clip" },
-  { icon: Gauge, text: "Under $0.003 per audio-minute, measured not estimated" },
-  { icon: ShieldCheck, text: "Per-file failure isolation: one bad file never sinks a batch" },
+  "Tone, noise, quality, overlap and silences, per clip",
+  "Under $0.003 per audio-minute, measured not estimated",
+  "Per-file failure isolation: one bad file never sinks a batch",
 ];
 
 const STATS = [
@@ -40,121 +38,80 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
   }
 
   return (
-    // The auth split is the system's contract: copy and form on the white left,
-    // a wash aside on the right.
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(440px,46%)]">
-      {/* Form column — ink on the page ground, one gradient accent phrase. */}
-      <div className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-md space-y-9">
-          <div className="font-display flex items-center gap-2.5 text-[15px] font-medium">
-            <span className="grid size-9 place-items-center rounded-[10px] bg-ink text-background">
-              <AudioLines className="size-4.5" />
-            </span>
-            CallSift
+    <Shell>
+      <div className="play">
+        <section className="stack" style={{ gap: 24 }}>
+          <div className="stack" style={{ gap: 12 }}>
+            <p className="eyebrow">Call audio QA</p>
+            <h1>Every customer call, scored for tone and audio health.</h1>
           </div>
 
-          <div className="space-y-3">
-            <p className="font-meta text-[11px] font-medium tracking-[0.05em] text-ink-meta uppercase">
-              Call audio QA
-            </p>
-            <h1 className="font-display text-[30px] leading-[1.15] font-medium tracking-[-0.02em]">
-              Every customer call, <span className="text-gradient-blue">scored for tone</span>
-              <span className="block text-ink-meta">and audio health.</span>
-            </h1>
-          </div>
-
-          <form onSubmit={submit} className="space-y-4">
-            <div className="space-y-3">
-              <Input
+          <form onSubmit={submit} className="card stack">
+            <div className="field">
+              <label htmlFor="login-username">Username</label>
+              <input
+                id="login-username"
+                className="input"
                 type="text"
-                aria-label="Username"
-                placeholder="Username"
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
-              <Input
+            </div>
+            <div className="field">
+              <label htmlFor="login-password">Password</label>
+              <input
+                id="login-password"
+                className="input"
                 type="password"
-                aria-label="Password"
-                placeholder="Password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full" size="lg" disabled={busy}>
+            <button type="submit" className="btn" disabled={busy}>
               {busy ? "Signing in…" : "Sign in"}
-            </Button>
+            </button>
             {error && (
-              <p className="text-sm font-medium text-destructive" role="alert">
+              <p className="state fail" role="alert">
                 {error}
               </p>
             )}
           </form>
 
-          <p className="text-sm text-ink-meta">
+          <p className="muted">
             Sign in with the username and password configured for this deployment. No account?{" "}
-            <Link href="/playground" className="font-medium text-ink underline underline-offset-4">
-              Try the fusion rules in the playground
-            </Link>
-            .
+            <Link href="/playground">Try the fusion rules in the playground</Link>.
           </p>
-        </div>
-      </div>
+        </section>
 
-      {/* Wash aside — blue, the one colour surface on this screen. The diamond
-          lattice is mandatory on every wash; a bare gradient is a bug. */}
-      <div className="bg-wash-blue relative hidden overflow-hidden lg:block">
-        <div className="wash-diamonds absolute inset-0" aria-hidden="true" />
-
-        <svg
-          className="pointer-events-none absolute -right-20 -bottom-28 size-[30rem] text-white opacity-15"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M3 12h2m2-4v8m2-11v14m2-9v4m2-7v10m2-6v2m2-5v8m2-4v0"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        <div className="relative flex h-full flex-col justify-between gap-10 p-10 text-white">
-          <p className="font-meta text-[11px] font-medium tracking-[0.05em] uppercase opacity-80">
-            CallSift voice platform
+        <aside className="wash stack" style={{ padding: 32, gap: 24 }}>
+          <p className="eyebrow" style={{ color: "inherit" }}>
+            What a batch gives you
           </p>
-
-          <div className="space-y-8">
-            <ul className="space-y-4 text-[15px]/6">
-              {FEATURES.map(({ icon: FeatureIcon, text }) => (
-                <li key={text} className="flex items-start gap-3">
-                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-white/15">
-                    <FeatureIcon className="size-4" />
-                  </span>
-                  {text}
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex flex-wrap gap-3">
-              {STATS.map(([n, label]) => (
-                <div key={label} className="rounded-2xl bg-white/12 px-4 py-3">
-                  <div className="font-display text-xl font-semibold tracking-[-0.02em] tabular-nums">
-                    {n}
-                  </div>
-                  <div className="font-meta text-xs opacity-75">{label}</div>
+          <ul className="stack m-0 list-none p-0" style={{ gap: 12 }}>
+            {FEATURES.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-3">
+            {STATS.map(([n, label]) => (
+              <div
+                key={label}
+                className="rounded-[var(--radius-tile)] border border-white/30 px-4 py-3"
+              >
+                <div className="stat-digits text-xl" style={{ color: "inherit" }}>
+                  {n}
                 </div>
-              ))}
-            </div>
+                <div className="text-[13px]">{label}</div>
+              </div>
+            ))}
           </div>
-
-          <p className="font-meta text-xs opacity-70">
-            Gemini audio + Whisper + Llama cross-check · Cloudflare Workflows
+          <p className="text-[13px]">
+            Gemini audio, Whisper and Llama cross-check on Cloudflare Workflows.
           </p>
-        </div>
+        </aside>
       </div>
-    </div>
+    </Shell>
   );
 }
