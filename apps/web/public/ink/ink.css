@@ -1,11 +1,11 @@
-/* Black and white design system. Dark by default; <html data-theme="light"> switches. */
+/* Black and white design system with one violet accent. Dark by default; <html data-theme="light"> switches. */
 @font-face { font-family: "Outfit"; src: url("fonts/outfit-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Outfit"; src: url("fonts/outfit-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "DM Sans"; src: url("fonts/dm-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "DM Sans"; src: url("fonts/dm-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-:root { --page: #0a0a0a; --fill: #141414; --fill-2: #212121; --line: #2e2e2e; --line-subtle: #1f1f1f; --line-strong: #757575; --ink: #f5f5f5; --ink-hover: #ffffff; --ink-secondary: #bdbdbd; --ink-meta: #9a9a9a; --on-ink: #0a0a0a; --wash-1: #3a3a3a; --wash-2: #1f1f1f; --wash-3: #0f0f0f; --on-wash: #ffffff; }
-[data-theme="light"] { --page: #ffffff; --fill: #f7f7f7; --fill-2: #eeeeee; --line: #e0e0e0; --line-subtle: #eeeeee; --line-strong: #858585; --ink: #111111; --ink-hover: #000000; --ink-secondary: #454545; --ink-meta: #666666; --on-ink: #ffffff; --wash-1: #333333; --wash-2: #1c1c1c; --wash-3: #0a0a0a; --on-wash: #ffffff; }
+:root { --page: #0a0a0a; --fill: #141414; --fill-2: #212121; --line: #2e2e2e; --line-subtle: #1f1f1f; --line-strong: #757575; --ink: #f5f5f5; --ink-hover: #ffffff; --ink-secondary: #bdbdbd; --ink-meta: #9a9a9a; --on-ink: #0a0a0a; --wash-1: #3a3a3a; --wash-2: #1f1f1f; --wash-3: #0f0f0f; --on-wash: #ffffff; --accent: #a78bfa; --accent-hover: #c4b5fd; --on-accent: #0a0a0a; }
+[data-theme="light"] { --page: #ffffff; --fill: #f7f7f7; --fill-2: #eeeeee; --line: #e0e0e0; --line-subtle: #eeeeee; --line-strong: #858585; --ink: #111111; --ink-hover: #000000; --ink-secondary: #454545; --ink-meta: #666666; --on-ink: #ffffff; --wash-1: #333333; --wash-2: #1c1c1c; --wash-3: #0a0a0a; --on-wash: #ffffff; --accent: #6d28d9; --accent-hover: #5b21b6; --on-accent: #ffffff; }
 :root { --font-display: "Outfit", system-ui, sans-serif; --font-sans: "DM Sans", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace; --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-24: 24px; --space-32: 32px; --space-40: 40px; --space-60: 60px; --space-88: 88px; --radius-input: 12px; --radius-tile: 16px; --radius-card: 24px; --radius-nav: 32px; --radius-pill: 60px; --lattice-opacity: .13; --ease: cubic-bezier(.4,0,.2,1); }
 
 /* Components. Every colour is a token; the only hues are black, white and neutral grey. */
@@ -22,7 +22,7 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--lin
 a:hover { text-decoration-color: currentColor; }
 code, pre, kbd { font-family: var(--font-mono); font-size: 13px; }
 ::selection { background: var(--ink); color: var(--on-ink); }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* One fold marker everywhere. */
 summary { position: relative; padding-inline-start: 16px; list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
@@ -46,6 +46,7 @@ details[open] > summary::before { margin-top: -5px; transform: rotate(45deg); }
 .top nav { display: flex; gap: 4px; }
 .top nav a, .theme { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-nav); background: none; color: var(--ink); font: 500 15px/1 var(--font-sans); text-decoration: none; cursor: pointer; }
 .top nav a:hover, .theme:hover, .top nav a[aria-current] { background: var(--fill-2); }
+.top nav a[aria-current] { color: var(--accent); }
 
 /* Theme switch: an icon and no text. A sun in the dark theme, a moon in the light one. */
 .theme { width: 44px; padding: 0; justify-content: center; }
@@ -56,8 +57,8 @@ details[open] > summary::before { margin-top: -5px; transform: rotate(45deg); }
 /* The icon, not its 44px hit area, lines up with the content edge. */
 .top .theme { margin-inline-end: -12px; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border: 1px solid var(--ink); border-radius: var(--radius-pill); background: var(--ink); color: var(--on-ink); font: 500 15px/1 var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
-.btn:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border: 1px solid var(--accent); border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 500 15px/1 var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn.outline { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .btn.outline:hover { background: var(--fill-2); border-color: var(--ink); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -87,7 +88,7 @@ details[open] > summary::before { margin-top: -5px; transform: rotate(45deg); }
 /* Our own arrow, so it sits as far from the edge as the text does. One grey, 3:1 in both themes. */
 .select { appearance: none; -webkit-appearance: none; padding-inline-end: 36px; background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23808080' stroke-width='1.6'%3E%3Cpath d='M1 1.2 6 6.4l5-5.2'/%3E%3C/svg%3E") no-repeat right 14px center; }
 .textarea { min-height: 180px; resize: vertical; font: 400 14px/1.6 var(--font-mono); }
-.input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--ink); outline-offset: 0; border-color: var(--ink); }
+.input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 .input::placeholder, .textarea::placeholder { color: var(--ink-meta); opacity: 1; }
 .out { max-width: 100%; padding: 16px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-tile); background: var(--page); color: var(--ink); line-height: 1.6; white-space: pre; }
 .out.error { border: 1px dashed var(--ink); white-space: pre-wrap; }
