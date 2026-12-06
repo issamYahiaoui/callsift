@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.4.1](https://github.com/issamYahiaoui/callsift/compare/v0.4.0...v0.4.1) (2026-12-06)
+
+### Bug Fixes
+
+* take the shared stylesheet with the violet accent ([9df169a](https://github.com/issamYahiaoui/callsift/commit/9df169ac0d74903e4eaa17b2eb154507c4fe7256))
+
 ## [0.4.0](https://github.com/issamYahiaoui/callsift/compare/v0.3.0...v0.4.0) (2026-12-04)
 
 ### Features
