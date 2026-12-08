@@ -23,7 +23,7 @@ import {
 import { errorMessage } from "../lib/utils";
 import { usePolling } from "../hooks/usePolling";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
+import { Block, CodeBlock, JsonBlock } from "../components/Blocks";
 import {
   Dialog,
   DialogClose,
@@ -57,6 +57,9 @@ const COLUMNS = [
   "silence",
   "conf",
 ];
+// The expanded row spans the whole (scrolling) table; its panel stays within the visible
+// part of the block: the viewport minus the page gutters, the block's padding and borders.
+const DIAG_WIDTH = "calc(100vw - 2 * clamp(16px, 3vw, 40px) - 34px)";
 const IN_FLIGHT = new Set<FileStatus>(["pending", "uploaded", "processing"]);
 
 // Icon tiles are ink. The two that carry a real success/error reading keep the
@@ -110,19 +113,18 @@ function Diagnostics({ batchId, name }: { batchId: string; name: string }) {
   ];
   const section = (label: string, value: unknown) =>
     value ? (
-      <details key={label} className="group">
-        <summary className="flex cursor-pointer items-center gap-1 text-sm font-medium">
-          <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
-          {label}
-        </summary>
-        <pre className="font-mono mt-2 max-h-72 overflow-auto rounded-xl border border-line-subtle bg-fill p-3 text-xs">
-          {typeof value === "string" ? value : JSON.stringify(value, null, 2)}
-        </pre>
+      <details key={label} className="stack" style={{ gap: 8 }}>
+        <summary className="text-sm font-medium">{label}</summary>
+        {typeof value === "string" ? (
+          <CodeBlock title={label} source={value} lang="" />
+        ) : (
+          <JsonBlock title={`${label} · json`} value={value} />
+        )}
       </details>
     ) : null;
 
   return (
-    <div className="space-y-3 py-1">
+    <div className="stack sticky left-4" style={{ gap: 12, maxWidth: DIAG_WIDTH }}>
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         {stats.map(([k, val]) => (
           <span key={k}>
@@ -206,7 +208,7 @@ function ResultRow({ file, batchId, hasLabels, expanded, onToggle }: ResultRowPr
             }}
           >
             <ChevronRight
-              className={`size-3.5 transition-transform ${expanded ? "rotate-90" : ""}`}
+              className={`size-3.5 motion-safe:transition-transform ${expanded ? "rotate-90" : ""}`}
             />
             {file.name}
           </button>
@@ -276,13 +278,9 @@ export function BatchDetail({ id }: { id: string }) {
 
   if (error) {
     return (
-      <Card>
-        <CardContent>
-          <p className="text-sm font-medium text-ink" role="alert">
-            {error.message}
-          </p>
-        </CardContent>
-      </Card>
+      <p className="state fail" role="alert">
+        {error.message}
+      </p>
     );
   }
   if (!data) return null;
@@ -305,26 +303,33 @@ export function BatchDetail({ id }: { id: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Button asChild variant="ghost" size="icon" aria-label="Back to batches">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="stack" style={{ gap: 12 }}>
+          {/* The arrow, not its 44px hit area, sits on the page's left edge. */}
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            aria-label="Back to batches"
+            className="-ml-3.5"
+          >
             <a href="#/">
               <ArrowLeft />
             </a>
           </Button>
-          <div>
-            <h1 className="text-[22px] font-medium">Batch {id}</h1>
-            <p className="font-meta text-xs text-ink-meta">
-              Today: {usage.audioMin} of {usage.dailyCapMin} audio-minute budget · results CSV is
-              exactly name,result_json
-            </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-[32px]">Batch {id}</h1>
+            <StatusPill status={b.status} />
           </div>
-          <StatusPill status={b.status} />
+          <p className="meta">
+            Today: {usage.audioMin} of {usage.dailyCapMin} audio-minute budget · results CSV is
+            exactly name,result_json
+          </p>
         </div>
         {b.status !== "processing" && (
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-ink hover:text-ink">
+              <Button variant="outline" size="sm">
                 <Trash2 /> Delete
               </Button>
             </DialogTrigger>
@@ -420,32 +425,30 @@ export function BatchDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <Card className="py-2">
-        <CardContent className="px-2">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {COLUMNS.map((h) => (
-                  <TableHead key={h}>{h}</TableHead>
-                ))}
-                {hasLabels && <TableHead>label</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {visible.map((f) => (
-                <ResultRow
-                  key={f.name}
-                  file={f}
-                  batchId={id}
-                  hasLabels={hasLabels}
-                  expanded={expanded === f.name}
-                  onToggle={() => setExpanded(expanded === f.name ? null : f.name)}
-                />
+      <Block title={`results · ${visible.length} file${visible.length === 1 ? "" : "s"}`}>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {COLUMNS.map((h) => (
+                <TableHead key={h}>{h}</TableHead>
               ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              {hasLabels && <TableHead>label</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visible.map((f) => (
+              <ResultRow
+                key={f.name}
+                file={f}
+                batchId={id}
+                hasLabels={hasLabels}
+                expanded={expanded === f.name}
+                onToggle={() => setExpanded(expanded === f.name ? null : f.name)}
+              />
+            ))}
+          </TableBody>
+        </Table>
+      </Block>
     </div>
   );
 }

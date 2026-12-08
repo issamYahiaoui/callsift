@@ -178,20 +178,20 @@ export function NewBatch() {
     : 0;
 
   return (
-    <div className="space-y-4">
+    <div className="stack" style={{ gap: 24 }}>
+      <div className="stack" style={{ gap: 12 }}>
+        <h1 className="text-[32px]">New batch</h1>
+        <p className="muted">
+          Analyze call recordings for emotional tone, background noise, audio quality, overlap and
+          silences.
+        </p>
+      </div>
       <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">New batch</CardTitle>
-          <CardDescription>
-            Analyze call recordings for emotional tone, background noise, audio quality, overlap and
-            silences.
-          </CardDescription>
-        </CardHeader>
         <CardContent className="space-y-5">
           <Stepper active={step} />
 
           <div
-            className={`flex flex-col items-center gap-4 rounded-3xl border-2 border-dashed p-10 text-center transition-colors duration-200 ease-[cubic-bezier(.4,0,.2,1)] ${dragging ? "border-ink bg-fill" : "border-line bg-fill/60"}`}
+            className={`flex flex-col items-center gap-4 rounded-3xl border-2 border-dashed p-6 text-center motion-safe:transition-colors sm:p-10 duration-200 ease-[cubic-bezier(.4,0,.2,1)] ${dragging ? "border-ink bg-fill" : "border-line bg-fill/60"}`}
             onDragOver={(e) => {
               e.preventDefault();
               setDragging(true);
@@ -212,7 +212,7 @@ export function NewBatch() {
               <p className="font-medium">Drop a ZIP of call recordings here</p>
               <p className="text-sm text-muted-foreground">or choose an upload method below</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <Button type="button" onClick={() => zipRef.current?.click()}>
                 <FileAudio /> Choose ZIP
               </Button>
