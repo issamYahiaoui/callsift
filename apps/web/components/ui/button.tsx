@@ -5,20 +5,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import { cn } from "../../lib/utils";
 
-// Pill buttons in ink, as the shared stylesheet's `.btn`: 44px high, hairline
-// outline variant, no shadows and no hue. `destructive` is the ink fill too; its
-// label says what it does.
+// Pill buttons as the shared stylesheet's `.btn`: 44px high, the primary one in the
+// accent, a hairline outline variant, no shadows. `destructive` is a primary action
+// too; its label says what it does.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-[15px] font-medium whitespace-nowrap transition-colors duration-200 ease-[cubic-bezier(.4,0,.2,1)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-[15px] font-medium whitespace-nowrap transition-colors duration-200 ease-[cubic-bezier(.4,0,.2,1)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        destructive: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        default: "bg-accent text-on-accent hover:bg-accent-hover",
+        destructive: "bg-accent text-on-accent hover:bg-accent-hover",
         outline:
           "border border-line-strong bg-transparent text-ink hover:border-ink hover:bg-fill-2",
         secondary: "bg-secondary text-secondary-foreground hover:bg-fill",
-        ghost: "text-ink hover:bg-accent hover:text-accent-foreground",
+        ghost: "text-ink hover:bg-fill-2",
         link: "text-ink underline-offset-4 hover:underline",
       },
       size: {
