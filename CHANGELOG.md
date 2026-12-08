@@ -4,6 +4,19 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.5.0](https://github.com/issamYahiaoui/callsift/compare/v0.4.1...v0.5.0) (2026-12-08)
+
+### Features
+
+* **web:** link all projects from the header and log out with an icon ([7e49c48](https://github.com/issamYahiaoui/callsift/commit/7e49c4823d738f05d7014913c1434135562d9fb2))
+* **web:** show code, JSON and tables with the shared blocks ([0a41976](https://github.com/issamYahiaoui/callsift/commit/0a4197628447970b1cb1e188db4c1378e67080c3))
+
+### Bug Fixes
+
+* **web:** give primary buttons and focus rings the shared accent ([880b345](https://github.com/issamYahiaoui/callsift/commit/880b34593b0d2b77c05a4e6cacbdc5f252e2fd33))
+* **web:** put batch headings on the page edge and engine details in blocks ([f5bd19a](https://github.com/issamYahiaoui/callsift/commit/f5bd19a898353d01b6367d9c67a26e5166d5c99d))
+* **web:** stop spinners and loading pulses under reduced motion ([0557cd5](https://github.com/issamYahiaoui/callsift/commit/0557cd53118543fb32a9697d4fbb773154cde619))
+
 ## [0.4.1](https://github.com/issamYahiaoui/callsift/compare/v0.4.0...v0.4.1) (2026-12-06)
 
 ### Bug Fixes
