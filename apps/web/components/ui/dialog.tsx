@@ -32,7 +32,7 @@ export function DialogContent({
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute top-4 right-4 grid size-11 place-items-center rounded-full text-ink-meta transition-colors duration-200 ease-[cubic-bezier(.4,0,.2,1)] hover:bg-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-ink [&_svg]:size-4">
+        <DialogPrimitive.Close className="absolute top-4 right-4 grid size-11 place-items-center rounded-full text-ink-meta transition-colors duration-200 ease-[cubic-bezier(.4,0,.2,1)] hover:bg-fill-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent [&_svg]:size-4">
           <XIcon />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>

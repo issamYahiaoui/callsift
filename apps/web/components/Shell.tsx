@@ -5,6 +5,7 @@ import { logout } from "../lib/api";
 import { currentTheme, setTheme, type Theme } from "../lib/theme";
 
 const GITHUB = "https://github.com/issamYahiaoui/callsift";
+const ALL_PROJECTS = "https://agent-stack.mr-issam-yahiaoui.workers.dev";
 
 /** An icon and no text: a sun in the dark theme, a moon in the light one (drawn by the stylesheet). */
 function ThemeButton() {
@@ -48,23 +49,22 @@ export function Shell({ children, onSignOut }: { children: ReactNode; onSignOut?
             Callsift
           </a>
           <nav aria-label="Site">
-            {onSignOut && (
-              // eslint-disable-next-line @next/next/no-html-link-for-pages -- a button styled as a nav link
-              <a
-                href="/#/"
-                data-keep=""
-                onClick={(e) => {
-                  e.preventDefault();
-                  void signOut();
-                }}
-              >
-                Log out
-              </a>
-            )}
+            <a href={ALL_PROJECTS} data-keep="">
+              All projects
+            </a>
             <a href={GITHUB} data-keep="">
               GitHub
             </a>
           </nav>
+          {onSignOut && (
+            <button
+              type="button"
+              className="theme signout"
+              aria-label="Log out"
+              title="Log out"
+              onClick={() => void signOut()}
+            />
+          )}
           <ThemeButton />
         </div>
       </header>

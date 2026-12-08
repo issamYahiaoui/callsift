@@ -7,17 +7,10 @@ import { listBatches } from "../lib/api";
 import { usePolling } from "../hooks/usePolling";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../components/ui/table";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "../components/ui/table";
 import { StatusPill } from "../components/Pills";
+import { Block, SortHead, useSort } from "../components/Blocks";
 
 function relTime(utc: string) {
   const t = Date.parse(`${utc.replace(" ", "T")}Z`);
@@ -56,101 +49,107 @@ export function BatchList() {
 
   if (error) {
     return (
-      <Card>
-        <CardContent>
-          <p className="text-sm font-medium text-ink" role="alert">
-            {error.message}
-          </p>
-        </CardContent>
-      </Card>
+      <p className="state fail" role="alert">
+        {error.message}
+      </p>
     );
   }
 
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between">
-        <CardTitle className="text-xl">Batches</CardTitle>
+    <section className="stack" style={{ gap: 24 }}>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-[32px]">Batches</h1>
         <Button asChild>
           <a href="#/new">
             <Plus /> New batch
           </a>
         </Button>
-      </CardHeader>
-      <CardContent>
-        {warning && (
-          <p className="mb-3 text-sm text-ink" role="status">
-            {warning}
-          </p>
-        )}
+      </div>
 
-        {batches?.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-14 text-center">
-            <span className="grid size-12 place-items-center rounded-full bg-fill">
-              <Inbox className="size-6 text-ink-meta" />
-            </span>
-            <div>
-              <p className="font-medium">No batches yet</p>
-              <p className="text-sm text-muted-foreground">
-                Upload a ZIP or folder of call recordings plus a CSV manifest.
-              </p>
-            </div>
-            <Button asChild variant="outline">
-              <a href="#/new">
-                <FolderUp /> Upload your first batch
-              </a>
-            </Button>
+      {warning && (
+        <p className="state warn" role="status">
+          {warning}
+        </p>
+      )}
+
+      {batches?.length === 0 ? (
+        <div className="card flex flex-col items-center gap-3 py-14 text-center">
+          <span className="grid size-12 place-items-center rounded-full bg-fill-2">
+            <Inbox className="size-6 text-ink-meta" />
+          </span>
+          <div>
+            <p className="font-medium">No batches yet</p>
+            <p className="text-sm text-muted-foreground">
+              Upload a ZIP or folder of call recordings plus a CSV manifest.
+            </p>
           </div>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Created</TableHead>
-                <TableHead>Batch</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Done</TableHead>
-                <TableHead className="text-right">Issues</TableHead>
-                <TableHead className="text-right">Total</TableHead>
+          <Button asChild variant="outline">
+            <a href="#/new">
+              <FolderUp /> Upload your first batch
+            </a>
+          </Button>
+        </div>
+      ) : (
+        <BatchTable batches={batches} />
+      )}
+    </section>
+  );
+}
+
+const HEADS = ["Created", "Batch", "Status", "Done", "Issues", "Total"];
+const NUMERIC = new Set([3, 4, 5]);
+
+function cellText(b: BatchSummary, column: number): string {
+  return [b.createdAt, b.id, b.status, b.doneFiles, b.errorFiles, b.totalFiles][column].toString();
+}
+
+function BatchTable({ batches }: { batches: BatchSummary[] | null }) {
+  const { sorted, head } = useSort(batches ?? [], cellText);
+  const count = batches ? `${batches.length} batch${batches.length === 1 ? "" : "es"}` : "loading";
+
+  return (
+    <Block title={`batches · ${count}`}>
+      <Table>
+        <caption className="sr">Batches, newest first</caption>
+        <TableHeader>
+          <TableRow>
+            {HEADS.map((h, i) => (
+              <SortHead key={h} {...head(i)} className={NUMERIC.has(i) ? "num" : undefined}>
+                {h}
+              </SortHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {!batches ? (
+            <LoadingRows />
+          ) : (
+            sorted.map((b) => (
+              <TableRow key={b.id}>
+                <TableCell className="text-ink-meta">{relTime(b.createdAt)}</TableCell>
+                <TableCell>
+                  <a href={`#/b/${b.id}`} className="font-medium">
+                    {b.id}
+                  </a>
+                  {b.manifestName && <div className="meta">{b.manifestName}</div>}
+                </TableCell>
+                <TableCell>
+                  <StatusPill status={b.status} />
+                </TableCell>
+                <TableCell className="num">{b.doneFiles}</TableCell>
+                <TableCell className="num">
+                  {b.errorFiles > 0 ? (
+                    <Badge variant="crit">{b.errorFiles}</Badge>
+                  ) : (
+                    <span className="text-ink-meta">0</span>
+                  )}
+                </TableCell>
+                <TableCell className="num">{b.totalFiles}</TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {!batches ? (
-                <LoadingRows />
-              ) : (
-                batches.map((b) => (
-                  <TableRow key={b.id}>
-                    <TableCell className="font-meta text-ink-meta">
-                      {relTime(b.createdAt)}
-                    </TableCell>
-                    <TableCell>
-                      <a
-                        href={`#/b/${b.id}`}
-                        className="font-medium text-ink underline-offset-4 hover:underline"
-                      >
-                        {b.id}
-                      </a>
-                      {b.manifestName && (
-                        <div className="font-meta text-xs text-ink-meta">{b.manifestName}</div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <StatusPill status={b.status} />
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{b.doneFiles}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {b.errorFiles > 0 ? (
-                        <Badge variant="crit">{b.errorFiles}</Badge>
-                      ) : (
-                        <span className="text-ink-faint">0</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{b.totalFiles}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        )}
-      </CardContent>
-    </Card>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </Block>
   );
 }

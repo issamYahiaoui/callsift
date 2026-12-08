@@ -33,7 +33,7 @@ export function StatusPill({ status }: { status: BatchStatus | FileStatus }) {
   const StatusIcon = meta.icon;
   return (
     <Badge variant={meta.variant}>
-      <StatusIcon className={meta.spin ? "animate-spin" : undefined} />
+      <StatusIcon className={meta.spin ? "motion-safe:animate-spin" : undefined} />
       {status.replaceAll("_", " ")}
     </Badge>
   );

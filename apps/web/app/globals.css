@@ -7,8 +7,9 @@
 /* Dark is the default; `data-theme="light"` on <html> switches. `dark:` follows that. */
 @custom-variant dark (&:where(:root:not([data-theme="light"]) *));
 
-/* The component library's token names, mapped onto the shared tokens. Only black, white
-   and neutral greys: states are carried by a shape and a word (see Pills.tsx), not a hue. */
+/* The component library's token names, mapped onto the shared tokens. Black, white and
+   neutral greys: states are carried by a shape and a word (see Pills.tsx), not a hue. The
+   shared `--accent` is left as it is, for the primary button and the focus ring. */
 :root {
   --radius: 12px;
   --background: var(--page);
@@ -24,11 +25,9 @@
   --secondary-foreground: var(--ink);
   --muted: var(--fill);
   --muted-foreground: var(--ink-secondary);
-  --accent: var(--fill-2);
-  --accent-foreground: var(--ink);
   --border: var(--line);
   --input: var(--line-strong);
-  --ring: var(--ink);
+  --ring: var(--accent);
   --destructive: var(--ink);
   --ink-faint: var(--line-strong);
 }
@@ -47,8 +46,10 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  /* The one accent: primary buttons, the current nav item and the focus ring only. */
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -101,12 +102,27 @@ h3,
 .page {
   display: grid;
   gap: 24px;
-  padding-block: 32px 0;
+  padding-block: 32px 88px;
 }
 
 /* Grid children may shrink below their content, so a wide table scrolls inside its block
    instead of widening the page. */
+.page > *,
 .stack > *,
 .play > * {
   min-width: 0;
+}
+
+/* Log out is an icon button like the theme switch: the same 44px shape, a door-and-arrow
+   glyph drawn by the same mask. Only the theme switch carries the edge margin. */
+.top .signout {
+  margin-inline-end: 0;
+  --face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H9M15 8l4 4-4 4M19 12H9'/%3E%3C/svg%3E");
+}
+
+/* Four header controls fit a 375px phone on one line. */
+@media (max-width: 400px) {
+  .top nav a {
+    padding-inline: 10px;
+  }
 }

@@ -119,3 +119,19 @@ test("dark by default whatever the system says; the icon button switches and rem
   assert.equal(await theme(), "light");
   await page.close();
 });
+
+test("the header links all projects; the result is a shared block with Copy and sorting", async () => {
+  const { page, errors } = await open();
+  const all = page.getByRole("link", { name: "All projects" });
+  assert.equal(await all.getAttribute("href"), "https://agent-stack.mr-issam-yahiaoui.workers.dev");
+  const block = page.locator("figure.block").filter({ has: page.getByTestId("result") });
+  assert.equal(await block.getByRole("button", { name: "Copy" }).count(), 1);
+  const fields = () => page.locator("[data-field] th").allInnerTexts();
+  assert.equal((await fields())[0], "emotional_tone");
+  await page.getByRole("button", { name: "Field" }).click();
+  assert.equal((await fields())[0], "audio_quality");
+  await page.getByRole("button", { name: "Field" }).click();
+  assert.equal((await fields())[0], "speaker_overlap_present");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
