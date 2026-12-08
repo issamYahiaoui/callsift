@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils";
 export const Skeleton = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     data-slot="skeleton"
-    className={cn("animate-pulse rounded-lg bg-fill-2", className)}
+    className={cn("motion-safe:animate-pulse rounded-lg bg-fill-2", className)}
     {...props}
   />
 );
