@@ -14,6 +14,7 @@ import {
   type ClipEvidence,
   type Preset,
 } from "../lib/playground";
+import { Block, SortHead, useSort } from "../components/Blocks";
 
 const REPO = "https://github.com/issamYahiaoui/callsift";
 
@@ -50,6 +51,8 @@ const FIELDS: (keyof AnalysisResult)[] = [
   "long_silence_present",
   "confidence",
 ];
+
+const HEADS = ["Field", "Fused now", "Recorded"];
 
 const show = (v: unknown) => (v === "" ? '""' : String(v));
 
@@ -104,7 +107,7 @@ export function Playground() {
 
   return (
     <>
-      <section className="stack">
+      <section className="stack" style={{ gap: 12 }}>
         <p className="eyebrow">Playground</p>
         <h1>Run the fusion rules on recorded engine outputs</h1>
         <p className="lead">
@@ -327,6 +330,9 @@ function ResultView(props: {
 }) {
   const { result, notes, agreement, wantTiebreak, recorded, edited } = props;
   const changed = diffResult(recorded, result);
+  const { sorted, head } = useSort(FIELDS, (f, column) =>
+    column === 0 ? f : show(column === 1 ? result[f] : recorded[f]),
+  );
 
   return (
     <div className="stack">
@@ -343,20 +349,21 @@ function ResultView(props: {
         <p className="meta">Edit the JSON or pick a clip to see which rules react.</p>
       )}
 
-      <figure className="block">
-        <figcaption>result.json · nine fields</figcaption>
-        <div className="scroll relative max-h-none">
+      <Block title="result.json" copy={JSON.stringify(result, null, 2)}>
+        <div className="scroll relative">
           <table className="data whitespace-nowrap" data-testid="result">
             <caption className="sr">The nine output fields</caption>
             <thead>
               <tr>
-                <th scope="col">Field</th>
-                <th scope="col">Fused now</th>
-                <th scope="col">Recorded</th>
+                {HEADS.map((h, i) => (
+                  <SortHead key={h} {...head(i)}>
+                    {h}
+                  </SortHead>
+                ))}
               </tr>
             </thead>
             <tbody className="font-mono text-[13px]">
-              {FIELDS.map((f) => (
+              {sorted.map((f) => (
                 <tr key={f} data-field={f} data-changed={changed.includes(f) || undefined}>
                   <th scope="row" className="font-normal text-ink">
                     {f}
@@ -373,7 +380,7 @@ function ResultView(props: {
             </tbody>
           </table>
         </div>
-      </figure>
+      </Block>
 
       <div className="stack" style={{ gap: 8 }}>
         <h3 className="text-base">
