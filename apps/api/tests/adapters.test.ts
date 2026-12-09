@@ -157,6 +157,29 @@ describe("fake engines — deterministic stand-ins for every provider", () => {
     expect(vote.ok && vote.data.tone).toBe(a.data.emotional_tone);
   });
 
+  it("report the same token usage for the same input, so dashboards have data", async () => {
+    const bytes = new Uint8Array(20_000); // ~10 s of phone-grade Opus
+    const audio = await new FakeAudioEngine().run({ bytes, mimeType: "audio/ogg" });
+    const again = await new FakeAudioEngine().run({ bytes, mimeType: "audio/ogg" });
+    if (!audio.ok || !again.ok) throw new Error("fake failed");
+    expect(audio.usage).toEqual({ inputTokens: 250, outputTokens: 120, audioInputTokens: 250 });
+    expect(again.usage).toEqual(audio.usage);
+
+    const asr = await new FakeAcousticEngine().run({ bytes, mimeType: "audio/ogg" });
+    if (!asr.ok) throw new Error("fake failed");
+    expect(asr.usage).toMatchObject({ inputTokens: 250, audioInputTokens: 250 });
+    expect(asr.usage?.outputTokens).toBe(asr.data.transcript.split(" ").length);
+
+    const vote = await new FakeTextEngine().run({
+      bytes,
+      mimeType: "audio/ogg",
+      transcript: asr.data.transcript,
+    });
+    if (!vote.ok) throw new Error("fake failed");
+    expect(vote.usage).toEqual({ inputTokens: asr.usage?.outputTokens, outputTokens: 20 });
+    expect(vote.costUsd).toBe(0);
+  });
+
   it("wait the configured delay, so benchmarks can subtract it", async () => {
     const out = await new FakeTextEngine(25).run({ bytes: new Uint8Array(), mimeType: "" });
     expect(out.ms).toBeGreaterThanOrEqual(20);
