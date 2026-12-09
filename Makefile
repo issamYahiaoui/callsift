@@ -1,5 +1,5 @@
 # Thin wrapper over the pnpm scripts, uv and ruff. Needs Node 22, pnpm (corepack enable) and uv.
-.PHONY: install dev dev-web obs lint format typecheck test e2e check stats stats-check bench demo leak-scan
+.PHONY: install dev dev-web obs obs-demo obs-eval obs-check lint format typecheck test e2e check stats stats-check bench demo leak-scan
 
 RUFF := uvx ruff@0.16.9
 SIDECAR := cd apps/api/sidecar &&
@@ -22,6 +22,22 @@ dev-web:
 # with the Worker exporting traces to it. Telemetry is off in every other target.
 obs:
 	OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318 docker compose --profile obs up --build
+
+# With `make obs` running: send the bundled clips through the Worker (fake engines,
+# no spend), so the dashboard has calls, tokens and cost to show.
+obs-demo:
+	scripts/obs-demo.sh
+
+# With `make obs` running: send the committed probe results as gen_ai.evaluation.result
+# events (re-renders eval/report-probe.md, no API calls).
+obs-eval:
+	OTEL_EXPORTER_OTLP_ENDPOINT=$${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4318} \
+		uv run --no-project --python 3.12 --with-requirements eval/requirements-otel.txt \
+		python eval/run_eval.py --rerender
+
+# After obs-demo and obs-eval: the dashboard is provisioned and every metric it draws exists.
+obs-check:
+	scripts/obs-check.sh
 
 lint:
 	pnpm lint

@@ -4,8 +4,8 @@
 #
 # `make obs` (OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318 docker compose
 # --profile obs up) also starts Grafana with Tempo, Loki and Prometheus on
-# http://localhost:3000 (admin/admin) and points the Worker's traces at it. Without
-# that variable the Worker exports nothing.
+# http://localhost:3000 (admin/admin), opens on the dashboard in ops/grafana/, and
+# points the Worker's traces at it. Without that variable the Worker exports nothing.
 #
 # `docker compose --profile sidecar up` also starts the acoustic sidecar image on
 # :8080 for working on it directly. The Worker reaches it through a Cloudflare
@@ -47,3 +47,10 @@ services:
     ports:
       - "3000:3000" # Grafana
       - "4318:4318" # OTLP/HTTP
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/callsift/callsift.json
+    volumes:
+      # Collector rules that turn GenAI spans and eval events into metrics (ADR 0008).
+      - ./ops/otelcol-config.yaml:/otel-lgtm/otelcol-config.yaml:ro
+      - ./ops/grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/callsift.yaml:ro
+      - ./ops/grafana/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/callsift:ro
