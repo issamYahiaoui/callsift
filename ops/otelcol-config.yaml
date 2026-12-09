@@ -1,0 +1,211 @@
+# OpenTelemetry Collector config for the `obs` compose profile. It replaces the
+# default config of grafana/otel-lgtm:0.41.2 (mounted at /otel-lgtm/otelcol-config.yaml)
+# and keeps everything that config does: OTLP in, traces to Tempo, metrics to
+# Prometheus, logs to Loki. Browser CORS is left out: only the Worker and the eval
+# harness send to it.
+#
+# What it adds: the Worker exports traces only, so the GenAI metrics are derived
+# here from the GenAI spans (one per model call, adapters/traced-engine.ts), and the
+# eval score gauge from the `gen_ai.evaluation.result` events (eval/eval_events.py).
+# Names follow the OpenTelemetry GenAI semantic conventions v0.1.0; see
+# docs/adr/0008-genai-metrics-from-spans.md.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+  prometheus/collector:
+    config:
+      scrape_configs:
+        - job_name: "opentelemetry-collector"
+          scrape_interval: 1s
+          static_configs:
+            - targets: ["127.0.0.1:8888"]
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+    path: "/ready"
+
+connectors:
+  signal_to_metrics:
+    spans:
+      # gen_ai.client.operation.duration: one sample per model call, by model and
+      # outcome. Calls are not streamed, so this is also the time to the first token.
+      - name: gen_ai.client.operation.duration
+        description: Duration of GenAI client operations
+        unit: s
+        conditions:
+          - span.attributes["gen_ai.operation.name"] != nil
+        attributes:
+          - key: gen_ai.operation.name
+          - key: gen_ai.provider.name
+          - key: gen_ai.request.model
+          - key: error.type
+            optional: true
+        histogram:
+          value: Seconds(span.end_time - span.start_time)
+          # The convention's advisory buckets, plus 1 ms and 5 ms for the fake engines.
+          buckets:
+            [
+              0.001,
+              0.005,
+              0.01,
+              0.02,
+              0.04,
+              0.08,
+              0.16,
+              0.32,
+              0.64,
+              1.28,
+              2.56,
+              5.12,
+              10.24,
+              20.48,
+              40.96,
+              81.92,
+            ]
+      # gen_ai.client.token.usage is one histogram with a gen_ai.token.type attribute.
+      # A rule here cannot add a constant attribute, so input and output are two
+      # metrics that transform/genai_token_type below merges under the real name.
+      - name: gen_ai.client.token.usage.input
+        description: Number of input tokens used
+        unit: "{token}"
+        conditions:
+          - span.attributes["gen_ai.usage.input_tokens"] != nil
+        attributes:
+          - key: gen_ai.operation.name
+          - key: gen_ai.provider.name
+          - key: gen_ai.request.model
+        histogram:
+          value: Double(span.attributes["gen_ai.usage.input_tokens"])
+          buckets:
+            [
+              1,
+              4,
+              16,
+              64,
+              256,
+              1024,
+              4096,
+              16384,
+              65536,
+              262144,
+              1048576,
+              4194304,
+              16777216,
+              67108864,
+            ]
+      - name: gen_ai.client.token.usage.output
+        description: Number of output tokens used
+        unit: "{token}"
+        conditions:
+          - span.attributes["gen_ai.usage.output_tokens"] != nil
+        attributes:
+          - key: gen_ai.operation.name
+          - key: gen_ai.provider.name
+          - key: gen_ai.request.model
+        histogram:
+          value: Double(span.attributes["gen_ai.usage.output_tokens"])
+          buckets:
+            [
+              1,
+              4,
+              16,
+              64,
+              256,
+              1024,
+              4096,
+              16384,
+              65536,
+              262144,
+              1048576,
+              4194304,
+              16777216,
+              67108864,
+            ]
+      # Not in the conventions: what each call cost, from the engine's own price table.
+      - name: callsift.gen_ai.cost
+        description: Cost of GenAI client operations in US dollars
+        unit: "{usd}"
+        conditions:
+          - span.attributes["callsift.cost_usd"] != nil
+        attributes:
+          - key: gen_ai.provider.name
+          - key: gen_ai.request.model
+        sum:
+          value: Double(span.attributes["callsift.cost_usd"])
+          monotonic: true
+    logs:
+      # The latest score of each evaluation, by variant and by the commit it ran at.
+      - name: callsift.eval.score
+        description: Score of a gen_ai.evaluation.result event
+        unit: "1"
+        conditions:
+          - log.event_name == "gen_ai.evaluation.result"
+        attributes:
+          - key: gen_ai.evaluation.name
+          - key: callsift.eval.variant
+          - key: vcs.ref.head.revision
+            default_value: unrecorded
+        gauge:
+          value: Double(log.attributes["gen_ai.evaluation.score.value"])
+
+processors:
+  batch:
+  # signal_to_metrics emits delta sums and histograms; Prometheus wants cumulative.
+  deltatocumulative:
+  transform/genai_token_type:
+    error_mode: ignore
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(datapoint.attributes["gen_ai.token.type"], "input") where metric.name == "gen_ai.client.token.usage.input"
+          - set(datapoint.attributes["gen_ai.token.type"], "output") where metric.name == "gen_ai.client.token.usage.output"
+      - context: metric
+        statements:
+          - set(metric.name, "gen_ai.client.token.usage") where metric.name == "gen_ai.client.token.usage.input"
+          - set(metric.name, "gen_ai.client.token.usage") where metric.name == "gen_ai.client.token.usage.output"
+
+exporters:
+  otlp_http/metrics:
+    endpoint: http://127.0.0.1:9090/api/v1/otlp
+    tls:
+      insecure: true
+  otlp_http/traces:
+    endpoint: http://127.0.0.1:4418
+    tls:
+      insecure: true
+  otlp_http/logs:
+    endpoint: http://127.0.0.1:3100/otlp
+    tls:
+      insecure: true
+  otlp_grpc/profiles:
+    endpoint: http://127.0.0.1:4040
+    tls:
+      insecure: true
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp_http/traces, signal_to_metrics]
+    metrics:
+      receivers: [otlp, prometheus/collector]
+      processors: [batch]
+      exporters: [otlp_http/metrics]
+    metrics/genai:
+      receivers: [signal_to_metrics]
+      processors: [deltatocumulative, transform/genai_token_type, batch]
+      exporters: [otlp_http/metrics]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp_http/logs, signal_to_metrics]
+    profiles:
+      receivers: [otlp]
+      exporters: [otlp_grpc/profiles]

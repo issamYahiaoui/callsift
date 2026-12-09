@@ -3,10 +3,13 @@
 import importlib.util
 import os
 import pathlib
+import sys
 import unittest
 from unittest import mock
 
-_PATH = pathlib.Path(__file__).resolve().parent.parent / "run_eval.py"
+_EVAL = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_EVAL))  # run_eval imports its sibling eval_events
+_PATH = _EVAL / "run_eval.py"
 _SPEC = importlib.util.spec_from_file_location("run_eval", _PATH)
 assert _SPEC and _SPEC.loader
 run_eval = importlib.util.module_from_spec(_SPEC)

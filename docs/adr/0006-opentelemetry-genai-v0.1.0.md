@@ -60,6 +60,7 @@ instrumentation library for the request, binding and fetch spans.
   in-memory exporter and a stub collector.
 - The Workflow path (`BatchWorkflow`) has no traces yet: the library does not
   instrument Workflow entrypoints.
-- Metrics, the Grafana dashboard and `gen_ai.evaluation.result` events are the
-  next backlog item.
+- Metrics, the Grafana dashboard and `gen_ai.evaluation.result` events are
+  derived from these spans in the collector: see
+  [ADR 8](0008-genai-metrics-from-spans.md).
 - When the conventions move past v0.1.0, the attribute names change in one file.

@@ -1,0 +1,12 @@
+# Grafana provisioning for the `obs` compose profile: loads every dashboard JSON in
+# ops/grafana/dashboards/ (mounted read-only into grafana/otel-lgtm).
+apiVersion: 1
+
+providers:
+  - name: callsift
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /otel-lgtm/grafana/conf/provisioning/dashboards/callsift
+      foldersFromFilesStructure: false

@@ -45,6 +45,8 @@ import time
 import urllib.error
 import urllib.request
 
+import eval_events
+
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = pathlib.Path(os.environ.get("CALLSIFT_CALLS", str(ROOT / "data" / "calls")))
 BASE = os.environ.get("CALLSIFT_URL", "http://localhost:8787").rstrip("/")
@@ -437,6 +439,13 @@ def build_perturbations(tmp: pathlib.Path, src: pathlib.Path) -> list[tuple[path
     return out
 
 
+def publish_events(rows: list[dict]) -> None:
+    """Probe scores as gen_ai.evaluation.result events when telemetry is on."""
+    sent = eval_events.publish(rows)
+    if sent:
+        print(f"sent {sent} gen_ai.evaluation.result events to the collector")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=3)
@@ -478,10 +487,10 @@ def main() -> None:
         saved = ROOT / "results-probe.jsonl"
         if not saved.exists():
             sys.exit(f"no saved results at {saved}")
-        write_probe_report(
-            [json.loads(line) for line in saved.read_text().splitlines() if line.strip()]
-        )
+        rows = [json.loads(line) for line in saved.read_text().splitlines() if line.strip()]
+        write_probe_report(rows)
         print("wrote eval/report-probe.md from saved results (no API calls)")
+        publish_events(rows)
         return
 
     opener = sess_login()
@@ -495,6 +504,7 @@ def main() -> None:
         (ROOT / "results-probe.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
         write_probe_report(rows)
         print(f"\nwrote {ROOT / 'results-probe.jsonl'} and eval/report-probe.md")
+        publish_events(rows)
         return
 
     results_path = ROOT / "results.jsonl"

@@ -53,6 +53,11 @@ jobs:
       - run: ruff format --check .
       - name: Eval harness tests (stdlib only, no API calls)
         run: python3 -m unittest discover -s eval/tests -v
+      - name: Eval harness tests with the OpenTelemetry SDK (event export)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/otel"
+          "$RUNNER_TEMP/otel/bin/pip" install -q -r eval/requirements-otel.txt
+          "$RUNNER_TEMP/otel/bin/python" -m unittest discover -s eval/tests -v
 
   sidecar-python:
     name: sidecar typecheck and tests (uv)
@@ -130,3 +135,34 @@ jobs:
         run: docker compose logs
       - if: always()
         run: docker compose down
+
+  obs:
+    name: docker compose --profile obs (dashboard metrics)
+    runs-on: ubuntu-latest
+    env:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          python-version: "3.12"
+          working-directory: apps/api/sidecar
+      - run: docker compose --profile obs up --build --detach --wait
+      - name: Wait for Grafana and Prometheus
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS -u admin:admin \
+              http://localhost:3000/api/datasources/proxy/uid/prometheus/-/ready >/dev/null && exit 0
+            sleep 3
+          done
+          exit 1
+      - run: make obs-demo
+      - run: OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 make obs-eval
+      # The rerender must not change the committed report.
+      - run: git diff --exit-code eval/report-probe.md
+      - run: make obs-check
+      - if: failure()
+        run: docker compose --profile obs logs
+      - if: always()
+        run: docker compose --profile obs down
