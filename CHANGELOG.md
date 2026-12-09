@@ -4,6 +4,19 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.6.0](https://github.com/issamYahiaoui/callsift/compare/v0.5.0...v0.6.0) (2026-12-09)
+
+### Features
+
+* **api:** fake engines report deterministic token usage ([002f6c3](https://github.com/issamYahiaoui/callsift/commit/002f6c3775f37d3cf18bcc57ab221889707bc703))
+* **eval:** send probe scores as gen_ai.evaluation.result events ([a83fcb1](https://github.com/issamYahiaoui/callsift/commit/a83fcb114da63c79ef6cfb2fc1ceff945af4306b))
+* **obs:** derive GenAI metrics from the Worker's spans in the collector ([aa478da](https://github.com/issamYahiaoui/callsift/commit/aa478da22687bb5788b50ee270332eac98b88b43))
+* **obs:** provision a Grafana dashboard with demo traffic and a metrics check ([8760edd](https://github.com/issamYahiaoui/callsift/commit/8760eddd2923452cf0f06b645ec8ead0dd469cce))
+
+### Bug Fixes
+
+* **obs:** drop the wildcard CORS origin from the collector config ([e7559ec](https://github.com/issamYahiaoui/callsift/commit/e7559ec92af909a0351fdf9d65dcbf5747471785))
+
 ## [0.5.0](https://github.com/issamYahiaoui/callsift/compare/v0.4.1...v0.5.0) (2026-12-08)
 
 ### Features
