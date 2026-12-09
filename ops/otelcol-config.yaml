@@ -1,7 +1,8 @@
 # OpenTelemetry Collector config for the `obs` compose profile. It replaces the
 # default config of grafana/otel-lgtm:0.41.2 (mounted at /otel-lgtm/otelcol-config.yaml)
 # and keeps everything that config does: OTLP in, traces to Tempo, metrics to
-# Prometheus, logs to Loki.
+# Prometheus, logs to Loki. Browser CORS is left out: only the Worker and the eval
+# harness send to it.
 #
 # What it adds: the Worker exports traces only, so the GenAI metrics are derived
 # here from the GenAI spans (one per model call, adapters/traced-engine.ts), and the
@@ -15,9 +16,6 @@ receivers:
         endpoint: 0.0.0.0:4317
       http:
         endpoint: 0.0.0.0:4318
-        cors:
-          allowed_origins:
-            - http://*
   prometheus/collector:
     config:
       scrape_configs:
