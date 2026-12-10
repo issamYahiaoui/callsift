@@ -1,5 +1,5 @@
 # Thin wrapper over the pnpm scripts, uv and ruff. Needs Node 22, pnpm (corepack enable) and uv.
-.PHONY: install dev dev-web obs obs-demo obs-eval obs-check lint format typecheck test e2e check stats stats-check bench demo leak-scan
+.PHONY: install dev dev-web obs obs-demo obs-eval obs-check lint format typecheck test e2e check stats stats-check image-size bench demo leak-scan
 
 RUFF := uvx ruff@0.16.9
 SIDECAR := cd apps/api/sidecar &&
@@ -71,6 +71,11 @@ stats:
 
 stats-check:
 	node scripts/stats.mjs --check
+
+# Sidecar image size -> stats/sidecar-image.json (run `make stats` after it).
+image-size:
+	docker build -t callsift-sidecar apps/api/sidecar
+	node scripts/image-size.mjs callsift-sidecar
 
 # Processing overhead per call against fakes with a fixed delay -> bench/results.json
 bench:
