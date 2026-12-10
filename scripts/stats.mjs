@@ -147,6 +147,14 @@ function workerBundle() {
   }
 }
 
+/** Written by scripts/image-size.mjs after a Docker build; CI checks it against its own build. */
+function sidecarImage() {
+  const { bytes, gzipBytes } = JSON.parse(
+    readFileSync(join(ROOT, "stats/sidecar-image.json"), "utf8"),
+  );
+  return { bytes, gzipBytes };
+}
+
 const pct = (xs, p) => {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)];
@@ -187,6 +195,7 @@ function measure() {
     sidecarTests: sidecarTests(),
     dependencies: runtimeDependencies(),
     workerBundle: workerBundle(),
+    sidecarImage: sidecarImage(),
     probe: probeRun(),
   };
 }
@@ -196,6 +205,7 @@ const langs = (o) =>
   Object.entries(o)
     .map(([k, v]) => `${k} ${v.toLocaleString("en-US")}`)
     .join(", ");
+const mb = (b) => `${Math.round(b / 1e6)} MB`;
 const usd = (x) => `$${x.toFixed(4)}`;
 
 function render(n, bench) {
@@ -221,6 +231,11 @@ function render(n, bench) {
       "Worker bundle",
       `${kb(n.workerBundle.bytes)} (${kb(n.workerBundle.gzipBytes)} gzip)`,
       "`wrangler deploy --dry-run`; the dashboard is served as static assets beside it",
+    ],
+    [
+      "Sidecar image",
+      `${mb(n.sidecarImage.bytes)} (${mb(n.sidecarImage.gzipBytes)} gzip)`,
+      "default target of `apps/api/sidecar/Dockerfile`: files on its filesystem (`du -sxb /` inside it), and `docker save` gzipped; written by `make image-size`, checked by the CI Docker job within 5%",
     ],
     [
       "Accuracy per field (public data)",

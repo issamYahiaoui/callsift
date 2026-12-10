@@ -1,0 +1,6 @@
+{
+  "image": "callsift-sidecar",
+  "target": "runtime",
+  "bytes": 781772723,
+  "gzipBytes": 311716669
+}
