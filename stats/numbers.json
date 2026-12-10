@@ -22,7 +22,7 @@
   },
   "tsTests": 183,
   "tsLineCoverage": 74.2,
-  "testWallSec": 11.6,
+  "testWallSec": 7.9,
   "sidecarTests": 35,
   "dependencies": {
     "npm": 21,
@@ -31,6 +31,10 @@
   "workerBundle": {
     "bytes": 1689713,
     "gzipBytes": 297811
+  },
+  "sidecarImage": {
+    "bytes": 781772723,
+    "gzipBytes": 311716669
   },
   "probe": {
     "clips": 182,

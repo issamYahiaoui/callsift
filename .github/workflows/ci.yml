@@ -94,6 +94,18 @@ jobs:
       - run: docker build -t callsift-sidecar:test --target test apps/api/sidecar
       - run: docker run --rm callsift-sidecar:test
       - run: docker build -t callsift-sidecar apps/api/sidecar
+      # The README's "Sidecar image" row comes from stats/sidecar-image.json; this fails
+      # when the build drifts more than 5% from it, and keeps the fresh measurement.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/image-size.mjs callsift-sidecar --check --out="$RUNNER_TEMP/sidecar-image.json"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sidecar-image
+          path: ${{ runner.temp }}/sidecar-image.json
+          if-no-files-found: ignore
 
   numbers:
     name: numbers table (make stats --check, make bench)
