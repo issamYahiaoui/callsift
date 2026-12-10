@@ -5,8 +5,9 @@
 //       [--out=<file>]                           with --check: also write the fresh numbers
 //
 // The image (default `callsift-sidecar`, the default build target) must already be
-// built. Two sizes are recorded: the unpacked size Docker reports, and the gzip size
-// of `docker save`, which is close to what a registry transfers on a cold pull.
+// built. Two sizes are recorded: the files on the image's filesystem (`du` inside it),
+// and the gzip size of `docker save`, which is close to what a registry transfers on a
+// cold pull whether the local store keeps layers compressed or not.
 //
 // The base image and Debian's ffmpeg are not pinned to a digest, so a rebuild can
 // move by a few percent with no change in this repo. --check therefore allows
@@ -25,12 +26,17 @@ const check = args.includes("--check");
 const image = args.find((a) => !a.startsWith("--")) ?? "callsift-sidecar";
 const out = args.find((a) => a.startsWith("--out="))?.slice("--out=".length);
 
+// `docker image inspect`'s Size means different things under the classic and the
+// containerd image store, so the unpacked size is counted inside the image instead:
+// every file on its root filesystem, without the mounts a container adds.
 function unpackedBytes(ref) {
-  const raw = execFileSync("docker", ["image", "inspect", "--format", "{{.Size}}", ref], {
-    encoding: "utf8",
-  });
-  const bytes = Number(raw.trim());
-  if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new Error(`unexpected size: ${raw}`);
+  const raw = execFileSync(
+    "docker",
+    ["run", "--rm", "--network", "none", "--entrypoint", "du", ref, "-sxb", "/"],
+    { encoding: "utf8" },
+  );
+  const bytes = Number(raw.trim().split(/\s+/)[0]);
+  if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new Error(`unexpected du output: ${raw}`);
   return bytes;
 }
 
