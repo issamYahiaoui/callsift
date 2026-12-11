@@ -22,6 +22,8 @@ COPY tsconfig.json ./
 COPY packages packages
 COPY apps/web apps/web
 COPY apps/api apps/api
+# The walkthrough video is served by the site; the build copies it into the export.
+COPY docs/walkthrough.mp4 docs/
 RUN pnpm build
 WORKDIR /app/apps/api
 RUN pnpm exec wrangler d1 migrations apply callsift-db --local
