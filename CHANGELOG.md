@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.7.0](https://github.com/issamYahiaoui/callsift/compare/v0.6.0...v0.7.0) (2026-12-11)
+
+### Features
+
+* **web:** link the walkthrough video from the sign-in page ([65fa9db](https://github.com/issamYahiaoui/callsift/commit/65fa9db997e83a173f662c1e2702c2b910f02226))
+* **web:** ship the walkthrough video with the site at /walkthrough.mp4 ([3b07a69](https://github.com/issamYahiaoui/callsift/commit/3b07a699c10eeacdb4bd1db9a3f9d8f14f31e807))
+
 ## [0.6.0](https://github.com/issamYahiaoui/callsift/compare/v0.5.0...v0.6.0) (2026-12-09)
 
 ### Features
