@@ -18,6 +18,7 @@ const TYPES = {
   ".js": "text/javascript",
   ".css": "text/css",
   ".ogg": "audio/ogg",
+  ".mp4": "video/mp4",
   ".txt": "text/plain",
   ".woff2": "font/woff2",
 };
@@ -37,6 +38,11 @@ let server, browser, base;
 before(async () => {
   assert.ok(existsSync(join(OUT, "playground.html")), "run `pnpm build` first");
   server = createServer((req, res) => {
+    // Signed out: the dashboard asks for its session and gets the Worker's 401.
+    if (req.url?.startsWith("/api/me")) {
+      res.writeHead(401, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ success: false, error: { message: "Sign in first" } }));
+    }
     const file = resolve(req.url ?? "/");
     if (!file) return res.writeHead(404).end();
     res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
@@ -133,5 +139,17 @@ test("the header links all projects; the result is a shared block with Copy and 
   await page.getByRole("button", { name: "Field" }).click();
   assert.equal((await fields())[0], "speaker_overlap_present");
   assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("the sign-in page links the walkthrough video, which ships with the site", async () => {
+  const page = await browser.newPage();
+  await page.goto(`${base}/`);
+  const link = page.getByRole("link", { name: "watch the captioned walkthrough video" });
+  assert.equal(await link.getAttribute("href"), "/walkthrough.mp4");
+  const video = await page.request.get(`${base}/walkthrough.mp4`);
+  assert.equal(video.status(), 200);
+  assert.equal(video.headers()["content-type"], "video/mp4");
+  assert.ok((await video.body()).length > 100_000, "the walkthrough is a real video, not a stub");
   await page.close();
 });
