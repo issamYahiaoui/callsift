@@ -1,10 +1,10 @@
 {
   "loc": {
     "source": {
-      "TypeScript": 6138,
+      "TypeScript": 6139,
       "Python": 850,
       "CSS": 101,
-      "JavaScript": 58,
+      "JavaScript": 68,
       "TOML": 39,
       "Dockerfile": 38,
       "TypeScript Typings": 15,
@@ -13,7 +13,7 @@
     "tests": {
       "TypeScript": 2146,
       "Python": 353,
-      "JavaScript": 116
+      "JavaScript": 132
     },
     "evals": {
       "Python": 2940,
@@ -22,7 +22,7 @@
   },
   "tsTests": 183,
   "tsLineCoverage": 74.2,
-  "testWallSec": 7.9,
+  "testWallSec": 9.3,
   "sidecarTests": 35,
   "dependencies": {
     "npm": 21,

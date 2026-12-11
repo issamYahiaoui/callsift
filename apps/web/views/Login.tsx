@@ -81,7 +81,8 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
 
           <p className="muted">
             Sign in with the username and password configured for this deployment. No account?{" "}
-            <Link href="/playground">Try the fusion rules in the playground</Link>.
+            <Link href="/playground">Try the fusion rules in the playground</Link>, or{" "}
+            <a href="/walkthrough.mp4">watch the captioned walkthrough video</a>.
           </p>
         </section>
 
