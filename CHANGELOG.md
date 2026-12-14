@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.8.0](https://github.com/issamYahiaoui/callsift/compare/v0.7.0...v0.8.0) (2026-12-14)
+
+### Features
+
+* **api:** make the Batch API path the default for dashboard batches ([39dada8](https://github.com/issamYahiaoui/callsift/commit/39dada8e36636f6296e3b500d114c1444bd4fe59))
+* **api:** submit one Gemini Batch job per dashboard batch ([276a422](https://github.com/issamYahiaoui/callsift/commit/276a42257c355c34e4dd76a68c800ac735c58c1e))
+* **eval:** report the probe run's cost at Batch API rates ([ac7f722](https://github.com/issamYahiaoui/callsift/commit/ac7f722765ec4114800b61a75e003b8ffa0e1b95))
+
 ## [0.7.0](https://github.com/issamYahiaoui/callsift/compare/v0.6.0...v0.7.0) (2026-12-11)
 
 ### Features
