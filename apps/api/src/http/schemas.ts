@@ -32,5 +32,4 @@ export const AnalyzeQuery = z.object({
   no_tiebreak: on,
   exclude_notes: csvList,
   baseline: on,
-  batch_engine: on,
 });

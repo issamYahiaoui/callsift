@@ -42,13 +42,14 @@ export type AnalysisOptions = {
   excludeNotes?: string[];
   baseline?: boolean;
   /**
-   * "batch" routes Gemini calls through the Batch API (half the token rates) —
-   * the production configuration the Workflow uses. "sync" (default) is the
-   * interactive path for the dashboard's single-clip analyze and the eval
-   * harness's accuracy runs (same prompt, same model, same outputs; only the
-   * billing rate and turnaround differ).
+   * This clip's audio verdict from the Batch API job the Workflow submitted for
+   * the whole dashboard batch (half the token rates). When present the audio
+   * engine is not called again, unless the batch verdict failed: then the clip
+   * falls back to the sync engine. Absent (the default) is the interactive path
+   * of the single-clip analyze and the eval harness: same prompt, same model,
+   * same outputs; only the billing rate and turnaround differ.
    */
-  audioVia?: "sync" | "batch";
+  batchAudio?: EngineOutcome<AudioVerdict>;
 };
 
 /** ASR blows past the isolate memory budget long before the upload cap. */
@@ -64,8 +65,7 @@ export class AnalysisService {
     private readonly text: AnalysisEngine<TextVerdict>,
     private readonly tiebreak: AnalysisEngine<AudioVerdict>,
     private readonly usage: UsageRepository,
-    /** Batch-API twins of audio/tiebreak; absent in tests that don't exercise them. */
-    private readonly audioBatch?: AnalysisEngine<AudioVerdict>,
+    /** Batch-API twin of the tiebreak; absent in tests that don't exercise it. */
     private readonly tiebreakBatch?: AnalysisEngine<AudioVerdict>,
     /**
      * Acoustic sidecar (DNSMOS / YAMNet / overlap). Undefined unless the
@@ -101,8 +101,7 @@ export class AnalysisService {
     // listening alone), correlates the two engines the fusion treats as
     // independent, and spends prompt tokens against the ceiling. Words reach the
     // verdict through the text vote, where fusion can weigh them explicitly.
-    const viaBatch = opts.audioVia === "batch" && !!this.audioBatch;
-    const audioEngine = viaBatch ? this.audioBatch! : this.audio;
+    const viaBatch = opts.batchAudio !== undefined;
     // The sidecar joins the same fan-out: it is pure measurement, depends on
     // nothing the other engines produce, and its wall time hides behind theirs.
     let [acoustic, audio, sidecar] = await Promise.all([
@@ -111,7 +110,7 @@ export class AnalysisService {
         : Promise.resolve(
             failed<AcousticSignals>("skipped: file too large for ASR (audio-only path)"),
           ),
-      audioEngine.run(input),
+      opts.batchAudio ? Promise.resolve(opts.batchAudio) : this.audio.run(input),
       this.sidecar ? this.sidecar.run(input) : Promise.resolve(undefined),
     ]);
     const signals = acoustic.ok ? acoustic.data : null;

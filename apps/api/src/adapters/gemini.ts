@@ -109,7 +109,11 @@ Return only JSON matching the schema.`;
 
 const INLINE_LIMIT_BYTES = 13 * 1024 * 1024; // base64 of 13MB ≈ 17.3MB, under the 20MB total-request cap
 
-async function filesApiUpload(auth: GeminiAuth, bytes: Uint8Array, mime: string): Promise<string> {
+export async function filesApiUpload(
+  auth: GeminiAuth,
+  bytes: Uint8Array,
+  mime: string,
+): Promise<string> {
   const start = await fetch(`${auth.baseUrl}/upload/v1beta/files`, {
     signal: AbortSignal.timeout(60_000),
     method: "POST",
@@ -171,12 +175,25 @@ async function classifyAudio(
 }
 
 /** The GenerateContentRequest shared verbatim by the sync and batch paths. */
-async function buildRequest(auth: GeminiAuth, bytes: Uint8Array, mime: string, opts: ClassifyOpts) {
+export async function buildRequest(
+  auth: GeminiAuth,
+  bytes: Uint8Array,
+  mime: string,
+  opts: ClassifyOpts,
+) {
   const audioPart =
     bytes.length > INLINE_LIMIT_BYTES
       ? { fileData: { fileUri: await filesApiUpload(auth, bytes, mime), mimeType: mime } }
       : { inlineData: { mimeType: mime, data: toBase64(bytes) } };
+  return requestWithAudio(audioPart, opts);
+}
 
+export type AudioPart =
+  | { fileData: { fileUri: string; mimeType: string } }
+  | { inlineData: { mimeType: string; data: string } };
+
+/** The request around an audio part that is already inline or already uploaded. */
+export function requestWithAudio(audioPart: AudioPart, opts: ClassifyOpts) {
   let userText = "Analyze this call and return the JSON.";
   if (opts.tiebreakContext) {
     userText = `Two independent classifiers disagreed on emotional_tone for this clip: candidate A = "${opts.tiebreakContext.a}", candidate B = "${opts.tiebreakContext.b}". Listen carefully, weighing vocal delivery and content, and choose the best label — you may also pick a third if both are wrong. Then complete the rest of the JSON.`;
@@ -218,7 +235,7 @@ export function buildRequestForModel(
   return buildRequest(auth, bytes, mime, opts);
 }
 
-type GenerateContentResponse = {
+export type GenerateContentResponse = {
   candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
   usageMetadata?: Usage;
 };
@@ -235,7 +252,7 @@ export function tokenUsage(u: Usage, audioTokens: number): TokenUsage {
 }
 
 /** Validate one model response into an outcome; identical for sync and batch. */
-function parseResponse(
+export function parseResponse(
   resp: GenerateContentResponse,
   model: string,
   t0: number,
@@ -309,137 +326,6 @@ async function classifyAudioOnce(
   }
 }
 
-// ---------- Batch API path (50% of every token rate; the production default) ----------
-
-/** Give up polling after this long and let the caller fall back to sync.
- * Measured 2026-09-01: even a trivial one-request job takes ~4 min to clear
- * the queue, so the budget must sit above that or every clip falls back. */
-const BATCH_POLL_BUDGET_MS = 330_000;
-const BATCH_POLL_INTERVAL_MS = 5_000;
-// Observed live states use BATCH_STATE_*; docs describe JOB_STATE_*. Match both.
-const TERMINAL_FAILURE = /(JOB|BATCH)_STATE_(FAILED|CANCELLED|EXPIRED)/;
-
-/**
- * One clip through the Batch API: a single-request inline batch job, polled to
- * completion. The discount applies per-API, not per-job-size, so a one-request
- * job still bills at half rate; the price is turnaround (no SLA), which the
- * durable Workflow absorbs and a sync fallback caps.
- */
-async function classifyAudioBatch(
-  auth: GeminiAuth,
-  bytes: Uint8Array,
-  mime: string,
-  opts: ClassifyOpts = {},
-): Promise<EngineOutcome<AudioVerdict>> {
-  const model = opts.model ?? MODEL_PRIMARY;
-  const t0 = Date.now();
-  try {
-    const request = await buildRequest(auth, bytes, mime, opts);
-    const create = await fetch(`${auth.baseUrl}/v1beta/models/${model}:batchGenerateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": auth.apiKey },
-      body: JSON.stringify({
-        batch: {
-          display_name: "clip",
-          input_config: { requests: { requests: [{ request, metadata: { key: "0" } }] } },
-        },
-      }),
-      signal: AbortSignal.timeout(120_000),
-    });
-    if (!create.ok) {
-      const errText = (await create.text()).slice(0, 300);
-      return {
-        ok: false,
-        error: `gemini batch create ${create.status}: ${errText}`,
-        ms: Date.now() - t0,
-        costUsd: 0,
-      };
-    }
-    const op = (await create.json()) as { name?: string };
-    if (!op.name)
-      return {
-        ok: false,
-        error: "gemini batch create: no operation name",
-        ms: Date.now() - t0,
-        costUsd: 0,
-      };
-
-    while (Date.now() - t0 < BATCH_POLL_BUDGET_MS) {
-      await new Promise((r) => setTimeout(r, BATCH_POLL_INTERVAL_MS));
-      const poll = await fetch(`${auth.baseUrl}/v1beta/${op.name}`, {
-        headers: { "x-goog-api-key": auth.apiKey },
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (!poll.ok) continue; // transient poll blips just cost one interval
-      const status = (await poll.json()) as {
-        done?: boolean;
-        error?: { message?: string };
-        metadata?: { state?: string };
-        response?: {
-          inlinedResponses?: { inlinedResponses?: InlinedResponse[] } | InlinedResponse[];
-        };
-      };
-      const state = status.metadata?.state ?? "";
-      if (TERMINAL_FAILURE.test(state)) {
-        return { ok: false, error: `gemini batch ${state}`, ms: Date.now() - t0, costUsd: 0 };
-      }
-      if (status.done) {
-        if (status.error) {
-          return {
-            ok: false,
-            error: `gemini batch failed: ${status.error.message ?? "unknown"}`.slice(0, 300),
-            ms: Date.now() - t0,
-            costUsd: 0,
-          };
-        }
-        const raw = status.response?.inlinedResponses;
-        const first = (Array.isArray(raw) ? raw[0] : raw?.inlinedResponses?.[0]) as
-          InlinedResponse | undefined;
-        if (!first) {
-          return {
-            ok: false,
-            error: "gemini batch done but no inlined response",
-            ms: Date.now() - t0,
-            costUsd: 0,
-          };
-        }
-        if (first.error) {
-          return {
-            ok: false,
-            error: `gemini batch request error: ${first.error.message ?? "unknown"}`.slice(0, 300),
-            ms: Date.now() - t0,
-            costUsd: 0,
-          };
-        }
-        return parseResponse(first.response ?? {}, model, t0, "batch");
-      }
-    }
-    // Best-effort cancel so an abandoned job cannot bill later.
-    await fetch(`${auth.baseUrl}/v1beta/${op.name}:cancel`, {
-      method: "POST",
-      headers: { "x-goog-api-key": auth.apiKey },
-      signal: AbortSignal.timeout(15_000),
-    }).catch(() => {
-      /* the job expires on its own; the fallback result is already sync */
-    });
-    return {
-      ok: false,
-      error: `gemini batch timeout after ${Math.round(BATCH_POLL_BUDGET_MS / 1000)}s`,
-      ms: Date.now() - t0,
-      costUsd: 0,
-    };
-  } catch (e) {
-    return {
-      ok: false,
-      error: `gemini batch exception: ${String(e).slice(0, 200)}`,
-      ms: Date.now() - t0,
-      costUsd: 0,
-    };
-  }
-}
-
-type InlinedResponse = { response?: GenerateContentResponse; error?: { message?: string } };
-
 /** The shipped audio engine. `temperature`/`model` differ for the tiebreak instance. */
 export class GeminiAudioEngine implements AnalysisEngine<AudioVerdict> {
   constructor(
@@ -450,24 +336,6 @@ export class GeminiAudioEngine implements AnalysisEngine<AudioVerdict> {
 
   run(input: EngineInput): Promise<EngineOutcome<AudioVerdict>> {
     return classifyAudio(this.auth, input.bytes, input.mimeType, {
-      model: this.model,
-      temperature: this.temperature,
-      excludeNotes: input.excludeNotes,
-      tiebreakContext: input.disagreement,
-    });
-  }
-}
-
-/** Same prompt, schema and model — half the token rates, asynchronous turnaround. */
-export class GeminiBatchAudioEngine implements AnalysisEngine<AudioVerdict> {
-  constructor(
-    private readonly auth: GeminiAuth,
-    private readonly model: string = MODEL_PRIMARY,
-    private readonly temperature?: number,
-  ) {}
-
-  run(input: EngineInput): Promise<EngineOutcome<AudioVerdict>> {
-    return classifyAudioBatch(this.auth, input.bytes, input.mimeType, {
       model: this.model,
       temperature: this.temperature,
       excludeNotes: input.excludeNotes,
