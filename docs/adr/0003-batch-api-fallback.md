@@ -1,6 +1,6 @@
 # 3. Gemini Batch API as an opt-in with a synchronous fallback
 
-Status: accepted
+Status: superseded by [ADR 9](0009-one-batch-job-per-dashboard-batch.md)
 
 ## Context
 
