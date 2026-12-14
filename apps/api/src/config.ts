@@ -23,7 +23,11 @@ export const ConfigSchema = z.object({
   AUTH_PASSWORD: secret("AUTH_PASSWORD"),
   SESSION_SECRET: secret("SESSION_SECRET"),
   PROCESSING_ENABLED: flag,
-  BATCH_ENGINE: flag,
+  /** On by default: one Gemini Batch API job per dashboard batch (half rates). */
+  BATCH_ENGINE: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
   ACOUSTIC_SIDECAR: flag,
   SIDECAR_SER: flag,
   DAILY_BUDGET_MIN: minutes(500),
