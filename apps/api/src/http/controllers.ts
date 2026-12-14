@@ -142,7 +142,6 @@ export function createApi(): Hono<Ctx> {
       allowTiebreak: !q.no_tiebreak,
       excludeNotes: q.exclude_notes,
       baseline: q.baseline,
-      audioVia: q.batch_engine ? "batch" : "sync",
     });
     log("info", "analyze-one finished", { ok: result.ok, bytes: bytes.length });
     return c.json(result, result.ok ? 200 : 422);

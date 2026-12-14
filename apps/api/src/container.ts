@@ -1,9 +1,9 @@
 // Composition root: the ONE place adapters are chosen and wired to services.
 // Swapping D1 for Postgres, R2 for S3, or Gemini for another vendor is an edit here
 // and nowhere else — every other layer depends on the ports, not these classes.
+import { GeminiBatchAudioEngine, GeminiBatchJobs } from "./adapters/gemini-batch";
 import {
   GeminiAudioEngine,
-  GeminiBatchAudioEngine,
   type GeminiAuth,
   MODEL_PRIMARY,
   MODEL_TIEBREAK,
@@ -24,8 +24,13 @@ import type {
 import { AnalysisService } from "./services/analysis.service";
 import { BatchService } from "./services/batch.service";
 import { parseConfig, type Config } from "./config";
-import { FakeAcousticEngine, FakeAudioEngine, FakeTextEngine } from "./adapters/fake";
-import type { AnalysisEngine, JobQueue, RateLimiter } from "@callsift/core";
+import {
+  FakeAcousticEngine,
+  FakeAudioBatchJobs,
+  FakeAudioEngine,
+  FakeTextEngine,
+} from "./adapters/fake";
+import type { AnalysisEngine, AudioBatchJobs, JobQueue, RateLimiter } from "@callsift/core";
 import type { BatchId } from "@callsift/core";
 
 export type Env = {
@@ -46,9 +51,10 @@ export type Env = {
   AUTH_PASSWORD: string;
   SESSION_SECRET: string;
   PROCESSING_ENABLED: string;
-  /** "true" routes Workflow clips through the Gemini Batch API (half token
-   * rates, measured ~4 min queue latency per job). Off by default: sync is
-   * under the cost ceiling on its own and keeps batch turnaround interactive. */
+  /** "true" (the default) sends the audio of every clip in a dashboard batch to
+   * the Gemini Batch API as ONE job: half the token rates, and the queue wait
+   * (measured 2 to 4 minutes) is paid once per batch. "false" runs every clip
+   * synchronously. Clips the job cannot answer fall back to sync either way. */
   BATCH_ENGINE?: string;
   /**
    * "true" runs the acoustic sidecar (DNSMOS / YAMNet / overlap) alongside the
@@ -83,7 +89,8 @@ const SIDECAR_TIMEOUT_MS = 45_000;
 export type Container = {
   analysis: AnalysisService;
   batches: BatchService;
-  batchEngineEnabled: boolean;
+  /** Present when BATCH_ENGINE is on: one provider job per dashboard batch. */
+  audioJobs?: AudioBatchJobs;
   // Ports, not implementations: nothing downstream can depend on D1 or R2.
   repos: {
     batches: BatchRepository;
@@ -123,16 +130,21 @@ export function buildContainer(env: Env): Container {
         )
       : undefined;
 
-  const analysis =
-    config.ENGINE_MODE === "fake"
-      ? new AnalysisService(
-          traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio"),
-          traced(new FakeAcousticEngine(), "transcribe", FAKE_PROVIDER, "fake-transcribe"),
-          traced(new FakeTextEngine(), "chat", FAKE_PROVIDER, "fake-text"),
-          traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio-tiebreak"),
-          repos.usage,
-        )
-      : liveAnalysis(env, config, repos.usage, sidecar);
+  const fake = config.ENGINE_MODE === "fake";
+  const analysis = fake
+    ? new AnalysisService(
+        traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio"),
+        traced(new FakeAcousticEngine(), "transcribe", FAKE_PROVIDER, "fake-transcribe"),
+        traced(new FakeTextEngine(), "chat", FAKE_PROVIDER, "fake-text"),
+        traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio-tiebreak"),
+        repos.usage,
+      )
+    : liveAnalysis(env, config, repos.usage, sidecar);
+  const audioJobs = !config.BATCH_ENGINE
+    ? undefined
+    : fake
+      ? new FakeAudioBatchJobs()
+      : new GeminiBatchJobs(geminiAuth(config), MODEL_PRIMARY);
 
   const queue: JobQueue = {
     async enqueueBatch(batchId: BatchId) {
@@ -156,7 +168,7 @@ export function buildContainer(env: Env): Container {
     batches,
     repos,
     storage,
-    batchEngineEnabled: config.BATCH_ENGINE,
+    audioJobs,
     limiters: {
       login: toLimiter(env.LOGIN_RL),
       api: toLimiter(env.API_RL),
@@ -172,11 +184,7 @@ function liveAnalysis(
   usage: UsageRepository,
   sidecar: ContainerSidecarEngine | undefined,
 ): AnalysisService {
-  // parseConfig guarantees the key in live mode.
-  const gemini: GeminiAuth = {
-    apiKey: config.GEMINI_API_KEY ?? "",
-    baseUrl: config.GEMINI_BASE_URL,
-  };
+  const gemini = geminiAuth(config);
   // One GenAI span per model call (adapters/traced-engine.ts); a no-op without telemetry.
   const host = new URL(config.GEMINI_BASE_URL).host;
   const gem = <T>(engine: AnalysisEngine<T>, model: string, temperature?: number) =>
@@ -197,7 +205,6 @@ function liveAnalysis(
       TIEBREAK_TEMPERATURE,
     ),
     usage,
-    gem(new GeminiBatchAudioEngine(gemini, MODEL_PRIMARY), MODEL_PRIMARY),
     gem(
       new GeminiBatchAudioEngine(gemini, MODEL_TIEBREAK, TIEBREAK_TEMPERATURE),
       MODEL_TIEBREAK,
@@ -206,6 +213,12 @@ function liveAnalysis(
     sidecar,
   );
 }
+
+/** parseConfig guarantees the key in live mode. */
+const geminiAuth = (config: Config): GeminiAuth => ({
+  apiKey: config.GEMINI_API_KEY ?? "",
+  baseUrl: config.GEMINI_BASE_URL,
+});
 
 // gen_ai.provider.name: the well-known value for the AI Studio endpoint, custom otherwise.
 const GEMINI_PROVIDER = "gcp.gemini";

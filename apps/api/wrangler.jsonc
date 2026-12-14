@@ -78,7 +78,7 @@
     // real audio with Gemini + Workers AI.
     "ENGINE_MODE": "fake",
     "PROCESSING_ENABLED": "true",
-    "BATCH_ENGINE": "false",
+    "BATCH_ENGINE": "true",
     // OFF until the sidecar's provisional thresholds are calibrated on the probe
     // set (packages/core/src/calibration.json -> sidecar). With it off the
     // container is never started and every output is byte-identical to the

@@ -7,9 +7,13 @@ import {
   TONES,
   type AcousticSignals,
   type AnalysisEngine,
+  type AudioBatchJobs,
   type AudioVerdict,
+  type BatchJobStatus,
   type EngineInput,
   type EngineOutcome,
+  type Staged,
+  type StagedClip,
   type TextVerdict,
   type TokenUsage,
 } from "@callsift/core";
@@ -45,10 +49,7 @@ const TRANSCRIPTS: Record<(typeof TONES)[number], string> = {
   distressed: "please I really need help I do not know what to do anymore",
 };
 
-function toneOf(bytes: Uint8Array) {
-  const h = fingerprint(bytes);
-  return { h, tone: TONES[h % TONES.length]!, intensity: INTENSITIES[(h >>> 3) % 3]! };
-}
+const toneOf = (bytes: Uint8Array) => ({ tone: TONES[fingerprint(bytes) % TONES.length]! });
 
 async function timed<T>(
   delayMs: number,
@@ -61,42 +62,82 @@ async function timed<T>(
   return { ok: true, data: make(), ms: Date.now() - started, costUsd: 0, usage, meta };
 }
 
-const audioTokens = (bytes: Uint8Array) =>
-  Math.round(Math.max(1, bytes.length / BYTES_PER_SEC) * AUDIO_TOKENS_PER_SEC);
+const audioTokens = (byteLength: number) =>
+  Math.round(Math.max(1, byteLength / BYTES_PER_SEC) * AUDIO_TOKENS_PER_SEC);
+
+/** The fake audio verdict, from the clip's fingerprint and size alone. */
+function fakeAudioOutcome(h: number, byteLength: number) {
+  const tone = TONES[h % TONES.length]!;
+  const intensity = INTENSITIES[(h >>> 3) % 3]!;
+  const tokens = audioTokens(byteLength);
+  const noisy = h % 4 === 0;
+  const data: AudioVerdict = {
+    emotional_tone: tone,
+    emotional_intensity: intensity,
+    background_noise_present: noisy,
+    background_noise_type: noisy ? "tv" : "",
+    background_noise_severity: noisy ? "low" : "none",
+    audio_quality: "clear",
+    speaker_overlap_present: false,
+    long_silence_present: false,
+    confidence: 0.8,
+    background_sounds_heard: noisy ? "television" : "none",
+    customer_evidence: TRANSCRIPTS[tone].split(" ").slice(0, 8).join(" "),
+    secondary_tone: "none",
+    language: "en",
+  };
+  const usage = {
+    inputTokens: tokens,
+    outputTokens: VERDICT_OUTPUT_TOKENS,
+    audioInputTokens: tokens,
+  };
+  return { data, usage, meta: { audioTokens: tokens, fake: true } };
+}
 
 export class FakeAudioEngine implements AnalysisEngine<AudioVerdict> {
   constructor(private readonly delayMs = 0) {}
 
-  async run({ bytes }: EngineInput): Promise<EngineOutcome<AudioVerdict>> {
-    const { h, tone, intensity } = toneOf(bytes);
-    const tokens = audioTokens(bytes);
-    const meta = { audioTokens: tokens, fake: true };
-    const usage = {
-      inputTokens: tokens,
-      outputTokens: VERDICT_OUTPUT_TOKENS,
-      audioInputTokens: tokens,
-    };
-    return timed<AudioVerdict>(
-      this.delayMs,
-      () => ({
-        emotional_tone: tone,
-        emotional_intensity: intensity,
-        background_noise_present: h % 4 === 0,
-        background_noise_type: h % 4 === 0 ? "tv" : "",
-        background_noise_severity: h % 4 === 0 ? "low" : "none",
-        audio_quality: "clear",
-        speaker_overlap_present: false,
-        long_silence_present: false,
-        confidence: 0.8,
-        background_sounds_heard: h % 4 === 0 ? "television" : "none",
-        customer_evidence: TRANSCRIPTS[tone].split(" ").slice(0, 8).join(" "),
-        secondary_tone: "none",
-        language: "en",
+  run({ bytes }: EngineInput): Promise<EngineOutcome<AudioVerdict>> {
+    const { data, usage, meta } = fakeAudioOutcome(fingerprint(bytes), bytes.length);
+    return timed<AudioVerdict>(this.delayMs, () => data, usage, meta);
+  }
+}
+
+/**
+ * The batch-job port without a provider. A staged clip is just its fingerprint
+ * and size, and a job is the list of its keys and refs, so every step of a
+ * Workflow can run in a different isolate and still get the same verdicts the
+ * sync fake gives for the same bytes. Jobs finish on the first poll.
+ */
+export class FakeAudioBatchJobs implements AudioBatchJobs {
+  async stage({ bytes }: { bytes: Uint8Array }): Promise<Staged<string>> {
+    return { ok: true, value: `fake:${fingerprint(bytes)}:${bytes.length}` };
+  }
+
+  async submit(clips: StagedClip[]): Promise<Staged<string>> {
+    if (clips.length === 0) return { ok: false, error: "fake batch: no clips to submit" };
+    return { ok: true, value: `fakejob:${JSON.stringify(clips.map((c) => [c.key, c.ref]))}` };
+  }
+
+  async status(): Promise<BatchJobStatus> {
+    return { state: "succeeded" };
+  }
+
+  async results(job: string, keys: string[]): Promise<Record<string, EngineOutcome<AudioVerdict>>> {
+    const refs = new Map(JSON.parse(job.slice("fakejob:".length)) as [string, string][]);
+    return Object.fromEntries(
+      keys.map((key): [string, EngineOutcome<AudioVerdict>] => {
+        const [, h, len] = (refs.get(key) ?? "").split(":");
+        if (h === undefined || len === undefined) {
+          return [key, { ok: false, error: "fake batch: unknown key", ms: 0, costUsd: 0 }];
+        }
+        const { data, usage, meta } = fakeAudioOutcome(Number(h), Number(len));
+        return [key, { ok: true, data, ms: 0, costUsd: 0, usage, meta: { ...meta, via: "batch" } }];
       }),
-      usage,
-      meta,
     );
   }
+
+  async cancel(): Promise<void> {}
 }
 
 export class FakeAcousticEngine implements AnalysisEngine<AcousticSignals> {
@@ -105,7 +146,7 @@ export class FakeAcousticEngine implements AnalysisEngine<AcousticSignals> {
   run({ bytes }: EngineInput): Promise<EngineOutcome<AcousticSignals>> {
     const { tone } = toneOf(bytes);
     const transcript = TRANSCRIPTS[tone];
-    const tokens = audioTokens(bytes);
+    const tokens = audioTokens(bytes.length);
     const usage = {
       inputTokens: tokens,
       outputTokens: wordTokens(transcript),

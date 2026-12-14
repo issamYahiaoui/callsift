@@ -30,7 +30,8 @@ Browser (Next.js static export, React, strict CSP with build-time script hashes)
         ├── Workers AI: whisper-large-v3-turbo (vad_filter) + llama-3.3-70b text vote
         ├── Gemini API: 3.1-flash-lite audio classification, thinkingBudget 0
         │   (+ same model as tiebreak at temperature 0.4)
-        │   Batch API path (half token rates; BATCH_ENGINE flag) with sync fallback
+        │   Batch API: one job per dashboard batch (half rates; BATCH_ENGINE, on),
+        │   per-clip sync fallback
         └── Container (optional, off): acoustic sidecar — DNSMOS, YAMNet, pyannote OSD
 ```
 
@@ -106,7 +107,7 @@ From the same probe run (sync rates; **measured before the prompt was generalise
 - Cost fits **≈ $0.00056 per clip + $0.00153 per audio-minute**, so the per-clip break-even with the $0.003/min target is about **23 s**. The aggregate over the run is **$0.0028/min**; 49 of 182 clips, all shorter than 25 s, are individually over.
 - Latency over 182 clips back to back: **p50 4.2 s, p90 10.1 s, max 24.3 s**.
 
-Levers: `BATCH_ENGINE=true` (Batch API, half the Gemini rates, but a 2–4 minute queue per job), a cheaper text voter, or trimming the scratchpad fields the model emits.
+Levers: dashboard batches already use the Batch API by default (`BATCH_ENGINE=true`: half the Gemini rates, one 2–4 minute queue wait per batch), and the probe report shows the run's cost at those rates; beyond that, a cheaper text voter, or trimming the scratchpad fields the model emits.
 
 **Model choice.** `gemini-3.1-flash-lite` with `thinkingBudget: 0` returns `thoughtsTokenCount: 0`. Reasoning tokens bill at the output rate and scale with clip length, so a model that only *hints* at minimal reasoning can silently multiply cost. Newer Gemini models tested rejected `thinkingBudget: 0` outright (HTTP 400). Unit tests guard the request config as cost invariants and pin a price entry for every selectable model.
 
@@ -128,8 +129,7 @@ Levers: `BATCH_ENGINE=true` (Batch API, half the Gemini rates, but a 2–4 minut
 
 ## 10. Open problems
 
-1. **One Batch job per dashboard batch**, so the queue latency is paid once, to make `BATCH_ENGINE=true` the default.
-2. **Calibrate the sidecar** thresholds (`packages/core/src/calibration.json` → `sidecar`) on the probe set, then enable it on the batch path only.
-3. **Labelled production calls** (~200) for per-field threshold calibration, real macro-F1, confidence calibration, and distillation into a compact self-hosted classifier.
-4. **Adversarial injection variants**: emotional delivery of the injection, injection in the agent's voice, non-English injection.
-5. **Review loop**: a confidence-ranked human review queue built on the dashboard's per-file diagnostics.
+1. **Calibrate the sidecar** thresholds (`packages/core/src/calibration.json` → `sidecar`) on the probe set, then enable it on the batch path only.
+2. **Labelled production calls** (~200) for per-field threshold calibration, real macro-F1, confidence calibration, and distillation into a compact self-hosted classifier.
+3. **Adversarial injection variants**: emotional delivery of the injection, injection in the agent's voice, non-English injection.
+4. **Review loop**: a confidence-ranked human review queue built on the dashboard's per-file diagnostics.

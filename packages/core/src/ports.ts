@@ -1,6 +1,6 @@
 // Ports: the contracts every layer depends on. No implementation, no platform types.
 // Adapters implement these; services consume them; the composition root wires them.
-import type { AnalysisResult, BatchId, FileId } from "./types";
+import type { AnalysisResult, AudioVerdict, BatchId, FileId } from "./types";
 import type { SidecarSignals } from "./sidecar";
 
 export interface BatchRepository {
@@ -55,6 +55,29 @@ export interface AudioStorage {
 export interface AnalysisEngine<T> {
   run(input: EngineInput): Promise<EngineOutcome<T>>;
 }
+
+/**
+ * A provider batch job that carries the audio requests of a whole dashboard
+ * batch, so the provider's queue wait is paid once per batch, not once per clip.
+ * Like an engine, no method throws: failures come back as values, and the
+ * caller falls back to the synchronous engine for any clip without a verdict.
+ */
+export interface AudioBatchJobs {
+  /** Make one clip available to the provider; returns a small reference to it. */
+  stage(input: { bytes: Uint8Array; mimeType: string }): Promise<Staged<string>>;
+  /** One job for every staged clip; `key` comes back with that clip's verdict. */
+  submit(clips: StagedClip[]): Promise<Staged<string>>;
+  status(job: string): Promise<BatchJobStatus>;
+  /** Verdicts of a finished job for the given keys; a missing key is a failed outcome. */
+  results(job: string, keys: string[]): Promise<Record<string, EngineOutcome<AudioVerdict>>>;
+  /** Best effort: stop a job nobody will collect, so it cannot bill later. */
+  cancel(job: string): Promise<void>;
+}
+
+export type Staged<T> = { ok: true; value: T } | { ok: false; error: string };
+export type StagedClip = { key: string; ref: string; mimeType: string };
+export type BatchJobStatus =
+  { state: "running" } | { state: "succeeded" } | { state: "failed"; error: string };
 
 export interface JobQueue {
   enqueueBatch(batchId: BatchId): Promise<string>; // returns job/workflow id
