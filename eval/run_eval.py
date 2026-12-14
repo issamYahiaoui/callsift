@@ -264,6 +264,7 @@ def run_probe(opener, probe_dir: pathlib.Path, manifest_path: pathlib.Path) -> l
             "result": d.get("result"),
             "error": d.get("error"),
             "cost": d.get("costUsd"),
+            "gemini_cost": gemini_cost(d),
             "durationSec": d.get("durationSec"),
             "wall_ms": d["_wall_ms"],
             "notes": d.get("notes"),
@@ -317,6 +318,18 @@ def confusion_lines(pairs: list[tuple], classes: list[str], title: str) -> list[
         n = sum(m[(a, b)] for b in classes) + missing[a]
         lines.append(f"| **{a}** | " + " | ".join(str(m[(a, b)]) for b in classes) + f" | {n} |")
     return lines
+
+
+def gemini_cost(d: dict) -> float | None:
+    """The Gemini share of a clip's cost (audio pass plus tiebreak), as billed.
+
+    The Batch API bills these same tokens at half rate and nothing else changes,
+    so this share is what the batch-rate cost line of the report halves.
+    """
+    eng = d.get("engines") or {}
+    parts = [(eng.get(k) or {}).get("costUsd") for k in ("audio", "tiebreak")]
+    known = [p for p in parts if isinstance(p, (int, float))]
+    return sum(known) if known else None
 
 
 def engine_verdicts(d: dict) -> dict:
@@ -607,6 +620,30 @@ def main() -> None:
     results_path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     write_report(rows)
     print(f"\nwrote {results_path} and eval/report.md")
+
+
+def batch_rate_lines(costed: list[dict], mins: float, tot: float) -> list[str]:
+    """Cost of the same run at Batch API rates, the default for dashboard batches.
+
+    Derived, not measured separately: the batch path sends the same requests and
+    the Batch API halves the Gemini token rates; Workers AI costs are unchanged.
+    Rows from runs before the Gemini share was recorded have no line.
+    """
+    if not costed or any(r.get("gemini_cost") is None for r in costed):
+        return []
+    gem = sum(r["gemini_cost"] for r in costed)
+    batch = tot - gem / 2
+    return [
+        "",
+        "| at Batch API rates (dashboard batches, the default) | value |",
+        "|---|---|",
+        f"| Gemini share of the spend | ${gem:.4f} ({gem / tot:.0%}) |",
+        f"| total spend | ${batch:.4f} |",
+        f"| **mean $/audio-min** | **${batch / mins:.4f}** |",
+        "",
+        "Derived from the same rows: the batch path sends identical requests and the",
+        "Batch API halves the Gemini token rates. The queue wait is paid once per batch.",
+    ]
 
 
 def write_probe_report(rows: list[dict]) -> None:
@@ -1213,6 +1250,7 @@ def write_probe_report(rows: list[dict]) -> None:
             "",
             "Sync rates (the interactive path). `BATCH_ENGINE=true` halves the Gemini lines.",
         ]
+        L += batch_rate_lines(costed, mins, tot)
 
         # Short clips are the binding constraint, and this is the first sample large
         # enough to say where the ceiling actually breaks.
