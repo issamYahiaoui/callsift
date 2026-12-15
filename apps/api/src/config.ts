@@ -28,13 +28,26 @@ export const ConfigSchema = z.object({
     .enum(["true", "false"])
     .default("true")
     .transform((v) => v === "true"),
-  ACOUSTIC_SIDECAR: flag,
+  /**
+   * Where the acoustic sidecar runs: "false" nowhere, "batch" on dashboard batches
+   * only (the Workflow path), "true" on every path including /api/analyze-one.
+   */
+  ACOUSTIC_SIDECAR: z.enum(["false", "batch", "true"]).default("false"),
   SIDECAR_SER: flag,
   DAILY_BUDGET_MIN: minutes(500),
   TOTAL_BUDGET_MIN: minutes(2000),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;
+
+/** Which analysis paths get the acoustic sidecar. */
+export function sidecarScope(config: Pick<Config, "ACOUSTIC_SIDECAR">): {
+  interactive: boolean;
+  batch: boolean;
+} {
+  const on = config.ACOUSTIC_SIDECAR;
+  return { interactive: on === "true", batch: on !== "false" };
+}
 
 const LiveSecrets = z.object({ GEMINI_API_KEY: secret("GEMINI_API_KEY") });
 
