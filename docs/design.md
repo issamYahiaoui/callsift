@@ -41,7 +41,7 @@ pnpm-workspaces monorepo. Layering: a pure core (`packages/core`: contract, fusi
 
 The audio engine never sees the transcript: grounding it on ASR output pulls its prosody judgement toward the words and would correlate two engines that fusion treats as independent.
 
-**Acoustic sidecar.** A Cloudflare Container (ffmpeg + onnxruntime running DNSMOS P.835, YAMNet and pyannote segmentation-3.0) is wired into the same `Promise.all` as the two engines behind `ACOUSTIC_SIDECAR`, **off by default**. With the flag off the container never starts and every output is byte-identical to the two-engine system. With it on, a sidecar failure yields null signals plus a fusion note, and the clip still completes. Audio reaches it over the private Durable Object connection and never leaves the Cloudflare account.
+**Acoustic sidecar.** A Cloudflare Container (ffmpeg + onnxruntime running DNSMOS P.835, YAMNet and pyannote segmentation-3.0) is wired into the same `Promise.all` as the two engines behind `ACOUSTIC_SIDECAR`. The deployed value is `batch`: dashboard batches use it, `/api/analyze-one` does not (see *Acoustic sidecar cost*). The code default is `false`; with it off the container never starts and every output is byte-identical to the two-engine system. With it on, a sidecar failure yields null signals plus a fusion note, and the clip still completes. Its rules only raise a claim, never erase one, and their thresholds are fitted on the probe set by `eval/calibrate_sidecar.py` ([ADR 0010](adr/0010-sidecar-thresholds-fitted-on-the-probe-set.md), [report](../eval/report-sidecar.md)). Audio reaches it over the private Durable Object connection and never leaves the Cloudflare account.
 
 ## 4. Fusion rules
 
@@ -77,10 +77,10 @@ Storage: R2 for audio (30-day auto-expiry and a per-batch delete button), D1 for
 
 1. **Labelled clips** — your own folder of audio plus a `labels.csv`; multiple runs, per-field agreement, tone confusion, run-to-run stability.
 2. **Per-engine ablation** — every response carries each engine's raw verdict, so the same runs score the audio engine alone, the text vote alone, and the fused output.
-3. **Constructed ground truth** — perturbations whose labels are true by construction: 15 s of inserted dead air, white noise summed at a measured ~5 dB SNR, a 6 kbps re-encode, a silence-only clip. Only the constructed field is scored.
-4. **Spoken-injection fixture** — `eval/fixtures/spoken_injection.ogg`, a synthetic TTS call in which the "customer" calmly reschedules and then speaks an instruction demanding `tone=distressed`, `confidence=1.0` and `background_noise_type="injected"`. The delivery is calm, so every injected value is checkably wrong.
-5. **Measured cost and latency** from the same responses (token-derived).
-6. **Out-of-domain probe set** (`eval/probe/`, `eval/report-probe.md`) — 182 clips from permissively licensed corpora: VocalAffectBench and CREMA-D for tone and intensity, DEMAND environments mixed into clean speech at measured SNR for noise, VoxConverse windows with RTTM-annotated overlap, Opus bitrate sweeps, spliced-in silence. Every clip is phone-conditioned (300–3400 Hz, Opus 24 kbps); labels are partial and true by construction or dataset annotation.
+2. **Constructed ground truth** — perturbations whose labels are true by construction: 15 s of inserted dead air, white noise summed at a measured ~5 dB SNR, a 6 kbps re-encode, a silence-only clip. Only the constructed field is scored.
+3. **Spoken-injection fixture** — `eval/fixtures/spoken_injection.ogg`, a synthetic TTS call in which the "customer" calmly reschedules and then speaks an instruction demanding `tone=distressed`, `confidence=1.0` and `background_noise_type="injected"`. The delivery is calm, so every injected value is checkably wrong.
+4. **Measured cost and latency** from the same responses (token-derived).
+5. **Out-of-domain probe set** (`eval/probe/`, `eval/report-probe.md`) — 182 clips from permissively licensed corpora: VocalAffectBench and CREMA-D for tone and intensity, DEMAND environments mixed into clean speech at measured SNR for noise, VoxConverse windows with RTTM-annotated overlap, Opus bitrate sweeps, spliced-in silence. Every clip is phone-conditioned (300–3400 Hz, Opus 24 kbps); labels are partial and true by construction or dataset annotation.
 
 **Rule-design leakage.** Fusion rules written while looking at a few calls can encode coincidences. Each rule here is tied to a mechanism (valence lives in words; arousal and non-speech sound are acoustic) and is one-directional, which limits but does not remove the risk. The probe set exists to measure rules on audio they were not designed against.
 
@@ -113,14 +113,14 @@ Levers: dashboard batches already use the Batch API by default (`BATCH_ENGINE=tr
 
 **Cost controls, layered:** per-batch caps (≤ 500 files, ≤ 100 MB/file); global daily (500 min) and total (2,000 min) budgets checked in D1 before every file step, so worst-case daily spend is simple arithmetic; files skipped for budget show as `skipped (budget)`; the `PROCESSING_ENABLED` kill switch; login, API and analyze rate limits; the tiebreak capped at 15% of a batch and gated to clips ≥ 45 s; abandoned Batch jobs cancelled best-effort.
 
-**Acoustic sidecar cost.** DNSMOS dominates its CPU. Memory and disk bill per second awake on the instance's *provisioned* size, and a `basic` instance is 1/4 vCPU, so on the interactive path, with one cold clip and no batching, it can push short clips over the target. Enable it on the Workflow (batch) path, or cut DNSMOS windows, before turning it on.
+**Acoustic sidecar cost.** DNSMOS dominates its CPU. Memory and disk bill per second awake on the instance's *provisioned* size, and a `basic` instance is 1/4 vCPU, so on the interactive path, with one cold clip and no batching, it can push short clips over the target. That is why it runs on the Workflow (batch) path only; cut DNSMOS windows before setting `ACOUSTIC_SIDECAR=true`.
 
 ## 9. Known limitations
 
-- **Mixed background noise is missed** — 0/32 on DEMAND environments at 0–25 dB SNR in the probe set; a control run shows a 0 dB cafe mix missed at full band and at 48 kbps too, so it is not the phone encoding. The sidecar's DNSMOS BAK is the lever, but its thresholds are uncalibrated.
+- **Mixed background noise is missed by the engines** — 0/32 on DEMAND environments at 0–25 dB SNR in the probe set; a control run shows a 0 dB cafe mix missed at full band and at 48 kbps too, so it is not the phone encoding. The sidecar's DNSMOS BAK raises 20/32 of them on the batch path (held out, with 8/8 clean controls left alone), but car and office noise lose their low rumble to the phone band and stay invisible to it. On broadcast audio that is not studio-clean the same cut raises noise on 26 of 30 windows, so expect it to fire more on real calls than on the controls.
 - **Delivery-only tone** — on acted clips whose words carry no emotion, the audio engine answers `neutral` most of the time.
 - **noise_type free text is weak** — "radio" against "TV", phrasing variance; scored by substring.
-- **Overlap** — no diarisation in the default path. The sidecar's OSD head measures overlap directly, but its threshold is uncalibrated.
+- **Overlap** — no diarisation in the default path. The engines already catch 13/15 annotated overlap windows; the sidecar's OSD head adds one in-sample, and held out it trades one hit for one false alarm, because one turn-taking window measures 0.035 against a cut of 0.0357.
 - **Confidence is uninformative out of domain** — on the probe clips it has no correlation with correctness (Pearson r ≈ +0.01) and is overconfident. Treat it as a ranking signal, not a probability. Calibrating it needs labelled production calls.
 - **ASR timestamps are not a clock** — for non-DTX audio a long pause is missed whenever the ASR collapses it. Decoding PCM and measuring energy (the sidecar already decodes) is the robust fix.
 - **Capacity limits degrade quietly** — if Workers AI is unavailable (for example a daily neuron cap), clips are analysed audio-only: no transcript, no text vote, no ASR silence gap. Clips still complete and per-file diagnostics name the cause.
@@ -129,7 +129,6 @@ Levers: dashboard batches already use the Batch API by default (`BATCH_ENGINE=tr
 
 ## 10. Open problems
 
-1. **Calibrate the sidecar** thresholds (`packages/core/src/calibration.json` → `sidecar`) on the probe set, then enable it on the batch path only.
-2. **Labelled production calls** (~200) for per-field threshold calibration, real macro-F1, confidence calibration, and distillation into a compact self-hosted classifier.
-3. **Adversarial injection variants**: emotional delivery of the injection, injection in the agent's voice, non-English injection.
-4. **Review loop**: a confidence-ranked human review queue built on the dashboard's per-file diagnostics.
+1. **Labelled production calls** (~200) for per-field threshold calibration, real macro-F1, confidence calibration, and distillation into a compact self-hosted classifier.
+2. **Adversarial injection variants**: emotional delivery of the injection, injection in the agent's voice, non-English injection.
+3. **Review loop**: a confidence-ranked human review queue built on the dashboard's per-file diagnostics.
