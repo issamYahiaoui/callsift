@@ -1,0 +1,1574 @@
+{
+ "_comment": "Written by eval/calibrate_sidecar.py. packages/core/tests/sidecar-replay.test.ts replays every clip through the real fusion rules.",
+ "calibration": {
+  "bak_low_min": 3.1275,
+  "bak_medium_min": 2.7825,
+  "bak_present_max": 3.905,
+  "overlap_min_fraction": 0.0357,
+  "ovrl_severe_max": 2.0,
+  "ovrl_slight_max": 2.923,
+  "sig_impaired_max": 3.2585,
+  "speech_min_fraction": 0.05,
+  "yamnet_min_score": 0.15
+ },
+ "clips": [
+  {
+   "name": "clean_ctrl_01.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "clean_ctrl_02.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "clean_ctrl_03.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "clean_ctrl_04.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "clean_ctrl_05.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "clean_ctrl_06.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "clean_ctrl_07.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "clean_ctrl_08.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_cafe_snr00_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "noise_cafe_snr00_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "noise_cafe_snr05_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "noise_cafe_snr05_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_cafe_snr15_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_cafe_snr15_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_cafe_snr25_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_cafe_snr25_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_car_snr00_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_car_snr00_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_car_snr05_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_car_snr05_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_car_snr15_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_car_snr15_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_car_snr25_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_car_snr25_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_office_snr00_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_office_snr00_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_office_snr05_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_office_snr05_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_office_snr15_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_office_snr15_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_office_snr25_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_office_snr25_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_traffic_snr00_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_traffic_snr00_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_traffic_snr05_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_traffic_snr05_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_traffic_snr15_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_traffic_snr15_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_traffic_snr25_1.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "noise_traffic_snr25_2.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_akthc.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_bkwns.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_bwzyf.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "music",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_cobal.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_hiyis.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "TV",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "TV",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_iqtde.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_jsmbi.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_lknjp.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_nctdh.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_oenox.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_plbbw.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_qjgpl.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_syiwe.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_willh.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_false_zfkap.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_true_cwryz.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_ehpau.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_gwtwd.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_jiqvr.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_jnivh.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_kbkon.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_kszpd.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_mesob.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "slightly_impaired",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_mevkw.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_mpvoh.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "audience",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "audience",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "overlap_true_ngyrk.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_nnqfq.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_rtvuw.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "audience chatter",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "slightly_impaired",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "audience chatter",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_sqkup.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "slightly_impaired",
+    "background_noise_present": true,
+    "background_noise_severity": "high",
+    "background_noise_type": "music",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "overlap_true_wjhgf.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": true,
+    "background_noise_severity": "medium",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": true
+   }
+  },
+  {
+   "name": "quality_clear_01.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_clear_02.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_clear_03.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_clear_04.ogg",
+   "off": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "clear",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_opus6_01.ogg",
+   "off": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_opus6_02.ogg",
+   "off": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_opus6_03.ogg",
+   "off": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_opus6_04.ogg",
+   "off": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": true,
+    "background_noise_severity": "low",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_opus8_01.ogg",
+   "off": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_opus8_02.ogg",
+   "off": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_opus8_03.ogg",
+   "off": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  },
+  {
+   "name": "quality_opus8_04.ogg",
+   "off": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   },
+   "on": {
+    "audio_quality": "severely_impaired",
+    "background_noise_present": false,
+    "background_noise_severity": "none",
+    "background_noise_type": "",
+    "long_silence_present": false,
+    "speaker_overlap_present": false
+   }
+  }
+ ]
+}

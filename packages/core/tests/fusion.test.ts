@@ -653,13 +653,25 @@ describe("fuse — sidecar noise", () => {
     expect(f.notes.some((n) => n.startsWith("sidecar noise:"))).toBe(true);
   });
 
-  it("the 5 dB overlay the audio engine calls clean comes back medium", () => {
-    // Research sweep, same construction: BAK 4.15 clean -> 2.30 at 15 dB, 1.52 at 5 dB.
+  it("the 5 dB overlay the audio engine calls clean comes back high", () => {
     // Our own measurement of eval/data/noisy.ogg: BAK 2.07, SIG 3.25, OVRL 2.06.
+    // The severity bands are fitted on SNR buckets (eval/report-sidecar.md), and
+    // 5 dB and under reads as high.
     const f = fuse({ ...base, sidecar: sidecarOk({ bak: 2.07, sig: 3.25, ovrl: 2.06 }) });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.background_noise_present).toBe(true);
-    expect(f.result.background_noise_severity).toBe("medium");
+    expect(f.result.background_noise_severity).toBe("high");
+  });
+
+  it("each BAK band maps to its severity", () => {
+    const at = (bak: number) => {
+      const f = fuse({ ...base, sidecar: sidecarOk({ bak }) });
+      if (!f.ok) throw new Error(f.error);
+      return f.result.background_noise_severity;
+    };
+    expect(at(sc.bak_present_max - 0.01)).toBe("low");
+    expect(at(sc.bak_low_min - 0.01)).toBe("medium");
+    expect(at(sc.bak_medium_min - 0.01)).toBe("high");
   });
 
   it("BAK at or above the threshold leaves a clean line clean", () => {
@@ -823,12 +835,13 @@ describe("fuse — sidecar quality", () => {
   });
 
   it("a NOISY room never reduces audio quality — that is the prompt's own rule", () => {
-    // The 5 dB overlay: OVRL collapses to 2.06, but SIG stays 3.25 because the
-    // speech itself is intact. Quality must stay clear; the noise fields carry it.
+    // A noise overlay: OVRL collapses to 2.06, but SIG stays above the impaired
+    // cut because the speech itself is intact. Quality must stay clear; the noise
+    // fields carry it.
     const f = fuse({
       ...base,
       audio: audioOk({ audio_quality: "clear" }),
-      sidecar: sidecarOk({ bak: 2.07, sig: 3.25, ovrl: 2.06 }),
+      sidecar: sidecarOk({ bak: 2.07, sig: sc.sig_impaired_max + 0.05, ovrl: 2.06 }),
     });
     if (!f.ok) throw new Error(f.error);
     expect(f.result.audio_quality).toBe("clear");

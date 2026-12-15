@@ -24,15 +24,14 @@
   "codec_nb_fraction": 0.95,
   "codec_slight_kbps": 16,
   "sidecar": {
-    "_comment": "PROVISIONAL — NOT CALIBRATED. Every number here comes from docs/research-2026-09-10.md (synthetic 16 kHz TTS conditions) or from the overlapped-speech-detection literature it cites; none was fitted on labelled call data. They must be fitted on the probe set (eval/probe: MUSAN/DEMAND mixes at known SNR for the BAK bands, VoxConverse/AMI frame-level overlap for overlap_min_fraction, FSD50K for yamnet_min_score) BEFORE ACOUSTIC_SIDECAR is switched on.",
-    "_known_issue": "sig_impaired_max 3.0 comes from synthetic 16 kHz TTS (SIG 3.20-3.65 across every condition in the research table). Real narrowband telephone speech can score lower, so this gate may flag clear calls as slightly_impaired. Refit sig_impaired_max and the OVRL bands on band-limited, Opus-encoded audio before relying on them.",
-    "bak_present_max": 3.5,
-    "bak_low_min": 2.8,
-    "bak_medium_min": 2.0,
-    "ovrl_slight_max": 2.8,
+    "_comment": "Fitted by eval/calibrate_sidecar.py on the probe set's measured sidecar signals (eval/probe/sidecar_signals.jsonl); eval/report-sidecar.md has each fit and its held-out accuracy. speech_min_fraction, yamnet_min_score and ovrl_severe_max are not fitted: no probe label tests them (the report says why). Refit with `python3 eval/calibrate_sidecar.py` whenever the probe set or the sidecar changes.",
+    "bak_present_max": 3.905,
+    "bak_low_min": 3.1275,
+    "bak_medium_min": 2.7825,
+    "ovrl_slight_max": 2.923,
     "ovrl_severe_max": 2.0,
-    "sig_impaired_max": 3.0,
-    "overlap_min_fraction": 0.02,
+    "sig_impaired_max": 3.2585,
+    "overlap_min_fraction": 0.0357,
     "yamnet_min_score": 0.15,
     "speech_min_fraction": 0.05
   }

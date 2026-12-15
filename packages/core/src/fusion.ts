@@ -61,10 +61,9 @@ type Calibration = {
   codec_nb_fraction: number;
   codec_slight_kbps: number;
   /**
-   * Acoustic sidecar. PROVISIONAL — see the `_comment` in calibration.json. Not
-   * one of these numbers was fitted on labelled call data; they come from the
-   * research sweep's synthetic conditions and the OSD literature, and the probe
-   * set must refit them before ACOUSTIC_SIDECAR is switched on.
+   * Acoustic sidecar. Fitted on the probe set's measured signals by
+   * eval/calibrate_sidecar.py (each fit and its held-out accuracy are in
+   * eval/report-sidecar.md); the three it cannot test keep their earlier values.
    */
   sidecar: {
     bak_present_max: number;
@@ -411,7 +410,7 @@ function resolveAcoustics(
 }
 
 // ---------- acoustic sidecar ----------
-type AcousticFields = {
+export type AcousticFields = {
   background_noise_present: boolean;
   background_noise_type: string;
   background_noise_severity: AnalysisResult["background_noise_severity"];
@@ -474,8 +473,11 @@ const YAMNET_NOISE_TYPE: Record<string, string> = {
  *
  * Absent or failed sidecar => the fields pass through untouched, so the shipped
  * two-engine behaviour is exactly preserved.
+ *
+ * Exported for the calibration replay (tests/sidecar-replay.test.ts), which runs
+ * the probe set's stored answers and measurements through these exact rules.
  */
-function applySidecar(
+export function applySidecar(
   fields: AcousticFields,
   sidecar: EngineOutcome<SidecarSignals> | null | undefined,
   signals: AcousticSignals | null,
