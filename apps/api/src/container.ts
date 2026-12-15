@@ -23,7 +23,7 @@ import type {
 } from "@callsift/core";
 import { AnalysisService } from "./services/analysis.service";
 import { BatchService } from "./services/batch.service";
-import { parseConfig, type Config } from "./config";
+import { parseConfig, sidecarScope, type Config } from "./config";
 import {
   FakeAcousticEngine,
   FakeAudioBatchJobs,
@@ -57,12 +57,12 @@ export type Env = {
    * synchronously. Clips the job cannot answer fall back to sync either way. */
   BATCH_ENGINE?: string;
   /**
-   * "true" runs the acoustic sidecar (DNSMOS / YAMNet / overlap) alongside the
-   * two engines and lets its measurements reach fusion. OFF by default: with it
-   * off the container is never started, fusion receives null, and every output
-   * is byte-identical to the two-engine system. Its thresholds are provisional
-   * (packages/core/src/calibration.json -> sidecar) and must be calibrated on
-   * the probe set before this is switched on.
+   * Runs the acoustic sidecar (DNSMOS / YAMNet / overlap) alongside the two
+   * engines and lets its measurements reach fusion. "batch" (the deployed value)
+   * runs it for dashboard batches only, "true" also for /api/analyze-one, and
+   * "false" (the default) never: the container is never started, fusion receives
+   * null, and every output is byte-identical to the two-engine system. Its
+   * thresholds are fitted on the probe set by eval/calibrate_sidecar.py.
    */
   ACOUSTIC_SIDECAR?: string;
   /** Stage 2: arousal/valence. Requires a --build-arg WITH_SER=1 image. Report-only. */
@@ -87,7 +87,10 @@ export const LIMITS = {
 const SIDECAR_TIMEOUT_MS = 45_000;
 
 export type Container = {
+  /** Interactive analysis (/api/analyze-one). */
   analysis: AnalysisService;
+  /** Dashboard batches (the Workflow): the same engines, plus the sidecar when scoped in. */
+  batchAnalysis: AnalysisService;
   batches: BatchService;
   /** Present when BATCH_ENGINE is on: one provider job per dashboard batch. */
   audioJobs?: AudioBatchJobs;
@@ -120,8 +123,11 @@ export function buildContainer(env: Env): Container {
 
   // Flag off (the default) => the engine is never constructed, the container is
   // never started, fusion receives null, and the pipeline is the one that shipped.
+  // "batch" keeps it off the interactive path, where the container's memory is
+  // billed for every second it is awake and short clips cost the most per minute.
+  const scope = sidecarScope(config);
   const sidecar =
-    config.ACOUSTIC_SIDECAR && env.SIDECAR
+    scope.batch && env.SIDECAR
       ? new ContainerSidecarEngine(
           env.SIDECAR,
           LIMITS.workflowChunk,
@@ -131,15 +137,18 @@ export function buildContainer(env: Env): Container {
       : undefined;
 
   const fake = config.ENGINE_MODE === "fake";
-  const analysis = fake
-    ? new AnalysisService(
-        traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio"),
-        traced(new FakeAcousticEngine(), "transcribe", FAKE_PROVIDER, "fake-transcribe"),
-        traced(new FakeTextEngine(), "chat", FAKE_PROVIDER, "fake-text"),
-        traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio-tiebreak"),
-        repos.usage,
-      )
-    : liveAnalysis(env, config, repos.usage, sidecar);
+  const build = (withSidecar: boolean) =>
+    fake
+      ? new AnalysisService(
+          traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio"),
+          traced(new FakeAcousticEngine(), "transcribe", FAKE_PROVIDER, "fake-transcribe"),
+          traced(new FakeTextEngine(), "chat", FAKE_PROVIDER, "fake-text"),
+          traced(new FakeAudioEngine(), "chat", FAKE_PROVIDER, "fake-audio-tiebreak"),
+          repos.usage,
+        )
+      : liveAnalysis(env, config, repos.usage, withSidecar ? sidecar : undefined);
+  const analysis = build(scope.interactive);
+  const batchAnalysis = scope.interactive === scope.batch ? analysis : build(scope.batch);
   const audioJobs = !config.BATCH_ENGINE
     ? undefined
     : fake
@@ -165,6 +174,7 @@ export function buildContainer(env: Env): Container {
 
   return {
     analysis,
+    batchAnalysis,
     batches,
     repos,
     storage,

@@ -1,7 +1,7 @@
 {
   "loc": {
     "source": {
-      "TypeScript": 6415,
+      "TypeScript": 6428,
       "Python": 850,
       "CSS": 101,
       "JavaScript": 68,
@@ -11,26 +11,26 @@
       "Docker ignore": 5
     },
     "tests": {
-      "TypeScript": 2516,
+      "TypeScript": 2604,
       "Python": 353,
       "JavaScript": 132
     },
     "evals": {
-      "Python": 2921,
-      "JSONL": 185
+      "Python": 3639,
+      "JSONL": 267
     }
   },
-  "tsTests": 193,
-  "tsLineCoverage": 81.1,
-  "testWallSec": 9.1,
+  "tsTests": 198,
+  "tsLineCoverage": 81.2,
+  "testWallSec": 7.8,
   "sidecarTests": 35,
   "dependencies": {
     "npm": 21,
     "python": 6
   },
   "workerBundle": {
-    "bytes": 1697483,
-    "gzipBytes": 300019
+    "bytes": 1697769,
+    "gzipBytes": 299984
   },
   "sidecarImage": {
     "bytes": 781772723,

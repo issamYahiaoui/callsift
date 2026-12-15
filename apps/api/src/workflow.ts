@@ -42,7 +42,7 @@ export class BatchWorkflow extends WorkflowEntrypoint<Env, BatchParams> {
   override async run(event: WorkflowEvent<BatchParams>, step: WorkflowStep) {
     const di = buildContainer(this.env);
     const runner = new BatchRunService({
-      analysis: di.analysis,
+      analysis: di.batchAnalysis,
       batches: di.repos.batches,
       files: di.repos.files,
       usage: di.repos.usage,

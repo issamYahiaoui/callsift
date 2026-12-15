@@ -49,12 +49,10 @@
   // batch and a larger one only adds idle instance-seconds.
   // ---- Acoustic sidecar (Cloudflare Containers) ----------------------------------
   // The container app, its Durable Object binding and the DO migration. Requires
-  // Workers Paid. Deploying these blocks builds and pushes the
-  // image but does NOT turn the sidecar on: ACOUSTIC_SIDECAR stays "false" below,
-  // so the adapter is never constructed and no clip is ever sent to the container.
-  // Enable it only on the batch path, after calibrating the `sidecar` thresholds on
-  // the probe set — on the interactive path its memory billing breaches the ceiling
-  // for short clips (docs/design.md).
+  // Workers Paid. ACOUSTIC_SIDECAR below is "batch": dashboard batches send each
+  // clip to the container, /api/analyze-one never does — on the interactive path its
+  // memory billing breaches the ceiling for short clips (docs/design.md). The
+  // deployed demo runs the fake engines, which never call the container either.
   "containers": [
     {
       "class_name": "AcousticSidecar",
@@ -79,11 +77,11 @@
     "ENGINE_MODE": "fake",
     "PROCESSING_ENABLED": "true",
     "BATCH_ENGINE": "true",
-    // OFF until the sidecar's provisional thresholds are calibrated on the probe
-    // set (packages/core/src/calibration.json -> sidecar). With it off the
-    // container is never started and every output is byte-identical to the
-    // shipped two-engine system.
-    "ACOUSTIC_SIDECAR": "false",
+    // Where the acoustic sidecar runs: "batch" (dashboard batches only), "true"
+    // (every path) or "false" (never; every output is then byte-identical to the
+    // two-engine system). Its thresholds are fitted on the probe set by
+    // eval/calibrate_sidecar.py (packages/core/src/calibration.json -> sidecar).
+    "ACOUSTIC_SIDECAR": "batch",
     // Stage 2 (arousal/valence). Needs an image built with --build-arg WITH_SER=1;
     // report-only, no fusion rule consumes it.
     "SIDECAR_SER": "false",

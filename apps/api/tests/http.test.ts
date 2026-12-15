@@ -3,7 +3,7 @@
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
 import type { Container, Env } from "../src/container";
-import { ConfigError, parseConfig } from "../src/config";
+import { ConfigError, parseConfig, sidecarScope } from "../src/config";
 import { createApi } from "../src/http/controllers";
 
 const allow = { allow: async () => true };
@@ -101,8 +101,18 @@ describe("parseConfig", () => {
   it("parses flags and budgets with safe defaults", () => {
     const c = parseConfig({ ...secrets, PROCESSING_ENABLED: "true", DAILY_BUDGET_MIN: "oops" });
     expect(c.PROCESSING_ENABLED).toBe(true);
-    expect(c.ACOUSTIC_SIDECAR).toBe(false);
+    expect(c.ACOUSTIC_SIDECAR).toBe("false");
     expect(c.DAILY_BUDGET_MIN).toBe(500);
     expect(c.TOTAL_BUDGET_MIN).toBe(2000);
+  });
+
+  it("scopes the acoustic sidecar to nowhere, batches only, or every path", () => {
+    const scope = (v?: string) =>
+      sidecarScope(parseConfig({ ...secrets, ...(v ? { ACOUSTIC_SIDECAR: v } : {}) }));
+    expect(scope()).toEqual({ interactive: false, batch: false });
+    expect(scope("false")).toEqual({ interactive: false, batch: false });
+    expect(scope("batch")).toEqual({ interactive: false, batch: true });
+    expect(scope("true")).toEqual({ interactive: true, batch: true });
+    expect(() => scope("sometimes")).toThrow(ConfigError);
   });
 });
