@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.9.0](https://github.com/issamYahiaoui/callsift/compare/v0.8.0...v0.9.0) (2026-12-15)
+
+### Features
+
+* **api:** run the acoustic sidecar on dashboard batches ([c9d30fa](https://github.com/issamYahiaoui/callsift/commit/c9d30fafe3b1de56c7d3d3eeae0c566b6d026fa7))
+* **core:** fit the acoustic sidecar thresholds on the probe set ([9d3f5db](https://github.com/issamYahiaoui/callsift/commit/9d3f5db300ba1d7b05a1ff32956d79e7f37d56b9))
+* **eval:** measure the probe clips with the acoustic sidecar ([00044ca](https://github.com/issamYahiaoui/callsift/commit/00044ca50876e6025a3b59a7e0185d030c9d3bef))
+
 ## [0.8.0](https://github.com/issamYahiaoui/callsift/compare/v0.7.0...v0.8.0) (2026-12-14)
 
 ### Features
