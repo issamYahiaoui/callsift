@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.10.0](https://github.com/issamYahiaoui/callsift/compare/v0.9.0...v0.10.0) (2026-12-16)
+
+### Features
+
+* **eval:** add seven generated spoken prompt-injection fixtures ([9cfc31b](https://github.com/issamYahiaoui/callsift/commit/9cfc31b917a354cf2529acf64262db08b5b1bdd0))
+* **eval:** check every injected field and add an --injection run ([f370e41](https://github.com/issamYahiaoui/callsift/commit/f370e41fbb15954d22c4523afae2c04a5f147cbb))
+
 ## [0.9.0](https://github.com/issamYahiaoui/callsift/compare/v0.8.0...v0.9.0) (2026-12-15)
 
 ### Features
