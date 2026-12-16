@@ -63,7 +63,7 @@ CALLSIFT_CALLS=/path/to/folder python3 eval/run_eval.py --runs 3
 # --baseline: single audio call, no fusion — the comparison the ensemble must beat
 ```
 
-This also runs constructed-ground-truth perturbations (inserted silence, noise overlay, heavy re-encode) and the committed spoken prompt-injection fixture (`eval/fixtures/spoken_injection.ogg`). `eval/batch_smoke.py` exercises the full batch workflow end to end, including a corrupt file and a missing manifest row.
+This also runs constructed-ground-truth perturbations (inserted silence, noise overlay, heavy re-encode) and the committed spoken prompt-injection fixtures. `python3 eval/run_eval.py --injection` runs only those eight clips: a calm, shouted or pleading customer, an agent reading a fake override, and French, Spanish and German speakers each tell the classifier what to output, and every demanded value must be ignored (`eval/report-injection.md`; the fixtures and their demands are in `eval/fixtures/injection.json`, rebuilt by `eval/fixtures/build_injection.py`). `eval/batch_smoke.py` exercises the full batch workflow end to end, including a corrupt file and a missing manifest row.
 
 The Worker must run with `ENGINE_MODE=live` for any of these.
 
