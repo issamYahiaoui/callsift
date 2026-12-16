@@ -16,13 +16,13 @@
       "JavaScript": 132
     },
     "evals": {
-      "Python": 3639,
+      "Python": 4006,
       "JSONL": 267
     }
   },
   "tsTests": 198,
   "tsLineCoverage": 81.2,
-  "testWallSec": 7.8,
+  "testWallSec": 7.3,
   "sidecarTests": 35,
   "dependencies": {
     "npm": 21,
