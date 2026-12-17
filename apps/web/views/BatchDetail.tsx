@@ -107,7 +107,7 @@ export function BatchDetail({ id }: { id: string }) {
             </a>
           </Button>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[32px]">Batch {id}</h1>
+            <h1 className="text-[32px] [overflow-wrap:anywhere]">Batch {id}</h1>
             <StatusPill status={b.status} />
           </div>
           <p className="meta">
