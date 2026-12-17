@@ -142,6 +142,8 @@ export type FileWithResult = {
   totalMs: number | null;
   costUsd: number | null;
   tiebreakUsed: boolean;
+  /** What fusion overrode or doubted for this file; empty when the engines agreed. */
+  notes: string[];
 };
 
 export type SaveResultInput = {

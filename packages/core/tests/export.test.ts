@@ -27,6 +27,7 @@ const done: FileWithResult = {
   totalMs: 5120,
   costUsd: 0.0017,
   tiebreakUsed: false,
+  notes: [],
 };
 
 const failed: FileWithResult = {

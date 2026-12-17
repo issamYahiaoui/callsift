@@ -90,6 +90,8 @@ describe("D1 repositories (Drizzle)", () => {
     expect(listed.map((f) => f.status)).toEqual(["done", "error"]);
     expect(listed[0]?.result?.emotional_tone).toBe("neutral");
     expect(listed[0]?.costUsd).toBe(0.002);
+    expect(listed[0]?.notes).toEqual(["n1"]);
+    expect(listed[1]?.notes).toEqual([]);
     expect(listed[1]?.expected).toEqual({ emotional_tone: "neutral" });
 
     const diag = await files.findDiagnostics(id, "a.ogg");
