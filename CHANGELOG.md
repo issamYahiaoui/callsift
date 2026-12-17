@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.11.0](https://github.com/issamYahiaoui/callsift/compare/v0.10.0...v0.11.0) (2026-12-17)
+
+### Features
+
+* **api:** return each file's fusion notes with the batch detail ([559a75a](https://github.com/issamYahiaoui/callsift/commit/559a75adf65f10aefe5b02e7307ed9627d477e6e))
+* **web:** confidence-ranked review queue in the batch view ([e93435f](https://github.com/issamYahiaoui/callsift/commit/e93435f9d713dc103cdfd5133650a05c10546257))
+
+### Bug Fixes
+
+* **web:** wrap long batch ids so the batch view never scrolls sideways on a phone ([5241b95](https://github.com/issamYahiaoui/callsift/commit/5241b95e745098e3c62545d2edd72b27983d0a9e))
+
 ## [0.10.0](https://github.com/issamYahiaoui/callsift/compare/v0.9.0...v0.10.0) (2026-12-16)
 
 ### Features
