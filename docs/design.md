@@ -131,4 +131,4 @@ Levers: dashboard batches already use the Batch API by default (`BATCH_ENGINE=tr
 
 1. **Labelled production calls** (~200) for per-field threshold calibration, real macro-F1, confidence calibration, and distillation into a compact self-hosted classifier.
 2. **Injection with human voices**: the injection fixtures use synthetic speech; recorded, consented human deliveries would test the same rules on natural prosody.
-3. **Review loop**: a confidence-ranked human review queue built on the dashboard's per-file diagnostics.
+3. **Review loop**: the batch view already ranks files for review (lowest confidence first, or most fusion notes first, with filters on both); recording a reviewer's corrections and feeding them back as labels is not built.
