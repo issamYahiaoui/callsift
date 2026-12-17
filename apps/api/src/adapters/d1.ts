@@ -201,6 +201,7 @@ export class D1FileRepository implements FileRepository {
         tiebreakUsed: results.tiebreakUsed,
         totalMs: results.tTotalMs,
         costUsd: results.costUsd,
+        notesJson: results.notesJson,
       })
       .from(files)
       .leftJoin(results, eq(results.fileId, files.id))
@@ -218,6 +219,7 @@ export class D1FileRepository implements FileRepository {
       totalMs: r.totalMs,
       costUsd: r.costUsd,
       tiebreakUsed: r.tiebreakUsed === 1,
+      notes: (parse(r.notesJson) as string[] | null) ?? [],
     }));
   }
 
