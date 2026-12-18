@@ -34,11 +34,13 @@ connectors:
     spans:
       # gen_ai.client.operation.duration: one sample per model call, by model and
       # outcome. Calls are not streamed, so this is also the time to the first token.
+      # Calls made inside a provider batch job have no timing of their own (their
+      # spans are zero-length), so they count for tokens and cost but not here.
       - name: gen_ai.client.operation.duration
         description: Duration of GenAI client operations
         unit: s
         conditions:
-          - span.attributes["gen_ai.operation.name"] != nil
+          - span.attributes["gen_ai.operation.name"] != nil and span.attributes["callsift.batch_job"] == nil
         attributes:
           - key: gen_ai.operation.name
           - key: gen_ai.provider.name
