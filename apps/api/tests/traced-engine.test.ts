@@ -8,7 +8,8 @@ import {
 } from "@opentelemetry/sdk-trace-base";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { AnalysisEngine, EngineOutcome } from "@callsift/core";
-import { TracedEngine } from "../src/adapters/traced-engine";
+import { TracedBatchJobs, TracedEngine } from "../src/adapters/traced-engine";
+import { FakeAudioBatchJobs } from "../src/adapters/fake";
 import { logLine } from "../src/log";
 import { tracesUrl } from "../src/telemetry";
 import { tokenUsage } from "../src/adapters/gemini";
@@ -95,6 +96,41 @@ describe("TracedEngine", () => {
     const recorded = JSON.stringify(span?.attributes);
     expect(recorded).not.toContain("private words");
     expect(recorded).not.toContain("secret verdict");
+  });
+});
+
+describe("TracedBatchJobs", () => {
+  it("writes one span per collected verdict, marked as a batch job, and fails unknown keys", async () => {
+    const jobs = new TracedBatchJobs(new FakeAudioBatchJobs(), {
+      operation: "chat",
+      provider: "gcp.gemini",
+      model: "gemini-3.1-flash-lite",
+    });
+    const ref = await jobs.stage(input);
+    if (!ref.ok) throw new Error(ref.error);
+    const job = await jobs.submit([{ key: "a", ref: ref.value, mimeType: "audio/ogg" }]);
+    if (!job.ok) throw new Error(job.error);
+    expect(exporter.getFinishedSpans()).toHaveLength(0);
+
+    const out = await jobs.results(job.value, ["a", "missing"]);
+    expect(out.a?.ok).toBe(true);
+    expect(out.missing?.ok).toBe(false);
+
+    const spans = exporter.getFinishedSpans();
+    expect(spans.map((s) => s.name)).toEqual([
+      "chat gemini-3.1-flash-lite",
+      "chat gemini-3.1-flash-lite",
+    ]);
+    const [ok, failed] = spans;
+    expect(ok?.kind).toBe(SpanKind.CLIENT);
+    expect(ok?.attributes).toMatchObject({
+      "gen_ai.provider.name": "gcp.gemini",
+      "callsift.batch_job": true,
+      "callsift.cost_usd": 0,
+    });
+    expect(ok?.attributes["gen_ai.usage.input_tokens"]).toBeGreaterThan(0);
+    expect(failed?.status.code).toBe(SpanStatusCode.ERROR);
+    expect(failed?.attributes["error.type"]).toBe("fake");
   });
 });
 
