@@ -5,7 +5,13 @@
 // Prompts, audio and completions are never recorded: only model, usage and outcome.
 // Without a registered tracer provider (telemetry off) every call here is a no-op.
 import { SpanKind, SpanStatusCode, trace, type Attributes } from "@opentelemetry/api";
-import type { AnalysisEngine, EngineInput, EngineOutcome } from "@callsift/core";
+import type {
+  AnalysisEngine,
+  AudioBatchJobs,
+  AudioVerdict,
+  EngineInput,
+  EngineOutcome,
+} from "@callsift/core";
 
 export const TRACER_NAME = "callsift";
 
@@ -50,6 +56,51 @@ export class TracedEngine<T> implements AnalysisEngine<T> {
           }
         },
       );
+  }
+}
+
+/**
+ * Tracing decorator for the provider batch job port. The provider runs the model
+ * calls inside one job and reports no per-request timing, so each collected
+ * verdict becomes one span, written when its result is read, with the same
+ * request, usage and cost attributes as a sync call. `callsift.batch_job` marks
+ * it, so latency metrics can leave out these zero-length spans.
+ */
+export class TracedBatchJobs implements AudioBatchJobs {
+  constructor(
+    private readonly inner: AudioBatchJobs,
+    private readonly call: ModelCall,
+  ) {}
+
+  stage(input: { bytes: Uint8Array; mimeType: string }) {
+    return this.inner.stage(input);
+  }
+
+  submit(...args: Parameters<AudioBatchJobs["submit"]>) {
+    return this.inner.submit(...args);
+  }
+
+  status(job: string) {
+    return this.inner.status(job);
+  }
+
+  cancel(job: string) {
+    return this.inner.cancel(job);
+  }
+
+  async results(job: string, keys: string[]): Promise<Record<string, EngineOutcome<AudioVerdict>>> {
+    const outcomes = await this.inner.results(job, keys);
+    const tracer = trace.getTracer(TRACER_NAME);
+    for (const outcome of Object.values(outcomes)) {
+      const span = tracer.startSpan(`${this.call.operation} ${this.call.model}`, {
+        kind: SpanKind.CLIENT,
+        attributes: { ...requestAttributes(this.call), "callsift.batch_job": true },
+      });
+      span.setAttributes(outcomeAttributes(outcome));
+      if (!outcome.ok) span.setStatus({ code: SpanStatusCode.ERROR, message: outcome.error });
+      span.end();
+    }
+    return outcomes;
   }
 }
 
