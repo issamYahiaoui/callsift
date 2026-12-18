@@ -42,6 +42,21 @@ instrumentation library for the request, binding and fetch spans.
     that is how they are billed.
   - `callsift.cost_usd`.
   - `error.type` and an `ERROR` status on a failed outcome.
+- **Workflow steps.** The library instruments the fetch, scheduled, queue and
+  email entries and Durable Objects, but not Workflows. `BatchWorkflow` runs
+  each step body through `traceStep` (`apps/api/src/telemetry.ts`), which
+  passes it to the library's `scheduled` entry: that entry registers the tracer,
+  binds the config for this invocation and flushes the exporter, which is the
+  part not worth writing again. The root span it opens is renamed
+  `workflow.step {step}`, with `faas.trigger=other` and the Workflow and step
+  names as `callsift.workflow.*` attributes; `faas.cron` stays, empty. Every step
+  attempt is one trace, flushed before the step returns, because a Workflow can
+  hibernate between steps and replays finished steps from storage.
+- **Batch jobs.** When the batch engine is on, a clip's audio verdict comes from
+  one provider job for the whole batch. `TracedBatchJobs` writes one
+  `chat {model}` span per collected verdict in the step that reads the results,
+  with the same attributes as a sync call and `callsift.batch_job=true`. The
+  provider reports no per-request timing, so these spans have no duration.
 - **Logs.** `apps/api/src/log.ts` writes one JSON object per line. Each line
   carries the `trace_id` and `span_id` of the active span when there is one.
 - **Off by default.** Telemetry is on only when `OTEL_EXPORTER_OTLP_ENDPOINT` is
@@ -58,8 +73,11 @@ instrumentation library for the request, binding and fetch spans.
   D1 spans, and one GenAI span per engine call.
 - The tests check both the span attributes and the off switch, using an
   in-memory exporter and a stub collector.
-- The Workflow path (`BatchWorkflow`) has no traces yet: the library does not
-  instrument Workflow entrypoints.
+- A batch gives one trace per Workflow step. A `process:{file}` step holds the
+  GenAI spans of that clip's engines; the batch job's audio calls sit in the
+  `batch-audio:collect:{n}` step. Step traces have no D1 spans, because the
+  Workflow's bindings are not wrapped by the library. If the library adds a
+  Workflow entry, `traceStep` goes away.
 - Metrics, the Grafana dashboard and `gen_ai.evaluation.result` events are
   derived from these spans in the collector: see
   [ADR 8](0008-genai-metrics-from-spans.md).

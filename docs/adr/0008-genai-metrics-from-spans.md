@@ -69,5 +69,7 @@ It runs on a laptop or in a manual workflow, not inside the Worker.
   contrib collector. The image is pinned (`grafana/otel-lgtm:0.41.2`), and the
   CI `obs` job boots the stack, sends traffic and eval events, and fails if a
   dashboard metric is missing.
-- Clips processed by the batch Workflow produce no spans yet, so they do not
-  appear on the dashboard.
+- Clips processed by the batch Workflow appear on the dashboard too (ADR 6).
+  Verdicts from a provider batch job have no timing of their own: their spans
+  carry `callsift.batch_job` and count for tokens and cost, but the duration rule
+  leaves them out.
