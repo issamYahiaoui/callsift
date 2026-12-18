@@ -4,6 +4,7 @@ import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloud
 import { NonRetryableError } from "cloudflare:workflows";
 import { buildContainer, LIMITS, type Env } from "./container";
 import { BatchRunService, SkipFileError, type DurableSteps } from "./services/batch-run.service";
+import { traceStep } from "./telemetry";
 import type { BatchId } from "@callsift/core";
 
 export type BatchParams = { batch_id: string };
@@ -24,13 +25,15 @@ async function nonRetryableSkips<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-function workflowSteps(step: WorkflowStep): DurableSteps {
+function workflowSteps(step: WorkflowStep, env: Env): DurableSteps {
   // Step results are plain JSON (verdicts, refs, statuses); the cast only bridges
   // the generic to the Workflow's serializable-result constraint.
   type Json = Rpc.Serializable<unknown>;
   return {
     do: <T>(name: string, fn: () => Promise<T>, opts?: { retry?: boolean }) => {
-      const callback = () => nonRetryableSkips(fn) as Promise<Json>;
+      // Each attempt is one trace when telemetry is on (src/telemetry.ts).
+      const traced = () => traceStep(env, { workflow: "BatchWorkflow", step: name }, fn);
+      const callback = () => nonRetryableSkips(traced) as Promise<Json>;
       const run = opts?.retry ? step.do(name, RETRY_POLICY, callback) : step.do(name, callback);
       return run as Promise<unknown> as Promise<T>;
     },
@@ -50,6 +53,6 @@ export class BatchWorkflow extends WorkflowEntrypoint<Env, BatchParams> {
       audioJobs: di.audioJobs,
       chunk: LIMITS.workflowChunk,
     });
-    await runner.run(event.payload.batch_id as BatchId, workflowSteps(step));
+    await runner.run(event.payload.batch_id as BatchId, workflowSteps(step, this.env));
   }
 }

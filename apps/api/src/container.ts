@@ -11,7 +11,7 @@ import {
 } from "./adapters/gemini";
 import { WhisperAcousticEngine, WHISPER_MODEL } from "./adapters/whisper";
 import { LlamaTextEngine, LLAMA_MODEL } from "./adapters/textvote";
-import { TracedEngine, type ModelCall } from "./adapters/traced-engine";
+import { TracedBatchJobs, TracedEngine, type ModelCall } from "./adapters/traced-engine";
 import { D1BatchRepository, D1FileRepository, D1UsageRepository } from "./adapters/d1";
 import { ContainerSidecarEngine } from "./adapters/sidecar";
 import { R2AudioStorage } from "./adapters/storage";
@@ -152,8 +152,17 @@ export function buildContainer(env: Env): Container {
   const audioJobs = !config.BATCH_ENGINE
     ? undefined
     : fake
-      ? new FakeAudioBatchJobs()
-      : new GeminiBatchJobs(geminiAuth(config), MODEL_PRIMARY);
+      ? new TracedBatchJobs(new FakeAudioBatchJobs(), {
+          operation: "chat",
+          provider: FAKE_PROVIDER,
+          model: "fake-audio",
+        })
+      : new TracedBatchJobs(new GeminiBatchJobs(geminiAuth(config), MODEL_PRIMARY), {
+          operation: "chat",
+          provider: GEMINI_PROVIDER,
+          model: MODEL_PRIMARY,
+          serverAddress: new URL(config.GEMINI_BASE_URL).host,
+        });
 
   const queue: JobQueue = {
     async enqueueBatch(batchId: BatchId) {

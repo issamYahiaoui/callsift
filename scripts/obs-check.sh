@@ -39,6 +39,11 @@ expect "gen_ai_client_token_usage_sum{$API,gen_ai_token_type=\"output\"}" "outpu
 expect "callsift_gen_ai_cost_total{$API}" "cost"
 expect 'traces_spanmetrics_latency_count{service="callsift-api",span_kind="SPAN_KIND_SERVER"}' \
   "request latency"
+# The batch Workflow from obs-demo: each step is a trace of its own (src/telemetry.ts).
+for step in plan "batch-audio:collect:0" finalize; do
+  expect "traces_spanmetrics_latency_count{service=\"callsift-api\",span_name=\"workflow.step $step\"}" \
+    "batch Workflow step trace ($step)"
+done
 expect 'callsift_eval_score_ratio{gen_ai_evaluation_name="probe.all_fields",callsift_eval_variant="fused"}' \
   "probe accuracy from gen_ai.evaluation.result events"
 echo "obs: every dashboard metric is present"
