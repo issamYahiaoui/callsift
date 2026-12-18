@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Entries are written by
 [semantic-release](https://github.com/semantic-release/semantic-release) from the
 conventional commits on `main`; versions stay below 1.0.0 until the public API is stable.
 
+## [0.12.0](https://github.com/issamYahiaoui/callsift/compare/v0.11.0...v0.12.0) (2026-12-18)
+
+### Features
+
+* **api:** trace each batch Workflow step ([a32a90a](https://github.com/issamYahiaoui/callsift/commit/a32a90a07bcd022560a76988dc32d680ae4aed61))
+* **api:** write a GenAI span per verdict collected from a batch job ([271aa2d](https://github.com/issamYahiaoui/callsift/commit/271aa2d06a54c6b8a5fc541923e4a0895459d084))
+
 ## [0.11.0](https://github.com/issamYahiaoui/callsift/compare/v0.10.0...v0.11.0) (2026-12-17)
 
 ### Features
